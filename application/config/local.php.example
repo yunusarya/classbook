@@ -10,7 +10,7 @@ return array(
 	'environment' => 'production',
 
 	// Alamat situs, wajib diakhiri garis miring
-	'base_url' => 'https://classbook.siperjaka.unimar-amni.ac.id/',
+	'base_url' => 'https://classbook.portal.unimar-amni.ac.id/',
 
 	// true bila situs sudah memakai HTTPS (cookie hanya dikirim lewat HTTPS)
 	'force_https' => true,
