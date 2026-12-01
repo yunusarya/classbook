@@ -75,7 +75,7 @@ class Admin_Controller extends MY_Controller
 	{
 		parent::__construct();
 		if (!CbAuth::admin()) {
-			go('admin/login');
+			go(PortalSso::enabled() ? PortalSso::loginUrl() : 'admin/login');
 		}
 	}
 }

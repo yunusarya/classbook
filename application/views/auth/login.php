@@ -27,7 +27,7 @@
       Belum punya akun? <a href="<?= e(url('register.php')) ?>">Daftar sebagai taruna</a><br>
     <?php endif; ?>
     <span class="muted">Lupa password? Hubungi admin untuk reset.</span><br>
-    <a href="<?= e(url('admin/login.php')) ?>">Login Admin</a>
+    <?php if (!PortalSso::enabled()): ?><a href="<?= e(url('admin/login.php')) ?>">Login Admin</a><?php endif; ?>
   </div>
 </div>
 <?= $this->endSection() ?>
