@@ -110,4 +110,60 @@
       new window.Chart(cv.getContext('2d'), { type: type, data: { labels: cfg.labels || [], datasets: datasets }, options: opts });
     });
   }
+  // Pemilih dosen: ketik untuk mencari, lalu pilih dari daftar (nama tidak diketik bebas)
+  (function () {
+    var box = document.querySelector('[data-lecturer-picker]');
+    if (!box) { return; }
+    var input = box.querySelector('input[type="text"]');
+    var hid = box.querySelector('input[type="hidden"]');
+    var list = box.querySelector('.picker-list');
+    var url = box.getAttribute('data-url');
+    var timer = null, seq = 0, idx = -1, chosen = input.value;
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); idx = -1; }
+    function pick(li) {
+      hid.value = li.getAttribute('data-id'); input.value = li.textContent; chosen = input.value;
+      input.setCustomValidity(''); close();
+    }
+    function render(items) {
+      list.innerHTML = '';
+      if (!items.length) {
+        var n = document.createElement('li'); n.className = 'picker-empty'; n.textContent = 'Dosen tidak ditemukan. Hubungi admin untuk menambahkan.'; list.appendChild(n);
+      }
+      items.forEach(function (it) {
+        var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-id', it.id); li.textContent = it.name; list.appendChild(li);
+      });
+      list.hidden = false; input.setAttribute('aria-expanded', 'true'); idx = -1;
+    }
+    function load() {
+      var my = ++seq;
+      fetch(url + '?q=' + encodeURIComponent(input.value), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+        .then(function (d) { if (my === seq) { render(d.items || []); } })
+        .catch(function () {});
+    }
+    input.addEventListener('input', function () {
+      if (input.value !== chosen) { hid.value = ''; }
+      input.setCustomValidity(hid.value ? '' : 'Pilih nama dosen dari daftar.');
+      clearTimeout(timer); timer = setTimeout(load, 200);
+    });
+    input.addEventListener('focus', function () { if (!hid.value) { load(); } });
+    input.addEventListener('keydown', function (e) {
+      var items = list.querySelectorAll('li[role="option"]');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (list.hidden) { load(); return; }
+        e.preventDefault();
+        idx = e.key === 'ArrowDown' ? Math.min(idx + 1, items.length - 1) : Math.max(idx - 1, 0);
+        items.forEach(function (li, i) { li.classList.toggle('active', i === idx); });
+      } else if (e.key === 'Enter' && !list.hidden && idx >= 0 && items[idx]) {
+        e.preventDefault(); pick(items[idx]);
+      } else if (e.key === 'Escape') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) {
+      var li = e.target.closest ? e.target.closest('li[role="option"]') : null;
+      if (li) { e.preventDefault(); pick(li); }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
+    if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value) { input.value = ''; chosen = ''; } }
+    input.setCustomValidity(hid.value ? '' : 'Pilih nama dosen dari daftar.');
+  })();
 })();

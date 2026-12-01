@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS programs (
   UNIQUE KEY uq_program_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS lecturers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_lecturer_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS buildings (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
@@ -197,7 +205,7 @@ INSERT IGNORE INTO settings (skey, svalue) VALUES ('institution', 'Universitas M
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO settings (skey, svalue) VALUES ('schema_version', '7');
+INSERT IGNORE INTO settings (skey, svalue) VALUES ('schema_version', '8');
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

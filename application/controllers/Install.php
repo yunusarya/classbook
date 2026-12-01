@@ -58,6 +58,7 @@ class Install extends MY_Controller
             if (! $errors) {
                 try {
                     $this->importSchema($db);
+                    (new LecturerModel())->seedIfEmpty();
                     (new AdminModel())->create($v['username'], $v['name'], $pass);
                     $sm = new SettingModel();
                     $sm->put('app_name', $v['app_name']);
@@ -91,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 7) {
+        if ($ver >= 8) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -130,7 +131,11 @@ class Install extends MY_Controller
                 $db->simple_query('UPDATE room_assets SET source_id = 0 WHERE source_id IS NULL AND room_id IN (SELECT id FROM rooms WHERE asset_ref IS NOT NULL)');
             }
         }
-        $sm->put('schema_version', '7');
+        if ($ver < 8) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS lecturers (id INT UNSIGNED NOT NULL AUTO_INCREMENT, name VARCHAR(120) NOT NULL, is_active TINYINT(1) NOT NULL DEFAULT 1, PRIMARY KEY (id), UNIQUE KEY uq_lecturer_name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
+        $sm->put('schema_version', '8');
+        (new LecturerModel())->seedIfEmpty();
     }
 
     private function lock(): void

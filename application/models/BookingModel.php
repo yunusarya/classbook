@@ -136,6 +136,10 @@ class BookingModel extends AppModel
             $w[] = 'b.status = ?';
             $p[] = $f['status'];
         }
+        if (! empty($f['lecturer'])) {
+            $w[] = 'b.lecturer_name LIKE ?';
+            $p[] = '%' . str_replace(['%', '_'], ['\\%', '\\_'], (string) $f['lecturer']) . '%';
+        }
         if (! empty($f['q'])) {
             $w[] = '(t.nim LIKE ? OR t.name LIKE ? OR b.code LIKE ?)';
             $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $f['q']) . '%';
@@ -185,7 +189,7 @@ class BookingModel extends AppModel
     public function pendingList(string $from, int $limit = 8): array
     {
         return $this->rows(
-            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim FROM bookings b
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp FROM bookings b
              JOIN rooms r ON r.id = b.room_id JOIN taruna t ON t.id = b.taruna_id
              WHERE b.status = 'pending' AND b.booking_date >= ? ORDER BY b.booking_date, b.start_time LIMIT " . (int) $limit,
             [$from]
