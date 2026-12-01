@@ -43,7 +43,16 @@ class Auth extends MY_Controller
     {
         CbAuth::logoutAdmin();
         if (PortalSso::enabled()) {
-            return go(PortalSso::logoutUrl());
+            // Jangan 302 langsung ke portal: CSP form-action 'self' memblokir pengalihan lintas-situs dari form POST.
+            // Kirim halaman perantara yang berpindah lewat meta refresh (navigasi baru, bukan dari form).
+            $u = htmlspecialchars(PortalSso::logoutUrl(), ENT_QUOTES, 'UTF-8');
+            $this->output->set_content_type('text/html', 'UTF-8')->set_output(
+                '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">'
+                . '<meta http-equiv="refresh" content="0;url=' . $u . '">'
+                . '<meta name="robots" content="noindex"><title>Keluar...</title></head>'
+                . '<body><p>Anda telah keluar. <a href="' . $u . '">Lanjut ke halaman login</a></p></body></html>'
+            );
+            return;
         }
         flash('success', 'Anda telah keluar dari panel admin.');
         return go('admin/login');
