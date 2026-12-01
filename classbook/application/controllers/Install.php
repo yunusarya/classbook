@@ -1,0 +1,140 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * Pemasangan awal (sekali pakai). Rute ini hanya terdaftar selama writable/install.lock belum ada,
+ * dan menolak membuat admin bila sudah ada admin di basis data.
+ */
+class Install extends MY_Controller
+{
+    public function index()
+    {
+        $this->throttle(15);
+        if (is_file(WRITEPATH . 'install.lock')) {
+            show_404();
+        }
+        $db = $this->db;
+        try {
+            $okdb = $db->conn_id && @$db->query('SELECT 1') !== false;
+        } catch (\Throwable $e) {
+            $okdb = false;
+        }
+        if (! $okdb) {
+            return $this->page('install/index', ['title' => 'Pemasangan', 'state' => 'nodb', 'errors' => [], 'v' => []]);
+        }
+
+        $hasAdmin = false;
+        if ($db->table_exists('admins')) {
+            $hasAdmin = (new AdminModel())->countAll() > 0;
+        }
+        if ($hasAdmin) {
+            $this->upgrade();
+            $this->lock();
+            return $this->page('install/index', ['title' => 'Pemasangan', 'state' => 'done', 'errors' => [], 'v' => []]);
+        }
+
+        $errors = [];
+        $v = ['app_name' => 'AMNI ClassBook', 'institution' => 'Universitas Maritim AMNI', 'username' => 'admin', 'name' => 'Administrator'];
+        if (is_post()) {
+            foreach ($v as $k => $_) {
+                $v[$k] = post($k);
+            }
+            $pass = (string) $this->input->post('password');
+            if ($v['app_name'] === '') {
+                $errors[] = 'Nama aplikasi wajib diisi.';
+            }
+            if (! preg_match('/^[A-Za-z0-9_.]{3,30}$/', $v['username'])) {
+                $errors[] = 'Username 3–30 karakter (huruf, angka, titik, garis bawah).';
+            }
+            if ($v['name'] === '') {
+                $errors[] = 'Nama admin wajib diisi.';
+            }
+            if (strlen($pass) < 10 || strlen($pass) > 64) {
+                $errors[] = 'Password admin 10–64 karakter.';
+            }
+            if ($pass !== (string) $this->input->post('password2')) {
+                $errors[] = 'Konfirmasi password tidak sama.';
+            }
+            if (! $errors) {
+                try {
+                    $this->importSchema($db);
+                    (new AdminModel())->create($v['username'], $v['name'], $pass);
+                    $sm = new SettingModel();
+                    $sm->put('app_name', $v['app_name']);
+                    $sm->put('institution', $v['institution']);
+                    $this->lock();
+                    flash('success', 'Pemasangan selesai. Silakan login sebagai admin.');
+                    return go('admin/login');
+                } catch (\Throwable $e) {
+                    log_message('error', 'install: ' . $e->getMessage());
+                    $errors[] = 'Pemasangan gagal. Periksa hak akses basis data (CREATE, ALTER, INSERT) lalu coba lagi.';
+                }
+            }
+        }
+        return $this->page('install/index', ['title' => 'Pemasangan', 'state' => 'form', 'errors' => $errors, 'v' => $v]);
+    }
+
+    private function importSchema($db): void
+    {
+        $sql = (string) file_get_contents(APPPATH . 'database/schema.sql');
+        $sql = preg_replace('/^\s*--[^\n]*$/m', '', $sql);
+        foreach (preg_split('/;\s*\n/', $sql) as $stmt) {
+            $stmt = trim($stmt, " \t\r\n;");
+            if ($stmt !== '') {
+                $db->simple_query($stmt);
+            }
+        }
+    }
+
+    /** Naikkan skema basis data lama (v1.x) ke versi 4 tanpa menghapus data. */
+    private function upgrade(): void
+    {
+        $db = $this->db;
+        $ver = (int) SettingModel::value('schema_version', '1');
+        if ($ver >= 7) {
+            return;
+        }
+        $add = static function (string $table, string $col, string $ddl) use ($db): void {
+            if (! $db->query("SHOW COLUMNS FROM `$table` LIKE ?", [$col])->row_array()) {
+                $db->simple_query("ALTER TABLE `$table` ADD COLUMN $ddl");
+            }
+        };
+        $sm = new SettingModel();
+        if ($ver < 2) {
+            $add('bookings', 'lecturer_name', 'lecturer_name VARCHAR(120) NULL AFTER purpose');
+            $add('bookings', 'course_name', 'course_name VARCHAR(150) NULL AFTER lecturer_name');
+            $sm->put('slot_minutes', '30');
+        }
+        $add('bookings', 'campus', 'campus VARCHAR(40) NULL AFTER course_name');
+        $db->query("INSERT IGNORE INTO settings (skey, svalue) VALUES ('campus_options', ?)", ["Kampus 1\nKampus 2"]);
+        $add('rooms', 'campus', 'campus VARCHAR(40) NULL AFTER facilities');
+        $db->query("INSERT IGNORE INTO settings (skey, svalue) VALUES ('taruna_wa_visible', '1')");
+        if ($ver < 5) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS buildings (id INT UNSIGNED NOT NULL AUTO_INCREMENT, name VARCHAR(100) NOT NULL, campus VARCHAR(40) NULL, PRIMARY KEY (id), UNIQUE KEY uq_building_name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $add('rooms', 'code', 'code VARCHAR(30) NULL');
+            $add('rooms', 'building_id', 'building_id INT UNSIGNED NULL');
+            $add('rooms', 'asset_ref', 'asset_ref INT NULL');
+            $db->simple_query("CREATE TABLE IF NOT EXISTS asset_catalog (id INT UNSIGNED NOT NULL AUTO_INCREMENT, name VARCHAR(100) NOT NULL, type VARCHAR(30) NOT NULL DEFAULT '', PRIMARY KEY (id), UNIQUE KEY uq_asset_name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $db->simple_query("CREATE TABLE IF NOT EXISTS room_assets (id INT UNSIGNED NOT NULL AUTO_INCREMENT, room_id INT UNSIGNED NOT NULL, catalog_id INT UNSIGNED NOT NULL, brand VARCHAR(60) NULL, qty INT NOT NULL DEFAULT 1, condition_status VARCHAR(20) NOT NULL DEFAULT 'Terpakai', note VARCHAR(160) NULL, year_bought INT NULL, PRIMARY KEY (id), KEY idx_ra_room (room_id), CONSTRAINT fk_ra_room FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE, CONSTRAINT fk_ra_cat FOREIGN KEY (catalog_id) REFERENCES asset_catalog (id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
+        if ($ver < 6) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS damage_reports ( id INT UNSIGNED NOT NULL AUTO_INCREMENT, room_id INT UNSIGNED NOT NULL, booking_id INT UNSIGNED NULL, taruna_id INT UNSIGNED NULL, reporter_name VARCHAR(100) NOT NULL, reporter_nim VARCHAR(30) NOT NULL, asset_id INT UNSIGNED NULL, item_label VARCHAR(100) NOT NULL, note VARCHAR(500) NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'baru', admin_note VARCHAR(300) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NULL, PRIMARY KEY (id), KEY idx_dr_room (room_id), KEY idx_dr_status (status), KEY idx_dr_taruna (taruna_id), CONSTRAINT fk_dr_room FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE CASCADE, CONSTRAINT fk_dr_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE SET NULL, CONSTRAINT fk_dr_taruna FOREIGN KEY (taruna_id) REFERENCES taruna (id) ON DELETE SET NULL ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        }
+        if ($ver < 7) {
+            $hadCol = (bool) $db->query("SHOW COLUMNS FROM `room_assets` LIKE 'source_id'")->row_array();
+            $add('buildings', 'source_id', 'source_id INT NULL, ADD KEY idx_bld_source (source_id)');
+            $add('asset_catalog', 'source_id', 'source_id INT NULL, ADD KEY idx_cat_source (source_id)');
+            $add('room_assets', 'source_id', 'source_id INT NULL, ADD KEY idx_ra_source (source_id)');
+            if (! $hadCol) {
+                // Baris hasil impor lama (ruang bertaut aset) ditandai 0 agar "diadopsi" oleh sinkronisasi pertama.
+                $db->simple_query('UPDATE room_assets SET source_id = 0 WHERE source_id IS NULL AND room_id IN (SELECT id FROM rooms WHERE asset_ref IS NOT NULL)');
+            }
+        }
+        $sm->put('schema_version', '7');
+    }
+
+    private function lock(): void
+    {
+        @file_put_contents(WRITEPATH . 'install.lock', 'installed ' . date('c'));
+    }
+}

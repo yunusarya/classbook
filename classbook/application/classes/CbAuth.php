@@ -1,0 +1,94 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/** Sesi & autentikasi taruna/admin, serta pembatasan percobaan login. */
+class CbAuth
+{
+    private static $taruna = false;
+    private static $admin = false;
+
+    public static function taruna(): ?array
+    {
+        $id = (int) get_instance()->session->userdata('taruna_id');
+        if ($id <= 0) {
+            return null;
+        }
+        if (self::$taruna === false || (int) (self::$taruna['id'] ?? 0) !== $id) {
+            self::$taruna = (new TarunaModel())->byIdWithProgram($id);
+        }
+        if (! self::$taruna || ! self::$taruna['is_active']) {
+            get_instance()->session->unset_userdata('taruna_id');
+            self::$taruna = false;
+            return null;
+        }
+        return self::$taruna;
+    }
+
+    public static function admin(): ?array
+    {
+        $id = (int) get_instance()->session->userdata('admin_id');
+        if ($id <= 0) {
+            return null;
+        }
+        if (self::$admin === false || (int) (self::$admin['id'] ?? 0) !== $id) {
+            self::$admin = (new AdminModel())->byId($id);
+        }
+        if (! self::$admin) {
+            get_instance()->session->unset_userdata('admin_id');
+            self::$admin = false;
+            return null;
+        }
+        return self::$admin;
+    }
+
+    public static function loginTaruna(array $t): void
+    {
+        get_instance()->session->sess_regenerate(TRUE); // cegah session fixation
+        get_instance()->session->set_userdata('taruna_id', (int) $t['id']);
+        (new TarunaModel())->touchLogin((int) $t['id']);
+        self::$taruna = false;
+    }
+
+    public static function loginAdmin(array $a): void
+    {
+        get_instance()->session->sess_regenerate(TRUE);
+        get_instance()->session->set_userdata('admin_id', (int) $a['id']);
+        (new AdminModel())->touchLogin((int) $a['id']);
+        self::$admin = false;
+    }
+
+    public static function logoutTaruna(): void
+    {
+        get_instance()->session->unset_userdata('taruna_id');
+        get_instance()->session->sess_regenerate(TRUE);
+        self::$taruna = false;
+    }
+
+    public static function logoutAdmin(): void
+    {
+        get_instance()->session->unset_userdata('admin_id');
+        get_instance()->session->sess_regenerate(TRUE);
+        self::$admin = false;
+    }
+
+    public static function ip(): string
+    {
+        return substr((string) get_instance()->input->ip_address(), 0, 45);
+    }
+
+    public static function throttled(string $ident): bool
+    {
+        return (new LoginAttemptModel())->blocked($ident, self::ip());
+    }
+
+    public static function failed(string $ident): void
+    {
+        (new LoginAttemptModel())->record($ident, self::ip());
+    }
+
+    public static function cleared(string $ident): void
+    {
+        (new LoginAttemptModel())->clear($ident);
+    }
+}

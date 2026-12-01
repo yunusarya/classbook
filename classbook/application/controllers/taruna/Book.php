@@ -1,0 +1,91 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Book extends Taruna_Controller
+{
+    public function form()
+    {
+        $this->throttle(30);
+        $me = CbAuth::taruna();
+        $svc = new BookingService();
+        $isPost = is_post();
+        $src = static fn (string $k): string => $isPost ? post($k) : get_str($k);
+
+        $roomId = (int) $src('room');
+        $date = $src('date');
+        $start = $src('start');
+        $end = $src('end');
+        $participants = (int) $src('participants');
+        $room = (new RoomModel())->activeById($roomId);
+
+        $back = url('taruna') . '?' . http_build_query(['search' => 1, 'campus' => $src('campus'), 'date' => $date, 'start' => $start, 'end' => $end]);
+        if (! $room) {
+            flash('error', 'Ruang kelas tidak ditemukan.');
+            return go('taruna');
+        }
+
+        $errors = $svc->windowErrors($date, $start, $end, false);
+        if (! $errors && (new BookingModel())->conflicts($roomId, $date, $start, $end)) {
+            $errors[] = 'Ruang ' . $room['name'] . ' sudah dipesan pada jam tersebut.';
+        }
+        if ($errors && ! $isPost) {
+            flash('error', implode(' ', $errors));
+            return go($back);
+        }
+
+        $roomCampus = (string) ($room['campus'] ?? '');
+        $campusFixed = $roomCampus !== '';
+        $campus = $campusFixed ? $roomCampus : $src('campus');
+        if ($campus !== '' && ! in_array($campus, campus_options(), true)) {
+            $campus = '';
+        }
+        $purpose = post('purpose');
+        $lecturer = post('lecturer');
+        $course = post('course');
+        $formErrors = [];
+
+        if ($isPost) {
+            if (! $errors) {
+                if (str_length($lecturer) < 3) {
+                    $formErrors[] = 'Nama dosen wajib diisi (minimal 3 karakter).';
+                } elseif (str_length($lecturer) > 120) {
+                    $formErrors[] = 'Nama dosen terlalu panjang (maks. 120 karakter).';
+                }
+                if (str_length($course) < 3) {
+                    $formErrors[] = 'Mata kuliah wajib diisi (minimal 3 karakter).';
+                } elseif (str_length($course) > 150) {
+                    $formErrors[] = 'Mata kuliah terlalu panjang (maks. 150 karakter).';
+                }
+                if (! in_array($campus, campus_options(), true)) {
+                    $formErrors[] = 'Pilih kampus (' . implode(' / ', campus_options()) . ').';
+                }
+                if (str_length($purpose) < 3) {
+                    $formErrors[] = 'Keperluan peminjaman wajib diisi (minimal 3 karakter).';
+                } elseif (str_length($purpose) > 250) {
+                    $formErrors[] = 'Keperluan terlalu panjang (maks. 250 karakter).';
+                }
+                if (! $formErrors) {
+                    $res = $svc->create([
+                        'taruna_id' => $me['id'], 'room_id' => $roomId, 'date' => $date, 'start' => $start, 'end' => $end,
+                        'purpose' => $purpose, 'lecturer' => $lecturer, 'course' => $course, 'campus' => $campus, 'participants' => $participants,
+                    ], false);
+                    if ($res['ok']) {
+                        flash('success', $res['status'] === 'approved' ? 'Booking berhasil! Ruang sudah dipesan untuk Anda.' : 'Booking terkirim dan menunggu persetujuan admin.');
+                        return go('taruna/ticket/' . $res['code']);
+                    }
+                    $formErrors[] = $res['error'];
+                }
+            } else {
+                $formErrors = $errors;
+            }
+        }
+
+        $fm = new FieldModel();
+        return $this->page('taruna/book', [
+            'title' => 'Konfirmasi Booking', 'active' => 'search', 'me' => $me, 'room' => $room, 'roomId' => $roomId,
+            'date' => $date, 'start' => $start, 'end' => $end, 'participants' => $participants, 'campus' => $campus, 'campusFixed' => $campusFixed,
+            'purpose' => $purpose, 'lecturer' => $lecturer, 'course' => $course, 'formErrors' => $formErrors, 'back' => $back,
+            'fields' => $fm->fields(), 'fv' => $fm->valuesFor((int) $me['id']), 'dur' => hours_between($start, $end),
+        ]);
+    }
+}

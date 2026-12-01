@@ -1,0 +1,43 @@
+<?= $this->extend('layouts/admin') ?>
+<?= $this->section('content') ?>
+<div style="max-width:760px">
+  <?php foreach ($errors as $er): ?><div class="alert alert-error"><?= e($er) ?></div><?php endforeach; ?>
+  <form class="card" method="post">
+    <?= csrf_field() ?>
+    <?php if ($booking): ?>
+      <div class="summary-box mb"><strong><?= e($booking['taruna_name']) ?></strong> · <?= e($booking['nim']) ?>
+        <a class="btn btn-outline btn-sm" style="float:right" href="<?= e(url('admin/taruna_form.php?id=' . (int) $booking['taruna_id'])) ?>">Edit data taruna</a></div>
+    <?php else: ?>
+      <div class="form-group"><label for="nim">NIM taruna peminjam <span class="req">*</span></label>
+        <input type="text" id="nim" name="nim" value="<?= e($val['nim']) ?>" required data-upper>
+        <div class="hint">Taruna harus sudah terdaftar. Belum ada? <a href="<?= e(url('admin/taruna_form.php')) ?>">Tambah taruna</a>.</div></div>
+    <?php endif; ?>
+    <div class="form-grid">
+      <div class="form-group"><label for="room_id">Ruang <span class="req">*</span></label>
+        <select id="room_id" name="room_id" required><option value="">— Pilih ruang —</option>
+          <?php foreach ($rooms as $r): ?><option value="<?= (int) $r['id'] ?>" <?= (string) $val['room_id'] === (string) $r['id'] ? 'selected' : '' ?>><?= e($r['name']) ?><?= $r['campus'] ? ' · ' . e($r['campus']) : '' ?><?= $r['is_active'] ? '' : ' (nonaktif)' ?></option><?php endforeach; ?></select></div>
+      <div class="form-group"><label for="date">Tanggal <span class="req">*</span></label><input type="date" id="date" name="date" value="<?= e($val['date']) ?>" required></div>
+      <div class="form-group"><label for="start">Jam mulai <span class="req">*</span></label><input type="time" id="start" name="start" value="<?= e($val['start']) ?>" required></div>
+      <div class="form-group"><label for="end">Jam selesai <span class="req">*</span></label><input type="time" id="end" name="end" value="<?= e($val['end']) ?>" required></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label for="lecturer">Nama Dosen</label><input type="text" id="lecturer" name="lecturer" value="<?= e($val['lecturer']) ?>" maxlength="120"></div>
+      <div class="form-group"><label for="course">Mata Kuliah</label><input type="text" id="course" name="course" value="<?= e($val['course']) ?>" maxlength="150"></div>
+    </div>
+    <div class="form-group"><label for="campus">Kampus</label>
+      <select id="campus" name="campus"><option value="">— Belum dipilih —</option>
+        <?php foreach (array_unique(array_merge(campus_options(), $val['campus'] !== '' ? [$val['campus']] : [])) as $c): ?><option value="<?= e($c) ?>" <?= $val['campus'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
+      </select></div>
+    <div class="form-group"><label for="purpose">Keperluan <span class="req">*</span></label><input type="text" id="purpose" name="purpose" value="<?= e($val['purpose']) ?>" maxlength="250" required></div>
+    <div class="form-grid">
+      <div class="form-group"><label for="participants">Jumlah peserta</label><input type="number" id="participants" name="participants" min="0" value="<?= e($val['participants']) ?>"></div>
+      <div class="form-group"><label for="status">Status</label>
+        <select id="status" name="status"><?php foreach (['approved', 'pending', 'rejected', 'cancelled'] as $s): ?>
+          <option value="<?= $s ?>" <?= $val['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
+    </div>
+    <div class="form-group"><label for="admin_note">Catatan admin (terlihat oleh taruna)</label><input type="text" id="admin_note" name="admin_note" value="<?= e($val['admin_note']) ?>" maxlength="250"></div>
+    <p class="hint">Sebagai admin Anda dapat membuat booking di luar jam operasional atau batas durasi. Bentrok dengan booking lain tetap tidak diizinkan.</p>
+    <div class="flex"><button class="btn btn-gold" type="submit">Simpan</button><a class="btn btn-outline" href="<?= e(url('admin/bookings.php')) ?>">Batal</a></div>
+  </form>
+</div>
+<?= $this->endSection() ?>

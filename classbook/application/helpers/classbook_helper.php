@@ -1,0 +1,625 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * AMNI ClassBook - fungsi bantu tampilan & format (dipakai View dan Controller).
+ * Tidak ada akses SQL di sini; data diambil lewat Model/Library.
+ */
+
+
+if (! function_exists('e')) {
+    function e($v): string
+    {
+        return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+
+/** URL internal: menghapus akhiran ".php" lama agar tautan memakai rute MVC. */
+function url(string $path = ''): string
+{
+    $path = preg_replace('/\.php(?=\?|#|$)/', '', ltrim($path, '/'));
+    $path = preg_replace('~(^|/)index(?=\?|#|$)~', '', $path);
+    return site_url(ltrim($path, '/'));
+}
+
+function asset(string $path): string
+{
+    return base_url('assets/' . ltrim($path, '/')) . '?v=' . APP_VERSION;
+}
+
+function go(string $path)
+{
+    $u = preg_match('~^https?://~i', $path) ? $path : url($path);
+    if (!headers_sent()) {
+        header('Location: ' . $u, true, 302);
+    }
+    exit;
+}
+
+function setting(string $key, $default = null)
+{
+    return SettingModel::value($key, $default);
+}
+
+function is_post(): bool
+{
+    return isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'POST';
+}
+
+function post(string $key, string $default = ''): string
+{
+    $v = get_instance()->input->post($key);
+    return ($v === null || is_array($v)) ? $default : trim((string) $v);
+}
+
+function get_str(string $key, string $default = ''): string
+{
+    $v = get_instance()->input->get($key);
+    return ($v === null || is_array($v)) ? $default : trim((string) $v);
+}
+
+function oldv(string $key, $default = ''): string
+{
+    $v = get_instance()->input->post($key);
+    return ($v === null || is_array($v)) ? (string) $default : (string) $v;
+}
+
+function str_length(string $s): int
+{
+    return mb_strlen($s, 'UTF-8');
+}
+
+function str_cut(string $s, int $len): string
+{
+    return str_length($s) <= $len ? $s : mb_substr($s, 0, $len - 1, 'UTF-8') . '…';
+}
+
+function now_dt(): string
+{
+    return date('Y-m-d H:i:s');
+}
+
+/* ---------- Flash ---------- */
+
+function flash(string $type, string $message): void
+{
+    get_instance()->session->set_flashdata('fl_' . bin2hex(random_bytes(3)), ['type' => $type, 'msg' => $message]);
+}
+
+function flash_render(): string
+{
+    $out = '';
+    foreach ((array) get_instance()->session->flashdata() as $k => $f) {
+        if (strpos((string) $k, 'fl_') === 0 && is_array($f) && isset($f['msg'])) {
+            $out .= '<div class="alert alert-' . e($f['type']) . '" role="alert">' . e($f['msg']) . '</div>';
+        }
+    }
+    return $out;
+}
+
+/* ---------- Tanggal & waktu (Bahasa Indonesia) ---------- */
+
+function hari_id(int $n): string
+{
+    $h = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
+    return $h[$n] ?? '';
+}
+
+function bulan_id(int $n): string
+{
+    $b = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    return $b[$n] ?? '';
+}
+
+function tgl_id(?string $date, bool $withDay = true): string
+{
+    $ts = $date ? strtotime($date) : false;
+    if ($ts === false) {
+        return '-';
+    }
+    $s = (int) date('j', $ts) . ' ' . bulan_id((int) date('n', $ts)) . ' ' . date('Y', $ts);
+    return $withDay ? hari_id((int) date('N', $ts)) . ', ' . $s : $s;
+}
+
+function tgl_pendek(?string $date): string
+{
+    $ts = $date ? strtotime($date) : false;
+    return $ts === false ? '-' : date('d/m/Y', $ts);
+}
+
+function dt_id(?string $dt): string
+{
+    $ts = $dt ? strtotime($dt) : false;
+    return $ts === false ? '-' : tgl_id(date('Y-m-d', $ts), false) . ' ' . date('H:i', $ts);
+}
+
+function hm(?string $t): string
+{
+    return $t === null ? '' : substr((string) $t, 0, 5);
+}
+
+function minutes(string $hm): int
+{
+    $p = explode(':', $hm);
+    return ((int) ($p[0] ?? 0)) * 60 + (int) ($p[1] ?? 0);
+}
+
+function fmt_minutes(int $m): string
+{
+    return sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+}
+
+function valid_date(string $d): bool
+{
+    return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
+}
+
+function valid_hm(string $t): bool
+{
+    return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $t);
+}
+
+function hours_between(string $start, string $end): float
+{
+    return (minutes(hm($end)) - minutes(hm($start))) / 60;
+}
+
+function fmt_hours(float $h): string
+{
+    $s = rtrim(rtrim(number_format($h, 1, ',', '.'), '0'), ',');
+    return $s === '' ? '0' : $s;
+}
+
+/* ---------- Pengaturan operasional ---------- */
+
+function campus_options(): array
+{
+    $out = [];
+    foreach (preg_split('/\r\n|\r|\n/', (string) setting('campus_options', "Kampus 1\nKampus 2")) as $l) {
+        $l = trim($l);
+        if ($l !== '' && ! in_array($l, $out, true)) {
+            $out[] = $l;
+        }
+    }
+    return $out ?: ['Kampus 1', 'Kampus 2'];
+}
+
+function open_days(): array
+{
+    $d = array_filter(array_map('intval', explode(',', (string) setting('open_days', '1,2,3,4,5,6,7'))), static fn ($n) => $n >= 1 && $n <= 7);
+    return $d ? array_values($d) : [1, 2, 3, 4, 5, 6, 7];
+}
+
+function is_open_day(string $date): bool
+{
+    return in_array((int) date('N', strtotime($date)), open_days(), true);
+}
+
+function slot_step(): int
+{
+    $s = (int) setting('slot_minutes', 60);
+    return in_array($s, [15, 30, 60], true) ? $s : 60;
+}
+
+function time_slots(): array
+{
+    $open = minutes((string) setting('open_time', '07:00'));
+    $close = minutes((string) setting('close_time', '21:00'));
+    $out = [];
+    for ($m = $open; $m <= $close; $m += slot_step()) {
+        $out[] = fmt_minutes($m);
+    }
+    return $out;
+}
+
+function semester_options(): array
+{
+    return range(1, 8);
+}
+
+/* ---------- WhatsApp ---------- */
+
+function normalize_wa(string $raw): string
+{
+    $n = preg_replace('/\D+/', '', $raw);
+    if ($n === '') {
+        return '';
+    }
+    if (strpos($n, '0') === 0) {
+        $n = '62' . substr($n, 1);
+    } elseif (strpos($n, '8') === 0) {
+        $n = '62' . $n;
+    }
+    return (strpos($n, '62') !== 0 || strlen($n) < 10 || strlen($n) > 15) ? '' : $n;
+}
+
+function wa_display(?string $n): string
+{
+    $n = (string) $n;
+    if ($n === '') {
+        return '-';
+    }
+    return strpos($n, '62') === 0 ? '0' . substr($n, 2) : $n;
+}
+
+function wa_link(?string $n, string $message = ''): string
+{
+    $n = (string) $n;
+    return $n === '' ? '#' : 'https://wa.me/' . $n . ($message !== '' ? '?text=' . rawurlencode($message) : '');
+}
+
+function wa_default_template(): string
+{
+    return 'Halo {nama} (NIM {nim}), ini admin AMNI ClassBook. ';
+}
+
+function wa_message_for_taruna(array $t): string
+{
+    $tpl = (string) setting('wa_template', wa_default_template());
+    if (trim($tpl) === '') {
+        $tpl = wa_default_template();
+    }
+    return strtr($tpl, [
+        '{nama}' => (string) ($t['name'] ?? ''), '{nim}' => (string) ($t['nim'] ?? ''),
+        '{kelas}' => (string) ($t['program_name'] ?? ''), '{semester}' => (string) ($t['semester'] ?? ''),
+    ]);
+}
+
+function wa_icon_button(?string $number, string $message, string $title = 'Kirim pesan WhatsApp'): string
+{
+    $number = (string) $number;
+    if ($number === '') {
+        return '<span class="muted" title="Nomor WhatsApp belum diisi">-</span>';
+    }
+    $svg = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">'
+        . '<circle cx="16" cy="16" r="16" fill="#25D366"/>'
+        . '<path d="M16 6.8a9.2 9.2 0 0 0-7.9 13.9L6.8 25.2l4.6-1.2A9.2 9.2 0 1 0 16 6.8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+        . '<path d="M12.6 12.2c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.5.6c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.7 2.6.2.1.4.1.6-.1l.7-.8c.2-.2.4-.3.7-.2l1.8.8c.3.1.4.3.4.5 0 .8-.5 1.5-1.2 1.9-.7.4-1.6.4-2.4.1-3-1.1-5.3-3.1-6.4-6-.3-.8-.1-1.7.4-2.4z" fill="#fff"/>'
+        . '</svg>';
+    return '<a class="wa-btn" href="' . e(wa_link($number, $message)) . '" target="_blank" rel="noopener noreferrer" title="' . e($title) . '" aria-label="' . e($title) . '">' . $svg . '</a>';
+}
+
+function wa_peer_button(array $me, array $b): string
+{
+    if (setting('taruna_wa_visible', '1') !== '1' || (int) ($b['taruna_id'] ?? 0) === (int) ($me['id'] ?? -1)) {
+        return '';
+    }
+    $msg = 'Halo ' . $b['taruna_name'] . ', saya ' . $me['name'] . ' (NIM ' . $me['nim'] . ')'
+        . ' melihat di ' . setting('app_name', 'AMNI ClassBook') . ' Anda memakai ' . ($b['room_name'] ?? 'ruang') . ' pada '
+        . tgl_pendek($b['booking_date'] ?? date('Y-m-d')) . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . '. ';
+    return wa_icon_button($b['whatsapp'] ?? '', $msg, 'Chat WhatsApp ke ' . $b['taruna_name']);
+}
+
+/* ---------- Pagination & query string ---------- */
+
+function paginate(int $total, int $perPage, int $page): array
+{
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min(max(1, $page), $pages);
+    return ['page' => $page, 'pages' => $pages, 'per' => $perPage, 'offset' => ($page - 1) * $perPage, 'total' => $total];
+}
+
+function qs(array $override = [], array $drop = []): string
+{
+    $q = (array) get_instance()->input->get();
+    foreach ($drop as $d) {
+        unset($q[$d]);
+    }
+    foreach ($override as $k => $v) {
+        if ($v === null || $v === '') {
+            unset($q[$k]);
+        } else {
+            $q[$k] = $v;
+        }
+    }
+    return $q ? '?' . http_build_query($q) : '?';
+}
+
+function pager_html(array $p): string
+{
+    if ($p['pages'] <= 1) {
+        return '';
+    }
+    $cur = $p['page'];
+    $link = static fn ($n, $label, $cls = '') => '<a class="page ' . $cls . '" href="' . e(qs(['page' => $n])) . '">' . $label . '</a>';
+    $h = '<nav class="pagination" aria-label="Halaman">';
+    if ($cur > 1) {
+        $h .= $link($cur - 1, '&laquo;');
+    }
+    $start = max(1, $cur - 2);
+    $end = min($p['pages'], $cur + 2);
+    if ($start > 1) {
+        $h .= $link(1, '1') . ($start > 2 ? '<span class="page gap">…</span>' : '');
+    }
+    for ($i = $start; $i <= $end; $i++) {
+        $h .= $link($i, (string) $i, $i === $cur ? 'active' : '');
+    }
+    if ($end < $p['pages']) {
+        $h .= ($end < $p['pages'] - 1 ? '<span class="page gap">…</span>' : '') . $link($p['pages'], (string) $p['pages']);
+    }
+    if ($cur < $p['pages']) {
+        $h .= $link($cur + 1, '&raquo;');
+    }
+    return $h . '</nav>';
+}
+
+/* ---------- Lain-lain ---------- */
+
+function slugify(string $s): string
+{
+    return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($s))), '_');
+}
+
+/** Hanya path internal relatif; menolak URL absolut / protokol / "..". */
+function safe_next(string $next): string
+{
+    if (strpos($next, '//') === 0 || strpos($next, '\\') !== false) {
+        return '';
+    }
+    $next = ltrim($next, '/');
+    if ($next === '' || strpos($next, '..') !== false || strpos($next, '//') !== false || strpos($next, ':') !== false || strpos($next, '\\') !== false) {
+        return '';
+    }
+    return preg_match('~^[A-Za-z0-9_\-./?=&%]+$~', $next) ? $next : '';
+}
+
+function status_label(string $s): string
+{
+    return ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'][$s] ?? $s;
+}
+
+function status_badge(string $s): string
+{
+    $cls = ['pending' => 'warn', 'approved' => 'ok', 'rejected' => 'bad', 'cancelled' => 'muted'];
+    return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(status_label($s)) . '</span>';
+}
+
+function csv_safe($v): string
+{
+    $v = (string) $v;
+    return ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false) ? "'" . $v : $v;
+}
+
+function chart_attr(array $cfg): string
+{
+    return e(json_encode($cfg, JSON_UNESCAPED_UNICODE));
+}
+
+function fill_days(string $from, string $to, array $data): array
+{
+    $out = [];
+    for ($ts = strtotime($from), $end = strtotime($to); $ts <= $end; $ts = strtotime('+1 day', $ts)) {
+        $d = date('Y-m-d', $ts);
+        $out[$d] = $data[$d] ?? 0;
+    }
+    return $out;
+}
+
+/* ---------- Komponen tampilan ---------- */
+
+function logo_html(int $size = 40): string
+{
+    if (is_file(FCPATH . 'assets/img/logo.png')) {
+        return '<img src="' . e(asset('img/logo.png')) . '" width="' . $size . '" height="' . $size . '" alt="Logo" class="logo-img">';
+    }
+    return '<svg class="logo-svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 48 48" aria-hidden="true">'
+        . '<rect width="48" height="48" rx="11" fill="#0b2545"/>'
+        . '<path d="M12 14h13a5 5 0 0 1 0 10H12zM12 24h15a5 5 0 0 1 0 10H12z" fill="none" stroke="#e6c35c" stroke-width="3.2" stroke-linejoin="round"/>'
+        . '</svg>';
+}
+
+function nav_items(string $area): array
+{
+    if ($area === 'admin') {
+        return [
+            ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['reports', 'admin/reports', 'Laporan'],
+            ['_sep', '', 'Master Data'],
+            ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
+            ['programs', 'admin/programs', 'Kelas Taruna'], ['fields', 'admin/fields', 'Field Identitas'],
+            ['_sep', '', 'Sistem'],
+            ['settings', 'admin/settings', 'Pengaturan'], ['admins', 'admin/admins', 'Akun Admin'],
+        ];
+    }
+    return [
+        ['search', 'taruna', 'Cari & Pesan'], ['schedule', 'taruna/schedule', 'Jadwal'],
+        ['my', 'taruna/my', 'Booking Saya'], ['report', 'taruna/report', 'Lapor Kerusakan'], ['profile', 'taruna/profile', 'Profil'],
+    ];
+}
+
+function time_select(string $name, string $selected, string $kind = 'start', string $id = ''): string
+{
+    $slots = time_slots();
+    $kind === 'start' ? array_pop($slots) : array_shift($slots);
+    $h = '<select name="' . e($name) . '"' . ($id !== '' ? ' id="' . e($id) . '"' : '') . ' data-time="' . e($kind) . '">';
+    foreach ($slots as $s) {
+        $h .= '<option value="' . e($s) . '"' . ($s === $selected ? ' selected' : '') . '>' . e($s) . '</option>';
+    }
+    return $h . '</select>';
+}
+
+/* ---------- Field identitas dinamis ---------- */
+
+function field_type_labels(): array
+{
+    return ['text' => 'Teks singkat', 'number' => 'Angka', 'date' => 'Tanggal', 'textarea' => 'Teks panjang', 'select' => 'Pilihan (dropdown)'];
+}
+
+function field_options(array $f): array
+{
+    $out = [];
+    foreach (preg_split('/\r\n|\r|\n/', (string) ($f['options'] ?? '')) as $l) {
+        if (trim($l) !== '') {
+            $out[] = trim($l);
+        }
+    }
+    return $out;
+}
+
+function render_field(array $f, string $value = ''): string
+{
+    $name = 'cf[' . (int) $f['id'] . ']';
+    $id = 'cf_' . (int) $f['id'];
+    $req = $f['is_required'] ? ' required' : '';
+    $h = '<div class="form-group"><label for="' . $id . '">' . e($f['label']) . ($f['is_required'] ? ' <span class="req">*</span>' : '') . '</label>';
+    switch ($f['field_type']) {
+        case 'number':
+            $h .= '<input type="number" step="any" id="' . $id . '" name="' . $name . '" value="' . e($value) . '"' . $req . '>';
+            break;
+        case 'date':
+            $h .= '<input type="date" id="' . $id . '" name="' . $name . '" value="' . e($value) . '"' . $req . '>';
+            break;
+        case 'textarea':
+            $h .= '<textarea id="' . $id . '" name="' . $name . '" rows="3" maxlength="1000"' . $req . '>' . e($value) . '</textarea>';
+            break;
+        case 'select':
+            $h .= '<select id="' . $id . '" name="' . $name . '"' . $req . '><option value="">— Pilih —</option>';
+            foreach (field_options($f) as $o) {
+                $h .= '<option value="' . e($o) . '"' . ($o === $value ? ' selected' : '') . '>' . e($o) . '</option>';
+            }
+            $h .= '</select>';
+            break;
+        default:
+            $h .= '<input type="text" id="' . $id . '" name="' . $name . '" value="' . e($value) . '" maxlength="255"' . $req . '>';
+    }
+    return $h . '</div>';
+}
+
+/** Nilai custom field yang dikirim ulang (untuk menampilkan kembali form setelah galat). */
+function cf_posted(array $f, array $fallback = []): string
+{
+    $cf = get_instance()->input->post('cf');
+    if (is_array($cf) && isset($cf[$f['id']]) && ! is_array($cf[$f['id']])) {
+        return (string) $cf[$f['id']];
+    }
+    return (string) ($fallback[(int) $f['id']] ?? '');
+}
+
+/** Tabel jadwal ruang. $rooms & $bookings disiapkan Controller/Model. */
+function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false, bool $isAdmin = false): string
+{
+    if (! $rooms) {
+        return '<div class="empty">Belum ada ruang kelas aktif.</div>';
+    }
+    $byRoom = [];
+    foreach ($bookings as $b) {
+        $byRoom[(int) $b['room_id']][] = $b;
+    }
+    $open = minutes((string) setting('open_time', '07:00'));
+    $close = minutes((string) setting('close_time', '21:00'));
+    $step = slot_step() === 60 ? 60 : 30;
+    $cols = (int) ceil(($close - $open) / $step);
+
+    $h = '<div class="table-wrap"><table class="grid-schedule"><thead><tr><th class="sticky">Ruang</th>';
+    for ($c = 0; $c < $cols; $c++) {
+        $m = $open + $c * $step;
+        $h .= '<th class="' . ($m % 60 === 0 ? 'hour' : 'half') . '">' . ($m % 60 === 0 ? e(fmt_minutes($m)) : '') . '</th>';
+    }
+    $h .= '</tr></thead><tbody>';
+    foreach ($rooms as $room) {
+        $h .= '<tr><th class="sticky">' . e($room['name']) . '</th>';
+        $list = $byRoom[(int) $room['id']] ?? [];
+        $c = 0;
+        while ($c < $cols) {
+            $slotStart = $open + $c * $step;
+            $slotEnd = $slotStart + $step;
+            $hit = null;
+            foreach ($list as $b) {
+                if (minutes(hm($b['start_time'])) < $slotEnd && minutes(hm($b['end_time'])) > $slotStart) {
+                    $hit = $b;
+                    break;
+                }
+            }
+            if (! $hit) {
+                $h .= '<td class="free"></td>';
+                $c++;
+                continue;
+            }
+            $span = 1;
+            while ($c + $span < $cols) {
+                $ns = $open + ($c + $span) * $step;
+                if (minutes(hm($hit['start_time'])) < $ns + $step && minutes(hm($hit['end_time'])) > $ns) {
+                    $span++;
+                } else {
+                    break;
+                }
+            }
+            $label = $showWho ? $hit['taruna_name'] . ($isAdmin ? ' (' . $hit['nim'] . ')' : '') : 'Terpakai';
+            $tip = hm($hit['start_time']) . '–' . hm($hit['end_time']) . ($showWho ? ' · ' . $hit['taruna_name'] . ' · ' . trim(($hit['course_name'] ? $hit['course_name'] . ' - ' . $hit['lecturer_name'] . ' | ' : '') . $hit['purpose']) : '');
+            $h .= '<td class="' . ($hit['status'] === 'pending' ? 'busy pending' : 'busy') . '" colspan="' . $span . '" title="' . e($tip) . '"><span>' . e($label) . '</span></td>';
+            $c += $span;
+        }
+        $h .= '</tr>';
+    }
+    return $h . '</tbody></table></div><div class="legend"><span><i class="lg free"></i> Kosong</span><span><i class="lg busy"></i> Terpakai</span><span><i class="lg pending"></i> Menunggu persetujuan</span></div>';
+}
+
+/** Apakah kotak centang / field dikirim pada POST ini. */
+function posted(string $key): bool
+{
+    return get_instance()->input->post($key) !== null;
+}
+
+if (!function_exists('cb_password_errors')) {
+    /** Kebijakan password: 8–64 karakter, bukan NIM. */
+    function cb_password_errors($pass, $nim = '')
+    {
+        $e = array();
+        if (strlen($pass) < 8) {
+            $e[] = 'Password minimal 8 karakter.';
+        } elseif (strlen($pass) > 64) {
+            $e[] = 'Password maksimal 64 karakter.';
+        } elseif ($nim !== '' && strcasecmp($pass, $nim) === 0) {
+            $e[] = 'Password tidak boleh sama dengan NIM.';
+        }
+        return $e;
+    }
+}
+if (!function_exists('csrf_field')) {
+    function csrf_field()
+    {
+        $ci = &get_instance();
+        return '<input type="hidden" name="' . e($ci->security->get_csrf_token_name()) . '" value="' . e($ci->security->get_csrf_hash()) . '">';
+    }
+}
+
+
+if (!function_exists('room_assets_html')) {
+    /** Ringkasan isi ruang (aset) untuk taruna: dapat dibuka-tutup, dikelompokkan per jenis. */
+    function room_assets_html(array $items, bool $open = false): string
+    {
+        if (!$items) {
+            return '';
+        }
+        $groups = array();
+        $total = 0;
+        foreach ($items as $it) {
+            $groups[$it['item_type'] !== '' ? $it['item_type'] : 'Lainnya'][] = $it;
+            $total += max(0, (int) $it['qty']);
+        }
+        $h = '<details class="room-assets"' . ($open ? ' open' : '') . '><summary>Isi ruang <span class="muted">(' . count($items) . ' jenis barang)</span></summary>';
+        foreach ($groups as $type => $rows) {
+            $h .= '<div class="ra-group"><strong>' . e($type) . '</strong><ul>';
+            foreach ($rows as $it) {
+                $label = e($it['item_name']);
+                $bits = array();
+                if ((int) $it['qty'] > 1) {
+                    $bits[] = (int) $it['qty'] . ' unit';
+                }
+                if ($it['brand'] !== null && trim($it['brand']) !== '' && trim($it['brand']) !== '-') {
+                    $bits[] = e(trim($it['brand']));
+                }
+                if ($it['note'] !== null && trim($it['note']) !== '') {
+                    $bits[] = e(trim($it['note']));
+                }
+                $h .= '<li>' . $label . ($bits ? ' <small>(' . implode(' · ', $bits) . ')</small>' : '');
+                if ($it['condition_status'] !== 'Terpakai') {
+                    $h .= ' <span class="badge badge-muted">' . e($it['condition_status']) . '</span>';
+                }
+                $h .= '</li>';
+            }
+            $h .= '</ul></div>';
+        }
+        return $h . '</details>';
+    }
+}
