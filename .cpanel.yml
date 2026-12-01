@@ -1,7 +1,0 @@
-
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=/home/pore2337/public_html/classbook.portal.unimar-amni.ac.id/
-    - /bin/mkdir -p "$DEPLOYPATH"
-    - /usr/bin/rsync -av --exclude='.htaccess' public/ "$DEPLOYPATH"
