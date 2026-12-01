@@ -37,4 +37,12 @@ return array(
 		'password' => '7v%D8bbRP9ssED*Q',
 		'port'     => 3306,
 	),
+	
+	//tiket dari portal>classbook
+	'portal_sso' => array(
+    'secret'     => 'asdjklasiwhjsowpcvhkuglxheighjsyenxdjaksbekasdwe',
+    'login_url'  => 'https://portal.unimar-amni.ac.id/v1/administrasi',
+    'logout_url' => 'https://portal.unimar-amni.ac.id/v1/classbookadmin/keluar',
+    'levels'     => array(69, 91),
+	),
 );
