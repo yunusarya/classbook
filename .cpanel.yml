@@ -1,6 +1,6 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH= /public_html/classbook.portal.unimar-amni.ac.id
+    - export DEPLOYPATH= /home/pore2337/public_html/classbook.portal.unimar-amni.ac.id/
     - /bin/cp index.php $DEPLOYPATH
     - /bin/cp .htaccess $DEPLOYPATH
