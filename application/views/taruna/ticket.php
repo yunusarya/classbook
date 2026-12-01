@@ -26,7 +26,6 @@
       <?php if ($b['admin_note']): ?><dt>Catatan admin</dt><dd><?= e($b['admin_note']) ?></dd><?php endif; ?>
       <dt>Dipesan pada</dt><dd><?= e(dt_id($b['created_at'])) ?></dd>
     </dl>
-    <?= wa_admin_button($me, 'terkait booking ' . $b['code'] . ' (' . $b['room_name'] . ', ' . tgl_pendek($b['booking_date']) . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . ')', 'Tanya Admin via WhatsApp') ?>
     <?php if ($b['status'] === 'pending'): ?>
       <div class="alert alert-warning mt">Booking menunggu persetujuan admin. Cek statusnya di menu Booking Saya.</div>
     <?php elseif ($b['status'] === 'approved'): ?>

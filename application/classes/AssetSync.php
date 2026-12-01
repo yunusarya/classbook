@@ -10,30 +10,17 @@ class AssetSync extends AppModel
 {
     const LOCK = 'classbook_asset_sync';
 
+    /** Tabel tbl_aset_* berada di database yang sama dengan ClassBook: tidak perlu asset_db. */
     public static function configured(): bool
     {
-        $c = (array) get_instance()->config->item('asset_db');
-        return ! empty($c['hostname']) && ! empty($c['database']) && ! empty($c['username']);
+        return true;
     }
 
-    /** Sambungan baca ke portal aset; null bila gagal. */
+    /** Koneksi baca ke tabel aset portal (memakai koneksi database ClassBook yang sama). */
     public static function connect()
     {
-        if (! self::configured()) {
-            return null;
-        }
-        $c = (array) get_instance()->config->item('asset_db');
-        try {
-            $db = get_instance()->load->database([
-                'dsn' => '', 'hostname' => $c['hostname'], 'username' => $c['username'], 'password' => isset($c['password']) ? $c['password'] : '',
-                'database' => $c['database'], 'port' => isset($c['port']) ? (int) $c['port'] : 3306, 'dbdriver' => 'mysqli', 'dbprefix' => '',
-                'pconnect' => false, 'db_debug' => false, 'cache_on' => false, 'cachedir' => '', 'char_set' => 'utf8mb4', 'dbcollat' => 'utf8mb4_unicode_ci',
-                'swap_pre' => '', 'encrypt' => false, 'compress' => false, 'stricton' => false, 'failover' => [], 'save_queries' => false,
-            ], true);
-        } catch (Throwable $e) {
-            log_message('error', 'Sinkron aset: gagal menyambung ke portal aset.');
-            return null;
-        }
+        $db = get_instance()->db;
+        $db->db_debug = false;
         return ($db && $db->conn_id) ? $db : null;
     }
 
@@ -82,7 +69,7 @@ class AssetSync extends AppModel
         @set_time_limit(180);
         $src = self::connect();
         if (! $src) {
-            throw new RuntimeException('Tidak dapat terhubung ke database portal aset. Periksa pengaturan asset_db pada local.php.');
+            throw new RuntimeException('Tidak dapat membaca tabel aset portal (tbl_aset_*). Pastikan modul Aset portal ada di database ini.');
         }
         if (! $this->val('SELECT GET_LOCK(?, 0)', [self::LOCK])) {
             throw new RuntimeException('Sinkronisasi lain sedang berjalan. Coba lagi sebentar lagi.');
@@ -124,7 +111,7 @@ class AssetSync extends AppModel
         // ---- Gedung
         $bySrc = [];
         $byName = [];
-        foreach ($this->rows('SELECT id, name, source_id FROM buildings') as $b) {
+        foreach ($this->rows('SELECT id, name, source_id FROM cb_buildings') as $b) {
             if ($b['source_id'] !== null) {
                 $bySrc[(int) $b['source_id']] = (int) $b['id'];
             }
@@ -141,10 +128,10 @@ class AssetSync extends AppModel
                 $bmap[$sid] = $bySrc[$sid];
             } elseif (isset($byName[strtolower($name)])) {
                 $bid = (int) $byName[strtolower($name)]['id'];
-                $this->exec('UPDATE buildings SET source_id = ? WHERE id = ?', [$sid, $bid]);
+                $this->exec('UPDATE cb_buildings SET source_id = ? WHERE id = ?', [$sid, $bid]);
                 $bmap[$sid] = $bid;
             } else {
-                $this->exec('INSERT INTO buildings (name, campus, source_id) VALUES (?, NULL, ?)', [$name, $sid]);
+                $this->exec('INSERT INTO cb_buildings (name, campus, source_id) VALUES (?, NULL, ?)', [$name, $sid]);
                 $bmap[$sid] = (int) $this->db->insert_id();
                 $byName[strtolower($name)] = ['id' => $bmap[$sid], 'name' => $name, 'source_id' => $sid];
                 $s['gedung_baru']++;
@@ -155,7 +142,7 @@ class AssetSync extends AppModel
         // ---- Katalog barang
         $cSrc = [];
         $cName = [];
-        foreach ($this->rows('SELECT id, name, type, source_id FROM asset_catalog') as $c) {
+        foreach ($this->rows('SELECT id, name, type, source_id FROM cb_asset_catalog') as $c) {
             if ($c['source_id'] !== null) {
                 $cSrc[(int) $c['source_id']] = $c;
             }
@@ -173,19 +160,19 @@ class AssetSync extends AppModel
             if (isset($cSrc[$kd])) {
                 $row = $cSrc[$kd];
                 if ($type !== '' && $row['type'] !== $type) {
-                    $this->exec('UPDATE asset_catalog SET type = ? WHERE id = ?', [$type, $row['id']]);
+                    $this->exec('UPDATE cb_asset_catalog SET type = ? WHERE id = ?', [$type, $row['id']]);
                     $s['barang_diubah']++;
                 }
                 $cmap[$kd] = (int) $row['id'];
             } elseif (isset($cName[strtolower($name)])) {
                 $row = $cName[strtolower($name)];
                 if ($row['source_id'] === null) {
-                    $this->exec('UPDATE asset_catalog SET source_id = ?, type = IF(? <> \'\', ?, type) WHERE id = ?', [$kd, $type, $type, $row['id']]);
+                    $this->exec('UPDATE cb_asset_catalog SET source_id = ?, type = IF(? <> \'\', ?, type) WHERE id = ?', [$kd, $type, $type, $row['id']]);
                     $cName[strtolower($name)]['source_id'] = $kd;
                 }
                 $cmap[$kd] = (int) $row['id'];
             } else {
-                $this->exec('INSERT INTO asset_catalog (name, type, source_id) VALUES (?, ?, ?)', [$name, $type, $kd]);
+                $this->exec('INSERT INTO cb_asset_catalog (name, type, source_id) VALUES (?, ?, ?)', [$name, $type, $kd]);
                 $id = (int) $this->db->insert_id();
                 $cName[strtolower($name)] = ['id' => $id, 'name' => $name, 'type' => $type, 'source_id' => $kd];
                 $cmap[$kd] = $id;
@@ -196,7 +183,7 @@ class AssetSync extends AppModel
         // ---- Ruang
         $byRef = [];
         $rName = [];
-        foreach ($this->rows('SELECT id, name, code, building_id, asset_ref FROM rooms') as $r) {
+        foreach ($this->rows('SELECT id, name, code, building_id, asset_ref FROM cb_rooms') as $r) {
             if ($r['asset_ref'] !== null) {
                 $byRef[(int) $r['asset_ref']] = $r;
             }
@@ -223,13 +210,13 @@ class AssetSync extends AppModel
                 $row = $byRef[$kd];
                 $newB = $bid !== null ? $bid : ($row['building_id'] !== null ? (int) $row['building_id'] : null);
                 if ((string) $row['code'] !== $kode || (int) $row['building_id'] !== (int) $newB) {
-                    $this->exec('UPDATE rooms SET code = ?, building_id = ? WHERE id = ?', [$kode !== '' ? $kode : null, $newB, $row['id']]);
+                    $this->exec('UPDATE cb_rooms SET code = ?, building_id = ? WHERE id = ?', [$kode !== '' ? $kode : null, $newB, $row['id']]);
                     $s['ruang_diubah']++;
                 }
                 $rmap[$kd] = (int) $row['id'];
             } elseif ($cbName !== null && isset($rName[strtolower($cbName)]) && $rName[strtolower($cbName)]['asset_ref'] === null) {
                 $row = $rName[strtolower($cbName)];
-                $this->exec('UPDATE rooms SET asset_ref = ?, code = ?, building_id = ? WHERE id = ?', [$kd, $kode, $bid, $row['id']]);
+                $this->exec('UPDATE cb_rooms SET asset_ref = ?, code = ?, building_id = ? WHERE id = ?', [$kd, $kode, $bid, $row['id']]);
                 $rName[strtolower($cbName)]['asset_ref'] = $kd;
                 $rmap[$kd] = (int) $row['id'];
                 $s['ruang_tertaut']++;
@@ -242,7 +229,7 @@ class AssetSync extends AppModel
                     $nm = mb_substr($nama, 0, 90) . ' [#' . $kd . ']';
                 }
                 $this->exec(
-                    'INSERT INTO rooms (name, floor, capacity, facilities, campus, is_active, created_at, code, building_id, asset_ref) VALUES (?, NULL, 0, NULL, NULL, 0, ?, ?, ?, ?)',
+                    'INSERT INTO cb_rooms (name, floor, capacity, facilities, campus, is_active, created_at, code, building_id, asset_ref) VALUES (?, NULL, 0, NULL, NULL, 0, ?, ?, ?, ?)',
                     [$nm, now_dt(), $kode !== '' ? $kode : null, $bid, $kd]
                 );
                 $id = (int) $this->db->insert_id();
@@ -262,7 +249,7 @@ class AssetSync extends AppModel
         $existing = [];
         if ($roomIds) {
             $in = implode(',', array_fill(0, count($roomIds), '?'));
-            $existing = $this->rows("SELECT id, room_id, catalog_id, brand, qty, condition_status, note, year_bought, source_id FROM room_assets WHERE room_id IN ($in)", $roomIds);
+            $existing = $this->rows("SELECT id, room_id, catalog_id, brand, qty, condition_status, note, year_bought, source_id FROM cb_room_assets WHERE room_id IN ($in)", $roomIds);
         }
         $bySid = [];
         $legacy = [];
@@ -274,7 +261,7 @@ class AssetSync extends AppModel
             }
         }
         $openReports = [];
-        foreach ($this->rows("SELECT DISTINCT asset_id FROM damage_reports WHERE asset_id IS NOT NULL AND status <> 'selesai'") as $r) {
+        foreach ($this->rows("SELECT DISTINCT asset_id FROM cb_damage_reports WHERE asset_id IS NOT NULL AND status <> 'selesai'") as $r) {
             $openReports[(int) $r['asset_id']] = true;
         }
         $seen = [];
@@ -307,7 +294,7 @@ class AssetSync extends AppModel
                 $key = $roomId . '|' . $catId . '|' . strtolower((string) $brand) . '|' . $qty . '|' . strtolower((string) $note) . '|' . $yr;
                 if (! empty($legacy[$key])) {
                     $row = array_shift($legacy[$key]);
-                    $this->exec('UPDATE room_assets SET source_id = ? WHERE id = ?', [$sid, $row['id']]);
+                    $this->exec('UPDATE cb_room_assets SET source_id = ? WHERE id = ?', [$sid, $row['id']]);
                     $row['source_id'] = $sid;
                     $s['isi_diadopsi']++;
                 }
@@ -318,7 +305,7 @@ class AssetSync extends AppModel
                 }
                 if ((int) $row['room_id'] !== $roomId || (int) $row['catalog_id'] !== $catId || (string) $row['brand'] !== (string) $brand
                     || (int) $row['qty'] !== $qty || $row['condition_status'] !== $cond || (string) $row['note'] !== (string) $note || (string) $row['year_bought'] !== (string) $yr) {
-                    $this->exec('UPDATE room_assets SET room_id = ?, catalog_id = ?, brand = ?, qty = ?, condition_status = ?, note = ?, year_bought = ? WHERE id = ?', [$roomId, $catId, $brand, $qty, $cond, $note, $yr, $row['id']]);
+                    $this->exec('UPDATE cb_room_assets SET room_id = ?, catalog_id = ?, brand = ?, qty = ?, condition_status = ?, note = ?, year_bought = ? WHERE id = ?', [$roomId, $catId, $brand, $qty, $cond, $note, $yr, $row['id']]);
                     $s['isi_diubah']++;
                 }
             } else {
@@ -333,7 +320,7 @@ class AssetSync extends AppModel
                     $flat[] = $v;
                 }
             }
-            $this->exec("INSERT INTO room_assets (room_id, catalog_id, brand, qty, condition_status, note, year_bought, source_id) VALUES $ph", $flat);
+            $this->exec("INSERT INTO cb_room_assets (room_id, catalog_id, brand, qty, condition_status, note, year_bought, source_id) VALUES $ph", $flat);
             $s['isi_baru'] += count($chunk);
         }
         // Barang tertaut yang sudah tidak ada di portal -> dihapus
@@ -345,20 +332,20 @@ class AssetSync extends AppModel
         }
         foreach (array_chunk($gone, 200) as $chunk) {
             $in = implode(',', array_fill(0, count($chunk), '?'));
-            $this->exec("UPDATE damage_reports SET asset_id = NULL WHERE asset_id IN ($in)", $chunk);
-            $this->exec("DELETE FROM room_assets WHERE id IN ($in)", $chunk);
+            $this->exec("UPDATE cb_damage_reports SET asset_id = NULL WHERE asset_id IN ($in)", $chunk);
+            $this->exec("DELETE FROM cb_room_assets WHERE id IN ($in)", $chunk);
             $s['isi_dihapus'] += count($chunk);
         }
         // Sisa baris lama yang tidak ditemukan di portal: dipertahankan sebagai data manual
         foreach ($legacy as $list) {
             foreach ($list as $e) {
-                $this->exec('UPDATE room_assets SET source_id = NULL WHERE id = ?', [$e['id']]);
+                $this->exec('UPDATE cb_room_assets SET source_id = NULL WHERE id = ?', [$e['id']]);
                 $s['isi_manual_dipertahankan']++;
             }
         }
         // Kapasitas: bila masih 0 dan ada kursi kuliah, isi dari jumlah kursi kuliah
         $this->exec(
-            "UPDATE rooms r SET r.capacity = (SELECT COALESCE(SUM(a.qty),0) FROM room_assets a JOIN asset_catalog c ON c.id = a.catalog_id WHERE a.room_id = r.id AND c.name = 'Kursi' AND LOWER(COALESCE(a.note,'')) LIKE '%kuliah%')
+            "UPDATE cb_rooms r SET r.capacity = (SELECT COALESCE(SUM(a.qty),0) FROM cb_room_assets a JOIN cb_asset_catalog c ON c.id = a.catalog_id WHERE a.room_id = r.id AND c.name = 'Kursi' AND LOWER(COALESCE(a.note,'')) LIKE '%kuliah%')
              WHERE r.capacity = 0 AND r.asset_ref IS NOT NULL"
         );
         return $s;

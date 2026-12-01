@@ -11,7 +11,7 @@ class SettingModel extends AppModel
         if (self::$cache === null || $refresh) {
             self::$cache = [];
             try {
-                foreach ((new self())->rows('SELECT skey, svalue FROM settings') as $r) {
+                foreach ((new self())->rows('SELECT skey, svalue FROM cb_settings') as $r) {
                     self::$cache[$r['skey']] = $r['svalue'];
                 }
             } catch (\Throwable $e) {
@@ -29,7 +29,7 @@ class SettingModel extends AppModel
 
     public function put(string $key, string $value): void
     {
-        $this->exec('INSERT INTO settings (skey, svalue) VALUES (?, ?) ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)', [$key, $value]);
+        $this->exec('INSERT INTO cb_settings (skey, svalue) VALUES (?, ?) ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)', [$key, $value]);
         self::all(true);
     }
 

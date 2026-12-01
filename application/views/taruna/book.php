@@ -36,13 +36,8 @@
     <input type="hidden" name="start" value="<?= e($start) ?>">
     <input type="hidden" name="end" value="<?= e($end) ?>">
     <div class="form-grid">
-      <div class="form-group"><label for="lecturer_q">Nama Dosen <span class="req">*</span></label>
-        <div class="picker" data-lecturer-picker data-url="<?= e(url('taruna/lecturers')) ?>">
-          <input type="text" id="lecturer_q" value="<?= e($lecturer) ?>" maxlength="120" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lecturer_list" placeholder="Ketik untuk mencari nama dosen">
-          <input type="hidden" name="lecturer_id" value="<?= (int) $lecturerId ?>">
-          <ul id="lecturer_list" class="picker-list" role="listbox" hidden></ul>
-        </div>
-        <div class="hint">Cari lalu pilih nama dosen dari daftar. Bila nama tidak ada, hubungi admin.</div></div>
+      <div class="form-group"><label for="lecturer">Nama Dosen <span class="req">*</span></label>
+        <input type="text" id="lecturer" name="lecturer" value="<?= e($lecturer) ?>" maxlength="120" required placeholder="Contoh: Setiangga Fachrurrozi, M.Kom."></div>
       <div class="form-group"><label for="course">Mata Kuliah <span class="req">*</span></label>
         <input type="text" id="course" name="course" value="<?= e($course) ?>" maxlength="150" required placeholder="Contoh: Sistem Informasi Manajemen"></div>
     </div>

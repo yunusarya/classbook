@@ -19,7 +19,7 @@
   <div class="table-wrap"><table class="table"><thead><tr><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Kampus</th><th>Mata Kuliah</th><th>Dosen</th><th>Keperluan</th><th>Status</th><th></th></tr></thead><tbody>
   <?php foreach ($list as $b): ?>
     <tr><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_booking_admin_button($b) ?></td><td><?= e($b['campus'] ?: '-') ?></td><td><?= e($b['course_name'] ?: '-') ?></td><td><?= e($b['lecturer_name'] ?: '-') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td>
+      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small></td><td><?= e($b['campus'] ?: '-') ?></td><td><?= e($b['course_name'] ?: '-') ?></td><td><?= e($b['lecturer_name'] ?: '-') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td>
       <td><a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_form.php?id=' . (int) $b['id'])) ?>">Edit</a></td></tr>
   <?php endforeach; ?></tbody></table></div>
   <?php endif; ?>

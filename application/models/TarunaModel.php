@@ -6,33 +6,33 @@ class TarunaModel extends AppModel
 
     public function byIdWithProgram(int $id): ?array
     {
-        return $this->row('SELECT t.*, p.name AS program_name FROM taruna t LEFT JOIN programs p ON p.id = t.program_id WHERE t.id = ?', [$id]);
+        return $this->row('SELECT t.*, p.name AS program_name FROM cb_taruna t LEFT JOIN cb_programs p ON p.id = t.program_id WHERE t.id = ?', [$id]);
     }
 
     public function byId(int $id): ?array
     {
-        return $this->row('SELECT * FROM taruna WHERE id = ?', [$id]);
+        return $this->row('SELECT * FROM cb_taruna WHERE id = ?', [$id]);
     }
 
     public function byNim(string $nim): ?array
     {
-        return $this->row('SELECT * FROM taruna WHERE nim = ?', [$nim]);
+        return $this->row('SELECT * FROM cb_taruna WHERE nim = ?', [$nim]);
     }
 
     public function nimTaken(string $nim, int $exceptId = 0): bool
     {
-        return (bool) $this->val('SELECT id FROM taruna WHERE nim = ? AND id <> ?', [$nim, $exceptId]);
+        return (bool) $this->val('SELECT id FROM cb_taruna WHERE nim = ? AND id <> ?', [$nim, $exceptId]);
     }
 
     public function countActive(): int
     {
-        return (int) $this->val('SELECT COUNT(*) FROM taruna WHERE is_active = 1');
+        return (int) $this->val('SELECT COUNT(*) FROM cb_taruna WHERE is_active = 1');
     }
 
     public function register(array $d): int
     {
         $this->exec(
-            'INSERT INTO taruna (nim, name, program_id, semester, whatsapp, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO cb_taruna (nim, name, program_id, semester, whatsapp, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [$d['nim'], $d['name'], $d['program_id'], $d['semester'], $d['whatsapp'], password_hash($d['password'], PASSWORD_DEFAULT), $d['active'] ?? 1, now_dt()]
         );
         return (int) $this->db->insert_id();
@@ -40,43 +40,43 @@ class TarunaModel extends AppModel
 
     public function updateByAdmin(int $id, array $d): void
     {
-        $this->exec('UPDATE taruna SET nim = ?, name = ?, program_id = ?, semester = ?, whatsapp = ?, is_active = ? WHERE id = ?',
+        $this->exec('UPDATE cb_taruna SET nim = ?, name = ?, program_id = ?, semester = ?, whatsapp = ?, is_active = ? WHERE id = ?',
             [$d['nim'], $d['name'], $d['program_id'], $d['semester'], $d['whatsapp'], $d['active'], $id]);
     }
 
     public function updateProfile(int $id, int $semester, string $wa): void
     {
-        $this->exec('UPDATE taruna SET semester = ?, whatsapp = ? WHERE id = ?', [$semester, $wa, $id]);
+        $this->exec('UPDATE cb_taruna SET semester = ?, whatsapp = ? WHERE id = ?', [$semester, $wa, $id]);
     }
 
     public function setPassword(int $id, string $plain): void
     {
-        $this->exec('UPDATE taruna SET password_hash = ? WHERE id = ?', [password_hash($plain, PASSWORD_DEFAULT), $id]);
+        $this->exec('UPDATE cb_taruna SET password_hash = ? WHERE id = ?', [password_hash($plain, PASSWORD_DEFAULT), $id]);
     }
 
     public function rehash(int $id, string $hash): void
     {
-        $this->exec('UPDATE taruna SET password_hash = ? WHERE id = ?', [$hash, $id]);
+        $this->exec('UPDATE cb_taruna SET password_hash = ? WHERE id = ?', [$hash, $id]);
     }
 
     public function touchLogin(int $id): void
     {
-        $this->exec('UPDATE taruna SET last_login = ? WHERE id = ?', [now_dt(), $id]);
+        $this->exec('UPDATE cb_taruna SET last_login = ? WHERE id = ?', [now_dt(), $id]);
     }
 
     public function toggle(int $id): void
     {
-        $this->exec('UPDATE taruna SET is_active = 1 - is_active WHERE id = ?', [$id]);
+        $this->exec('UPDATE cb_taruna SET is_active = 1 - is_active WHERE id = ?', [$id]);
     }
 
     public function bookingCount(int $id): int
     {
-        return (int) $this->val('SELECT COUNT(*) FROM bookings WHERE taruna_id = ?', [$id]);
+        return (int) $this->val('SELECT COUNT(*) FROM cb_bookings WHERE taruna_id = ?', [$id]);
     }
 
     public function remove(int $id): void
     {
-        $this->exec('DELETE FROM taruna WHERE id = ?', [$id]);
+        $this->exec('DELETE FROM cb_taruna WHERE id = ?', [$id]);
     }
 
     /** Hapus massal beserta booking & field-nya (ON DELETE CASCADE). Mengembalikan [jumlah taruna, jumlah booking]. */
@@ -88,8 +88,8 @@ class TarunaModel extends AppModel
             return [0, 0];
         }
         $in = implode(',', array_fill(0, count($ids), '?'));
-        $nBook = (int) $this->val("SELECT COUNT(*) FROM bookings WHERE taruna_id IN ($in)", $ids);
-        $nTaruna = $this->exec("DELETE FROM taruna WHERE id IN ($in)", $ids);
+        $nBook = (int) $this->val("SELECT COUNT(*) FROM cb_bookings WHERE taruna_id IN ($in)", $ids);
+        $nTaruna = $this->exec("DELETE FROM cb_taruna WHERE id IN ($in)", $ids);
         return [$nTaruna, $nBook];
     }
 
@@ -116,11 +116,11 @@ class TarunaModel extends AppModel
             $p[] = $f['status'] === 'active' ? 1 : 0;
         }
         if ($f['booked'] === 'yes') {
-            $w[] = 'EXISTS (SELECT 1 FROM bookings bx WHERE bx.taruna_id = t.id)';
+            $w[] = 'EXISTS (SELECT 1 FROM cb_bookings bx WHERE bx.taruna_id = t.id)';
         } elseif ($f['booked'] === 'no') {
-            $w[] = 'NOT EXISTS (SELECT 1 FROM bookings bx WHERE bx.taruna_id = t.id)';
+            $w[] = 'NOT EXISTS (SELECT 1 FROM cb_bookings bx WHERE bx.taruna_id = t.id)';
         }
-        return ['FROM taruna t LEFT JOIN programs p ON p.id = t.program_id WHERE ' . implode(' AND ', $w), $p];
+        return ['FROM cb_taruna t LEFT JOIN cb_programs p ON p.id = t.program_id WHERE ' . implode(' AND ', $w), $p];
     }
 
     public function countFiltered(array $f): int
@@ -133,7 +133,7 @@ class TarunaModel extends AppModel
     {
         [$base, $p] = $this->filterBase($f);
         return $this->rows(
-            "SELECT t.*, p.name AS program_name, (SELECT COUNT(*) FROM bookings b WHERE b.taruna_id = t.id) AS total_bookings
+            "SELECT t.*, p.name AS program_name, (SELECT COUNT(*) FROM cb_bookings b WHERE b.taruna_id = t.id) AS total_bookings
              $base ORDER BY t.nim LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
             $p
         );
@@ -142,6 +142,6 @@ class TarunaModel extends AppModel
     public function exportFiltered(array $f): array
     {
         [$base, $p] = $this->filterBase($f);
-        return $this->rows("SELECT t.*, p.name AS program_name, (SELECT COUNT(*) FROM bookings b WHERE b.taruna_id = t.id) AS total_bookings $base ORDER BY t.nim", $p);
+        return $this->rows("SELECT t.*, p.name AS program_name, (SELECT COUNT(*) FROM cb_bookings b WHERE b.taruna_id = t.id) AS total_bookings $base ORDER BY t.nim", $p);
     }
 }

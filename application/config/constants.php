@@ -85,7 +85,7 @@ defined('EXIT__AUTO_MIN')      OR define('EXIT__AUTO_MIN', 9); // lowest automat
 defined('EXIT__AUTO_MAX')      OR define('EXIT__AUTO_MAX', 125); // highest automatically-assigned error code
 
 /* ---- AMNI ClassBook ---- */
-defined('APP_VERSION') OR define('APP_VERSION', '2.7.0');
+defined('APP_VERSION') OR define('APP_VERSION', '2.4.0');
 
 // Muat otomatis kelas Model & layanan (tanpa namespace) dari application/models dan application/classes
 spl_autoload_register(function ($class) {

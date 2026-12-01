@@ -1,0 +1,5 @@
+ClassBook v2.4 - versi database portal
+- Semua tabel ClassBook berawalan cb_ (cb_admins, cb_taruna, cb_rooms, cb_bookings, ...) di database portal.
+- Tabel portal (tbl_*, tmst_*, dst.) tidak disentuh, kecuali dibaca oleh menu Sinkron Aset.
+- Pasang: salin application/config/local.php.example menjadi local.php, isi blok 'db', lalu buka /install.
+- Bila tabel cb_* sudah ada (hasil impor schema.sql), /install hanya membuat admin pertama.

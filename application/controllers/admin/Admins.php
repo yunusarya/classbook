@@ -13,6 +13,10 @@ class Admins extends Admin_Controller
             $action = post('action');
             $id = (int) post('id');
             $pass = (string) $this->input->post('password');
+            if (PortalSso::enabled() && in_array($action, array('add', 'password'), true)) {
+                flash('error', 'Akun admin dikelola dari admin portal (level 91). Tambah akun dan ganti sandi dilakukan di portal.');
+                return go('admin/admins');
+            }
             if ($action === 'add') {
                 $username = post('username');
                 $name = post('name');

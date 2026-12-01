@@ -11,7 +11,7 @@ class DamageReportModel extends AppModel
     public function eligibleBooking(string $code, int $tarunaId): ?array
     {
         return $this->row(
-            "SELECT b.*, r.name AS room_name FROM bookings b JOIN rooms r ON r.id = b.room_id
+            "SELECT b.*, r.name AS room_name FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
              WHERE b.code = ? AND b.taruna_id = ? AND b.status = 'approved'
                AND b.booking_date <= CURDATE() AND b.booking_date >= DATE_SUB(CURDATE(), INTERVAL 14 DAY)",
             [$code, $tarunaId]
@@ -22,7 +22,7 @@ class DamageReportModel extends AppModel
     public function itemsForRoom(int $roomId): array
     {
         return $this->rows(
-            "SELECT MIN(a.id) AS id, c.name FROM room_assets a JOIN asset_catalog c ON c.id = a.catalog_id
+            "SELECT MIN(a.id) AS id, c.name FROM cb_room_assets a JOIN cb_asset_catalog c ON c.id = a.catalog_id
              WHERE a.room_id = ? GROUP BY c.name ORDER BY c.name",
             [$roomId]
         );
@@ -30,18 +30,18 @@ class DamageReportModel extends AppModel
 
     public function todayCount(int $tarunaId): int
     {
-        return (int) $this->val('SELECT COUNT(*) FROM damage_reports WHERE taruna_id = ? AND created_at >= CURDATE()', [$tarunaId]);
+        return (int) $this->val('SELECT COUNT(*) FROM cb_damage_reports WHERE taruna_id = ? AND created_at >= CURDATE()', [$tarunaId]);
     }
 
     public function openDuplicate(int $tarunaId, int $roomId, string $label): bool
     {
-        return (bool) $this->val("SELECT id FROM damage_reports WHERE taruna_id = ? AND room_id = ? AND item_label = ? AND status <> 'selesai'", [$tarunaId, $roomId, $label]);
+        return (bool) $this->val("SELECT id FROM cb_damage_reports WHERE taruna_id = ? AND room_id = ? AND item_label = ? AND status <> 'selesai'", [$tarunaId, $roomId, $label]);
     }
 
     public function create(array $d): int
     {
         $this->exec(
-            'INSERT INTO damage_reports (room_id, booking_id, taruna_id, reporter_name, reporter_nim, asset_id, item_label, note, status, created_at)
+            'INSERT INTO cb_damage_reports (room_id, booking_id, taruna_id, reporter_name, reporter_nim, asset_id, item_label, note, status, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [$d['room_id'], $d['booking_id'], $d['taruna_id'], $d['name'], $d['nim'], $d['asset_id'], $d['label'], $d['note'], 'baru', now_dt()]
         );
@@ -51,14 +51,14 @@ class DamageReportModel extends AppModel
     public function forTaruna(int $tarunaId, int $limit = 20): array
     {
         return $this->rows(
-            'SELECT d.*, r.name AS room_name FROM damage_reports d JOIN rooms r ON r.id = d.room_id WHERE d.taruna_id = ? ORDER BY d.id DESC LIMIT ' . (int) $limit,
+            'SELECT d.*, r.name AS room_name FROM cb_damage_reports d JOIN cb_rooms r ON r.id = d.room_id WHERE d.taruna_id = ? ORDER BY d.id DESC LIMIT ' . (int) $limit,
             [$tarunaId]
         );
     }
 
     public function newCount(): int
     {
-        return (int) $this->val("SELECT COUNT(*) FROM damage_reports WHERE status = 'baru'");
+        return (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports WHERE status = 'baru'");
     }
 
     private function where(string $status, string $q): array
@@ -82,7 +82,7 @@ class DamageReportModel extends AppModel
     public function countAdmin(string $status, string $q): int
     {
         [$w, $p] = $this->where($status, $q);
-        return (int) $this->val("SELECT COUNT(*) FROM damage_reports d JOIN rooms r ON r.id = d.room_id WHERE $w", $p);
+        return (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d JOIN cb_rooms r ON r.id = d.room_id WHERE $w", $p);
     }
 
     public function listAdmin(string $status, string $q, int $limit, int $offset): array
@@ -90,7 +90,7 @@ class DamageReportModel extends AppModel
         [$w, $p] = $this->where($status, $q);
         return $this->rows(
             "SELECT d.*, r.name AS room_name, t.whatsapp, a.condition_status AS asset_condition
-             FROM damage_reports d JOIN rooms r ON r.id = d.room_id LEFT JOIN taruna t ON t.id = d.taruna_id LEFT JOIN room_assets a ON a.id = d.asset_id
+             FROM cb_damage_reports d JOIN cb_rooms r ON r.id = d.room_id LEFT JOIN cb_taruna t ON t.id = d.taruna_id LEFT JOIN cb_room_assets a ON a.id = d.asset_id
              WHERE $w ORDER BY (d.status = 'selesai'), d.id DESC LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
             $p
         );
@@ -98,21 +98,21 @@ class DamageReportModel extends AppModel
 
     public function byId(int $id): ?array
     {
-        return $this->row('SELECT * FROM damage_reports WHERE id = ?', [$id]);
+        return $this->row('SELECT * FROM cb_damage_reports WHERE id = ?', [$id]);
     }
 
     public function updateAdmin(int $id, string $status, ?string $adminNote): void
     {
-        $this->exec('UPDATE damage_reports SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?', [$status, $adminNote, now_dt(), $id]);
+        $this->exec('UPDATE cb_damage_reports SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?', [$status, $adminNote, now_dt(), $id]);
     }
 
     public function setAssetCondition(int $assetId, int $roomId, string $cond): void
     {
-        $this->exec('UPDATE room_assets SET condition_status = ? WHERE id = ? AND room_id = ?', [$cond, $assetId, $roomId]);
+        $this->exec('UPDATE cb_room_assets SET condition_status = ? WHERE id = ? AND room_id = ?', [$cond, $assetId, $roomId]);
     }
 
     public function remove(int $id): void
     {
-        $this->exec('DELETE FROM damage_reports WHERE id = ?', [$id]);
+        $this->exec('DELETE FROM cb_damage_reports WHERE id = ?', [$id]);
     }
 }

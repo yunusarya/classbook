@@ -40,19 +40,16 @@ class Book extends Taruna_Controller
             $campus = '';
         }
         $purpose = post('purpose');
-        $lecturerId = (int) post('lecturer_id');
-        $lecturer = '';
-        if ($isPost || $lecturerId) {
-            $lrow = $lecturerId ? (new LecturerModel())->activeById($lecturerId) : null;
-            $lecturer = $lrow ? $lrow['name'] : '';
-        }
+        $lecturer = post('lecturer');
         $course = post('course');
         $formErrors = [];
 
         if ($isPost) {
             if (! $errors) {
-                if ($lecturer === '') {
-                    $formErrors[] = 'Pilih nama dosen dari daftar pencarian.';
+                if (str_length($lecturer) < 3) {
+                    $formErrors[] = 'Nama dosen wajib diisi (minimal 3 karakter).';
+                } elseif (str_length($lecturer) > 120) {
+                    $formErrors[] = 'Nama dosen terlalu panjang (maks. 120 karakter).';
                 }
                 if (str_length($course) < 3) {
                     $formErrors[] = 'Mata kuliah wajib diisi (minimal 3 karakter).';
@@ -87,7 +84,7 @@ class Book extends Taruna_Controller
         return $this->page('taruna/book', [
             'title' => 'Konfirmasi Booking', 'active' => 'search', 'me' => $me, 'room' => $room, 'roomId' => $roomId,
             'date' => $date, 'start' => $start, 'end' => $end, 'participants' => $participants, 'campus' => $campus, 'campusFixed' => $campusFixed,
-            'purpose' => $purpose, 'lecturer' => $lecturer, 'lecturerId' => $lecturer !== '' ? $lecturerId : 0, 'course' => $course, 'formErrors' => $formErrors, 'back' => $back,
+            'purpose' => $purpose, 'lecturer' => $lecturer, 'course' => $course, 'formErrors' => $formErrors, 'back' => $back,
             'fields' => $fm->fields(), 'fv' => $fm->valuesFor((int) $me['id']), 'dur' => hours_between($start, $end),
         ]);
     }

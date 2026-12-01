@@ -7,13 +7,13 @@ class FieldModel extends AppModel
 
     public function fields(bool $onlyActive = true): array
     {
-        return $this->rows('SELECT * FROM custom_fields' . ($onlyActive ? ' WHERE is_active = 1' : '') . ' ORDER BY sort_order, id');
+        return $this->rows('SELECT * FROM cb_custom_fields' . ($onlyActive ? ' WHERE is_active = 1' : '') . ' ORDER BY sort_order, id');
     }
 
     public function valuesFor(int $tarunaId): array
     {
         $out = [];
-        foreach ($this->rows('SELECT field_id, value FROM taruna_field_values WHERE taruna_id = ?', [$tarunaId]) as $r) {
+        foreach ($this->rows('SELECT field_id, value FROM cb_taruna_field_values WHERE taruna_id = ?', [$tarunaId]) as $r) {
             $out[(int) $r['field_id']] = (string) $r['value'];
         }
         return $out;
@@ -23,7 +23,7 @@ class FieldModel extends AppModel
     public function allValues(): array
     {
         $out = [];
-        foreach ($this->rows('SELECT * FROM taruna_field_values') as $v) {
+        foreach ($this->rows('SELECT * FROM cb_taruna_field_values') as $v) {
             $out[(int) $v['taruna_id']][(int) $v['field_id']] = $v['value'];
         }
         return $out;
@@ -32,9 +32,9 @@ class FieldModel extends AppModel
     public function saveValues(int $tarunaId, array $values): void
     {
         foreach ($values as $fieldId => $v) {
-            $this->exec('DELETE FROM taruna_field_values WHERE taruna_id = ? AND field_id = ?', [$tarunaId, (int) $fieldId]);
+            $this->exec('DELETE FROM cb_taruna_field_values WHERE taruna_id = ? AND field_id = ?', [$tarunaId, (int) $fieldId]);
             if ($v !== '') {
-                $this->exec('INSERT INTO taruna_field_values (taruna_id, field_id, value) VALUES (?, ?, ?)', [$tarunaId, (int) $fieldId, $v]);
+                $this->exec('INSERT INTO cb_taruna_field_values (taruna_id, field_id, value) VALUES (?, ?, ?)', [$tarunaId, (int) $fieldId, $v]);
             }
         }
     }
@@ -69,38 +69,38 @@ class FieldModel extends AppModel
 
     public function keyExists(string $key): bool
     {
-        return (bool) $this->val('SELECT id FROM custom_fields WHERE field_key = ?', [$key]);
+        return (bool) $this->val('SELECT id FROM cb_custom_fields WHERE field_key = ?', [$key]);
     }
 
     public function byId(int $id): ?array
     {
-        return $this->row('SELECT * FROM custom_fields WHERE id = ?', [$id]);
+        return $this->row('SELECT * FROM cb_custom_fields WHERE id = ?', [$id]);
     }
 
     public function withUsage(): array
     {
-        return $this->rows('SELECT f.*, (SELECT COUNT(*) FROM taruna_field_values v WHERE v.field_id = f.id AND v.value <> \'\') AS filled FROM custom_fields f ORDER BY f.sort_order, f.id');
+        return $this->rows('SELECT f.*, (SELECT COUNT(*) FROM cb_taruna_field_values v WHERE v.field_id = f.id AND v.value <> \'\') AS filled FROM cb_custom_fields f ORDER BY f.sort_order, f.id');
     }
 
     public function update_(int $id, array $d): void
     {
-        $this->exec('UPDATE custom_fields SET label = ?, field_type = ?, options = ?, is_required = ?, is_active = ?, sort_order = ? WHERE id = ?',
+        $this->exec('UPDATE cb_custom_fields SET label = ?, field_type = ?, options = ?, is_required = ?, is_active = ?, sort_order = ? WHERE id = ?',
             [$d['label'], $d['type'], $d['options'], $d['required'], $d['active'], $d['order'], $id]);
     }
 
     public function insert_(array $d): void
     {
-        $this->exec('INSERT INTO custom_fields (label, field_key, field_type, options, is_required, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        $this->exec('INSERT INTO cb_custom_fields (label, field_key, field_type, options, is_required, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [$d['label'], $d['key'], $d['type'], $d['options'], $d['required'], $d['active'], $d['order']]);
     }
 
     public function toggle(int $id): void
     {
-        $this->exec('UPDATE custom_fields SET is_active = 1 - is_active WHERE id = ?', [$id]);
+        $this->exec('UPDATE cb_custom_fields SET is_active = 1 - is_active WHERE id = ?', [$id]);
     }
 
     public function remove(int $id): void
     {
-        $this->exec('DELETE FROM custom_fields WHERE id = ?', [$id]);
+        $this->exec('DELETE FROM cb_custom_fields WHERE id = ?', [$id]);
     }
 }

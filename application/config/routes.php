@@ -25,7 +25,6 @@ $route['logout']['post']  = 'auth/logout';
 $route['taruna']['get']        = 'taruna/search/index';
 $route['taruna/book']['get']   = 'taruna/book/form';
 $route['taruna/book']['post']  = 'taruna/book/form';
-$route['taruna/lecturers']['get'] = 'taruna/lecturers/search';
 $route['taruna/my']['get']     = 'taruna/my/index';
 $route['taruna/my']['post']    = 'taruna/my/index';
 $route['taruna/schedule']['get'] = 'taruna/schedule/index';
@@ -39,6 +38,7 @@ $route['taruna/profile']['post'] = 'taruna/profile/index';
 $route['admin/login']['get']   = 'admin/auth/login';
 $route['admin/login']['post']  = 'admin/auth/login';
 $route['admin/logout']['post'] = 'admin/auth/logout';
+$route['sso']['get'] = 'sso/admin';
 $route['admin']['get'] = 'admin/dashboard/index';
 foreach (array(
 	'bookings'     => 'bookings/index',
@@ -48,7 +48,6 @@ foreach (array(
 	'damage_reports' => 'damage/index',
 	'asset_sync'   => 'asset_sync/index',
 	'buildings'    => 'buildings/index',
-	'lecturers'    => 'lecturers/index',
 	'taruna'       => 'taruna/index',
 	'taruna_form'  => 'taruna/form',
 	'programs'     => 'programs/index',
@@ -62,4 +61,3 @@ foreach (array(
 }
 $route['admin/schedule']['get'] = 'admin/schedule/index';
 $route['admin/reports']['get']  = 'admin/reports/index';
-$route['admin/reports/print']['get'] = 'admin/reports/print_report';

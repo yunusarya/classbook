@@ -244,14 +244,3 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 .room-assets li{margin:1px 0}
 .inline-form{display:flex;flex-direction:column;gap:6px;min-width:230px;margin-bottom:6px}
 .inline-form select,.inline-form input[type=text]{width:100%}
-
-.picker{position:relative}
-.picker-list{position:absolute;z-index:30;left:0;right:0;top:100%;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #b8c0d0;border-radius:8px;max-height:260px;overflow:auto;box-shadow:0 8px 24px rgba(11,37,69,.15)}
-.picker-list li{padding:9px 12px;cursor:pointer}
-.picker-list li:hover,.picker-list li.active{background:#f1f3f8}
-.picker-list li.picker-empty{cursor:default;color:#666;font-size:.9em}
-.picker-list[hidden]{display:none}
-
-.wa-fab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #b8c0d0;border-radius:999px;padding:5px 14px 5px 6px;box-shadow:0 6px 20px rgba(11,37,69,.22);color:#0b2545;font-weight:bold;text-decoration:none}
-.wa-fab:hover{box-shadow:0 8px 24px rgba(37,211,102,.45)}
-.wa-admin{display:inline-flex;align-items:center;gap:8px}

@@ -7,6 +7,9 @@ class Auth extends MY_Controller
 
     public function login()
     {
+        if (PortalSso::enabled()) { // login admin dilakukan di portal (/administrasi)
+            return go(PortalSso::loginUrl());
+        }
         $this->throttle(15);
         if (CbAuth::admin()) {
             return go('admin');
@@ -39,6 +42,9 @@ class Auth extends MY_Controller
     public function logout()
     {
         CbAuth::logoutAdmin();
+        if (PortalSso::enabled()) {
+            return go(PortalSso::logoutUrl());
+        }
         flash('success', 'Anda telah keluar dari panel admin.');
         return go('admin/login');
     }
