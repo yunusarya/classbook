@@ -23,9 +23,9 @@ return array(
 	// dengan hak SELECT saja, lalu isi di bawah ini. Hapus blok ini bila tidak dipakai.
 	'asset_db' => array(
 		'hostname' => 'localhost',
-		'database' => 'NAMA_DATABASE_ASET',
-		'username' => 'USER_DATABASE_ASET',
-		'password' => 'PASSWORD_DATABASE_ASET',
+		'database' => 'pore2337_portal',
+		'username' => 'pore2337',
+		'password' => '7v%D8bbRP9ssED*Q',
 		'port'     => 3306,
 	),
 
