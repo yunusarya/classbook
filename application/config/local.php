@@ -32,9 +32,9 @@ return array(
 	// Basis data MySQL/MariaDB (buat di cPanel > MySQL Database Wizard)
 	'db' => array(
 		'hostname' => 'localhost',
-		'database' => 'NAMA_DATABASE',
-		'username' => 'USER_DATABASE',
-		'password' => 'PASSWORD_DATABASE',
+		'database' => 'pore2337_portal',
+		'username' => 'pore2337',
+		'password' => '7v%D8bbRP9ssED*Q',
 		'port'     => 3306,
 	),
 );
