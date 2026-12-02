@@ -8,7 +8,8 @@
     <div class="form-grid">
       <div class="form-group"><label>NIM</label><input type="text" value="<?= e($me['nim']) ?>" disabled></div>
       <div class="form-group"><label>Nama</label><input type="text" value="<?= e($me['name']) ?>" disabled></div>
-      <div class="form-group"><label>Kelas</label><input type="text" value="<?= e($me['program_name'] ?: '-') ?>" disabled></div>
+      <div class="form-group"><label>Program Studi</label><input type="text" value="<?= e($me['program_name'] ?: '-') ?>" disabled></div>
+      <div class="form-group"><label for="class_group">Kelas <span class="req">*</span></label><?= class_group_select('class_group', is_post() ? strtoupper(post('class_group')) : (string) ($me['class_group'] ?? ''), true) ?></div>
       <div class="form-group"><label for="semester">Semester</label>
         <select id="semester" name="semester">
           <?php foreach (semester_options() as $s): ?>

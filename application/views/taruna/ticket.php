@@ -18,7 +18,7 @@
       <?php if ($b['participants']): ?><dt>Peserta</dt><dd><?= (int) $b['participants'] ?> orang</dd><?php endif; ?>
       <dt>Peminjam</dt><dd><?= e($me['name']) ?></dd>
       <dt>NIM</dt><dd><?= e($me['nim']) ?></dd>
-      <dt>Kelas / Semester</dt><dd><?= e($me['program_name'] ?: '-') ?> / <?= (int) $me['semester'] ?></dd>
+      <dt>Program Studi / Kelas / Semester</dt><dd><?= e($me['program_name'] ?: '-') ?> / <?= e($me['class_group'] ?: '-') ?> / <?= (int) $me['semester'] ?></dd>
       <dt>WhatsApp</dt><dd><?= e(wa_display($me['whatsapp'])) ?></dd>
       <?php foreach ($fields as $f): if (($fv[(int) $f['id']] ?? '') === '') { continue; } ?>
         <dt><?= e($f['label']) ?></dt><dd><?= e($fv[(int) $f['id']]) ?></dd>
@@ -26,6 +26,7 @@
       <?php if ($b['admin_note']): ?><dt>Catatan admin</dt><dd><?= e($b['admin_note']) ?></dd><?php endif; ?>
       <dt>Dipesan pada</dt><dd><?= e(dt_id($b['created_at'])) ?></dd>
     </dl>
+    <?= wa_admin_button($me, 'terkait booking ' . $b['code'] . ' (' . $b['room_name'] . ', ' . tgl_pendek($b['booking_date']) . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . ')', 'Tanya Admin via WhatsApp') ?>
     <?php if ($b['status'] === 'pending'): ?>
       <div class="alert alert-warning mt">Booking menunggu persetujuan admin. Cek statusnya di menu Booking Saya.</div>
     <?php elseif ($b['status'] === 'approved'): ?>

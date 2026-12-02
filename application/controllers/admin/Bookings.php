@@ -85,7 +85,7 @@ class Bookings extends Admin_Controller
                 $val[$k] = post($k);
             }
             $val['nim'] = strtoupper($val['nim']);
-            if (! in_array($val['status'], ['pending', 'approved', 'rejected', 'cancelled'], true)) {
+            if (! in_array($val['status'], ['pending', 'approved', 'rejected', 'cancelled', 'selesai'], true)) {
                 $val['status'] = 'approved';
             }
             if ($booking) {

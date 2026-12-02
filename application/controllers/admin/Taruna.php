@@ -41,7 +41,7 @@ class Taruna extends Admin_Controller
             $fm = new FieldModel();
             $fields = $fm->fields(false);
             $vals = $fm->allValues();
-            $head = ['NIM', 'Nama', 'Kelas', 'Semester', 'WhatsApp', 'Status', 'Total Booking', 'Terdaftar'];
+            $head = ['NIM', 'Nama', 'Program Studi', 'Kelas', 'Semester', 'WhatsApp', 'Status', 'Total Booking', 'Terdaftar'];
             foreach ($fields as $fl) {
                 $head[] = $fl['label'];
             }
@@ -49,7 +49,7 @@ class Taruna extends Admin_Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $head);
             foreach ($tm->exportFiltered($f) as $t) {
-                $row = [csv_safe($t['nim']), csv_safe($t['name']), csv_safe($t['program_name']), $t['semester'], csv_safe(wa_display($t['whatsapp'])), $t['is_active'] ? 'Aktif' : 'Nonaktif', $t['total_bookings'], $t['created_at']];
+                $row = [csv_safe($t['nim']), csv_safe($t['name']), csv_safe($t['program_name']), csv_safe($t['class_group']), $t['semester'], csv_safe(wa_display($t['whatsapp'])), $t['is_active'] ? 'Aktif' : 'Nonaktif', $t['total_bookings'], $t['created_at']];
                 foreach ($fields as $fl) {
                     $row[] = csv_safe($vals[(int) $t['id']][(int) $fl['id']] ?? '');
                 }
@@ -92,6 +92,7 @@ class Taruna extends Admin_Controller
             $nim = strtoupper(post('nim'));
             $name = preg_replace('/\s+/', ' ', post('name'));
             $programId = (int) post('program_id');
+            $classGroup = strtoupper(post('class_group'));
             $semester = (int) post('semester');
             $wa = normalize_wa(post('whatsapp'));
             $active = $this->input->post('is_active') !== null ? 1 : 0;
@@ -107,7 +108,10 @@ class Taruna extends Admin_Controller
             }
             $prog = array_filter((new ProgramModel())->options(), static fn ($p) => (int) $p['id'] === $programId);
             if (! $prog) {
-                $errors[] = 'Pilih kelas taruna.';
+                $errors[] = 'Pilih program studi.';
+            }
+            if ($classGroup !== '' && ! class_group_valid($classGroup)) {
+                $errors[] = 'Kelas harus A sampai G.';
             }
             if (! in_array($semester, semester_options(), true)) {
                 $errors[] = 'Pilih semester.';
@@ -124,13 +128,13 @@ class Taruna extends Admin_Controller
             if (! $errors) {
                 try {
                     if ($t) {
-                        $tm->updateByAdmin($id, ['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'semester' => $semester, 'whatsapp' => $wa, 'active' => $active]);
+                        $tm->updateByAdmin($id, ['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'class_group' => $classGroup !== '' ? $classGroup : null, 'semester' => $semester, 'whatsapp' => $wa, 'active' => $active]);
                         if ($pass !== '') {
                             $tm->setPassword($id, $pass);
                         }
                         $tid = $id;
                     } else {
-                        $tid = $tm->register(['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'semester' => $semester, 'whatsapp' => $wa, 'password' => $pass, 'active' => $active]);
+                        $tid = $tm->register(['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'class_group' => $classGroup !== '' ? $classGroup : null, 'semester' => $semester, 'whatsapp' => $wa, 'password' => $pass, 'active' => $active]);
                     }
                     $fm->saveValues($tid, $cfValues);
                     flash('success', 'Data taruna ' . $nim . ' berhasil disimpan' . ($t && $pass !== '' ? ' (password direset).' : '.'));
@@ -144,7 +148,7 @@ class Taruna extends Admin_Controller
 
         $v = [
             'nim' => is_post() ? post('nim') : ($t['nim'] ?? ''), 'name' => is_post() ? post('name') : ($t['name'] ?? ''),
-            'program_id' => is_post() ? post('program_id') : ($t['program_id'] ?? ''), 'semester' => is_post() ? post('semester') : ($t['semester'] ?? ''),
+            'program_id' => is_post() ? post('program_id') : ($t['program_id'] ?? ''), 'class_group' => is_post() ? strtoupper(post('class_group')) : ($t['class_group'] ?? ''), 'semester' => is_post() ? post('semester') : ($t['semester'] ?? ''),
             'whatsapp' => is_post() ? post('whatsapp') : wa_display($t['whatsapp'] ?? ''),
             'is_active' => is_post() ? $this->input->post('is_active') !== null : (bool) ($t['is_active'] ?? true),
         ];

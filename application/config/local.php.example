@@ -1,21 +1,26 @@
 <?php
 /*
- * AMNI ClassBook (CodeIgniter 3) - berkas konfigurasi.
+ * AMNI ClassBook (CodeIgniter 3) - berkas konfigurasi (edisi database portal).
  * SALIN berkas ini menjadi "local.php" (di folder yang sama), lalu isi nilainya.
  * Jangan pernah membagikan local.php.
  *
- * Versi ini memakai DATABASE PORTAL: semua tabel ClassBook berawalan "cb_" dan hidup berdampingan
- * dengan tabel portal. Blok "asset_db" TIDAK dipakai lagi (tabel aset berada di database yang sama).
+ * Semua tabel ClassBook berawalan cb_ dan berada di database PORTAL.
+ * Tabel portal (tbl_*, tmst_*) tidak diubah; tabel tbl_aset_* hanya dibaca oleh menu Sinkron Aset.
  */
 return array(
+	// 'production' = error tidak ditampilkan ke pengunjung. Gunakan 'development' hanya saat uji coba.
 	'environment' => 'production',
 
 	// Alamat situs ClassBook, wajib https dan diakhiri garis miring
 	'base_url' => 'https://classbook.portal.unimar-amni.ac.id/',
+
 	'force_https' => true,
 
 	// Teks acak panjang (minimal 32 karakter)
 	'encryption_key' => 'GANTI-DENGAN-TEKS-ACAK-PANJANG-MINIMAL-32-KARAKTER',
+
+	// Zona waktu (opsional; bawaan Asia/Jakarta)
+	// 'timezone' => 'Asia/Jakarta',
 
 	// Masuk admin lewat portal (SSO). 'secret' HARUS sama persis dengan application/config/classbook_sso.php di portal.
 	// Kosongkan/biarkan 'GANTI...' untuk menonaktifkan SSO dan memakai login admin lokal (/admin/login).
@@ -29,9 +34,13 @@ return array(
 	// Database PORTAL (user harus punya ALL PRIVILEGES pada database ini)
 	'db' => array(
 		'hostname' => 'localhost',
-		'database' => 'pore2337_portal',
-		'username' => 'pore2337_cbuser',
+		'database' => 'NAMA_DATABASE_PORTAL',
+		'username' => 'USER_DATABASE',
 		'password' => 'PASSWORD_DATABASE',
 		'port'     => 3306,
 	),
+
+	// OPSIONAL - hanya bila tabel aset berada di database LAIN. Tanpa blok ini, tabel tbl_aset_*
+	// dibaca dari database di atas.
+	// 'asset_db' => array('hostname' => 'localhost', 'database' => '', 'username' => '', 'password' => '', 'port' => 3306),
 );

@@ -44,6 +44,7 @@
     <div class="checks">
       <label><input type="checkbox" name="auto_approve" value="1" <?= (is_post() ? posted('auto_approve') : ($s['auto_approve'] ?? '1') === '1') ? 'checked' : '' ?>> Setujui booking otomatis (tanpa menunggu admin)</label>
       <label><input type="checkbox" name="taruna_wa_visible" value="1" <?= (is_post() ? posted('taruna_wa_visible') : ($s['taruna_wa_visible'] ?? '1') === '1') ? 'checked' : '' ?>> Taruna dapat chat WhatsApp ke taruna lain yang sudah booking (ikon WA di Jadwal &amp; hasil pencarian)</label>
+      <label><input type="checkbox" name="attendance_required" value="1" <?= (is_post() ? posted('attendance_required') : ($s['attendance_required'] ?? '1') === '1') ? 'checked' : '' ?>> Wajibkan taruna melaporkan kehadiran dosen (Masuk / Tidak masuk / Diganti hari lain) setelah kelas; booking baru ditahan selama ada laporan yang belum diisi</label>
       <label><input type="checkbox" name="allow_registration" value="1" <?= (is_post() ? posted('allow_registration') : ($s['allow_registration'] ?? '1') === '1') ? 'checked' : '' ?>> Izinkan pendaftaran mandiri taruna</label>
     </div>
   </div>

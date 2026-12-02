@@ -16,9 +16,13 @@ class Profile extends Taruna_Controller
             $action = post('action');
             if ($action === 'profile') {
                 $semester = (int) post('semester');
+                $classGroup = strtoupper(post('class_group'));
                 $wa = normalize_wa(post('whatsapp'));
                 if (! in_array($semester, semester_options(), true)) {
                     $errors[] = 'Semester tidak valid.';
+                }
+                if (! class_group_valid($classGroup)) {
+                    $errors[] = 'Pilih kelas (A sampai G).';
                 }
                 if ($wa === '') {
                     $errors[] = 'Nomor WhatsApp tidak valid. Contoh: 081234567890.';
@@ -26,7 +30,7 @@ class Profile extends Taruna_Controller
                 [$cfValues, $cfErrors] = $fm->collect($fields, (array) $this->input->post());
                 $errors = array_merge($errors, $cfErrors);
                 if (! $errors) {
-                    $tm->updateProfile((int) $me['id'], $semester, $wa);
+                    $tm->updateProfile((int) $me['id'], $semester, $wa, $classGroup);
                     $fm->saveValues((int) $me['id'], $cfValues);
                     flash('success', 'Profil berhasil diperbarui.');
                     return go('taruna/profile');

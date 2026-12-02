@@ -56,6 +56,7 @@
 	// Mode ditentukan oleh application/config/local.php (default: production = aman)
 	$cb_local_file = __DIR__.'/../application/config/local.php';
 	$cb_local = is_file($cb_local_file) ? (array) include $cb_local_file : array();
+	@date_default_timezone_set(isset($cb_local['timezone']) && is_string($cb_local['timezone']) && @timezone_open($cb_local['timezone']) ? $cb_local['timezone'] : 'Asia/Jakarta');
 	define('ENVIRONMENT', isset($cb_local['environment']) && in_array($cb_local['environment'], array('development', 'testing', 'production'), TRUE) ? $cb_local['environment'] : 'production');
 
 /*

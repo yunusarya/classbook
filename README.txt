@@ -11,3 +11,35 @@ SINKRON ASET (v2.4)
 - Isi blok 'asset_db' di application/config/local.php (contoh di local.php.example); beri user database hak SELECT pada database aset lewat cPanel > MySQL Databases.
 - Upgrade dari v2.3 atau lebih lama: hapus writable/install.lock, buka /install sekali (skema naik ke v7).
 - import_aset.sql tidak lagi disertakan; sinkronisasi pertama memuat seluruh data. Lihat panduan Bagian 9.
+
+DAFTAR DOSEN (v2.5)
+- Taruna memilih nama dosen lewat pencarian pada form booking; admin mengelola daftar di menu Dosen.
+- Skema v8: tabel lecturers, diisi otomatis dari application/database/dosen.txt (265 nama). Upgrade: hapus writable/install.lock, buka /install sekali.
+
+PERINGKAT PENGGUNAAN (v2.6)
+- Dashboard dan Laporan menampilkan peringkat kelas (ruang) terpakai, dosen, dan taruna paling aktif; urutan menurut jumlah booking atau jam pemakaian.
+- Laporan: filter Dosen dan tombol Ekspor Peringkat (CSV). Tidak ada perubahan skema basis data.
+
+CETAK LAPORAN & WHATSAPP (v2.7)
+- Laporan > Cetak Laporan Manajemen: halaman A4 (kop, ringkasan, peringkat, tanda tangan) untuk dicetak/PDF.
+- Ikon WhatsApp admin<->taruna; isi WhatsApp admin di Pengaturan agar tombol ke admin tampil. Tanpa perubahan skema.
+
+KEHADIRAN DOSEN (v2.8)
+- Menu Kehadiran Dosen (HRD): tandai Hadir/Tidak hadir per jadwal. Menu Rekap Dosen (Akademik): rekap bulanan, CSV, cetak.
+- Skema v9: kolom attendance* pada tabel bookings. Upgrade: hapus writable/install.lock, buka /install sekali.
+- Zona waktu bawaan Asia/Jakarta (opsional 'timezone' di local.php).
+
+PROGRAM STUDI & KELAS (v2.9)
+- Label "Kelas" (Nautika/MPLM/Teknika) menjadi "Program Studi". Field baru "Kelas" (A-G) pada registrasi, profil, dan data taruna.
+- Skema v10: kolom taruna.class_group. Upgrade: hapus writable/install.lock, buka /install sekali.
+
+LAPORAN KEHADIRAN DOSEN OLEH TARUNA (v2.10)
+- Taruna wajib melapor: dosen masuk / tidak masuk / diganti hari lain. Booking hari berikutnya ditahan selama ada kelas selesai yang belum dilaporkan.
+- Tidak masuk / diganti: booking berstatus Selesai dan ruang dibuka untuk taruna lain.
+- Skema v11 (kolom attendance_source, replacement_date; pengaturan attendance_required). Upgrade: hapus writable/install.lock, buka /install sekali.
+
+v2.11 - EDISI DATABASE PORTAL (menyesuaikan salinan server)
+- Semua tabel berawalan cb_ dan berada di database portal; tabel tbl_aset_* dibaca dari database yang sama (blok 'asset_db' boleh dikosongkan/dihapus).
+- Masuk admin lewat portal (SSO, blok 'portal_sso' pada local.php). Tidak ada perubahan pada local.php Anda.
+- Perbaikan: field "Kelas" pada formulir registrasi tidak lagi ganda.
+- Upgrade dari v2.4/v2.6 edisi portal: timpa berkas (JANGAN menimpa application/config/local.php), hapus writable/install.lock, buka /install sekali (skema naik ke v11; 265 nama dosen terisi otomatis; data lama tetap).

@@ -62,11 +62,11 @@
 
   <h3>D. Taruna Paling Aktif Membooking</h3>
   <?php if (!$rankTaruna): ?><p class="note">Tidak ada data.</p><?php else: ?>
-  <table><thead><tr><th style="width:30px">No</th><th>NIM</th><th>Nama</th><th>Kelas</th><th class="num">Booking</th><th class="num">Jam</th></tr></thead><tbody>
+  <table><thead><tr><th style="width:30px">No</th><th>NIM</th><th>Nama</th><th>Program Studi</th><th class="num">Booking</th><th class="num">Jam</th></tr></thead><tbody>
   <?php $i = 0; foreach ($rankTaruna as $nim => $t): $i++; ?><tr><td><?= $i ?></td><td><?= e($nim) ?></td><td><?= e($t['name']) ?></td><td><?= e($t['program']) ?></td><td class="num"><?= (int) $t['count'] ?></td><td class="num"><?= e(fmt_hours($t['hours'])) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?>
 
-  <h3>E. Pemakaian per Kelas Taruna, Kampus, dan Semester</h3>
-  <?php foreach ([['Kelas', $sum['by_program']], ['Kampus', $sum['by_campus']], ['Semester', $sum['by_semester']]] as [$lab, $data]): ?>
+  <h3>E. Pemakaian per Program Studi, Kampus, dan Semester</h3>
+  <?php foreach ([['Program Studi', $sum['by_program']], ['Kampus', $sum['by_campus']], ['Semester', $sum['by_semester']]] as [$lab, $data]): ?>
   <?php if ($data): ?><table><thead><tr><th><?= e($lab) ?></th><th class="num" style="width:90px">Booking</th><th class="num" style="width:90px">Jam</th></tr></thead><tbody>
   <?php foreach ($data as $n => $x): ?><tr><td><?= e($n) ?></td><td class="num"><?= (int) $x['count'] ?></td><td class="num"><?= e(fmt_hours($x['hours'])) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; endforeach; ?>
 

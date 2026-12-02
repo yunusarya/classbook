@@ -65,6 +65,7 @@ class Auth extends MY_Controller
             $nim = strtoupper(post('nim'));
             $name = preg_replace('/\s+/', ' ', post('name'));
             $programId = (int) post('program_id');
+            $classGroup = strtoupper(post('class_group'));
             $semester = (int) post('semester');
             $wa = normalize_wa(post('whatsapp'));
             $pass = (string) $this->input->post('password');
@@ -79,7 +80,10 @@ class Auth extends MY_Controller
                 $errors[] = 'Nama lengkap wajib diisi (3–120 karakter).';
             }
             if (! (new ProgramModel())->activeExists($programId)) {
-                $errors[] = 'Pilih kelas taruna.';
+                $errors[] = 'Pilih program studi.';
+            }
+            if (! class_group_valid($classGroup)) {
+                $errors[] = 'Pilih kelas (A sampai G).';
             }
             if (! in_array($semester, semester_options(), true)) {
                 $errors[] = 'Pilih semester.';
@@ -96,7 +100,7 @@ class Auth extends MY_Controller
 
             if (! $errors) {
                 try {
-                    $tid = $taruna->register(['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'semester' => $semester, 'whatsapp' => $wa, 'password' => $pass]);
+                    $tid = $taruna->register(['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'class_group' => $classGroup, 'semester' => $semester, 'whatsapp' => $wa, 'password' => $pass]);
                     $fieldModel->saveValues($tid, $cfValues);
                     CbAuth::loginTaruna($taruna->byId($tid));
                     flash('success', 'Akun berhasil dibuat. Selamat datang, ' . $name . '!');

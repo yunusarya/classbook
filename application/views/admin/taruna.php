@@ -3,7 +3,7 @@
 <form class="card no-print" method="get">
   <div class="filters">
     <div class="form-group"><label>Cari (NIM / nama / WA)</label><input type="search" name="q" value="<?= e($q) ?>"></div>
-    <div class="form-group"><label>Kelas</label><select name="program_id"><option value="">Semua</option>
+    <div class="form-group"><label>Program Studi</label><select name="program_id"><option value="">Semua</option>
       <?php foreach ($programs as $pr): ?><option value="<?= (int) $pr['id'] ?>" <?= $programId === (int) $pr['id'] ? 'selected' : '' ?>><?= e($pr['name']) ?></option><?php endforeach; ?></select></div>
     <div class="form-group"><label>Semester</label><select name="semester"><option value="">Semua</option>
       <?php foreach (semester_options() as $s): ?><option value="<?= $s ?>" <?= $semester === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?></select></div>
@@ -23,9 +23,9 @@
     <?= csrf_field() ?><input type="hidden" name="action" value="bulk_delete"><input type="hidden" name="qs" value="<?= e($curQs) ?>"></form>
   <?php if (!$rows): ?><div class="empty">Tidak ada data taruna.</div><?php else: ?>
   <div class="table-wrap"><table class="table">
-    <thead><tr><th style="width:28px"><input type="checkbox" data-check-all="ids[]" aria-label="Pilih semua"></th><th>NIM</th><th>Nama</th><th>Kelas</th><th>Smt</th><th>WhatsApp</th><th class="num">Booking</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+    <thead><tr><th style="width:28px"><input type="checkbox" data-check-all="ids[]" aria-label="Pilih semua"></th><th>NIM</th><th>Nama</th><th>Program Studi</th><th>Kelas</th><th>Smt</th><th>WhatsApp</th><th class="num">Booking</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
     <?php foreach ($rows as $t): $hidden = csrf_field() . '<input type="hidden" name="id" value="' . (int) $t['id'] . '"><input type="hidden" name="qs" value="' . e($curQs) . '">'; ?>
-      <tr><td><input type="checkbox" name="ids[]" value="<?= (int) $t['id'] ?>" form="bulkForm" aria-label="Pilih <?= e($t['nim']) ?>"></td><td><strong><?= e($t['nim']) ?></strong></td><td><?= e($t['name']) ?></td><td><?= e($t['program_name'] ?: '-') ?></td><td><?= (int) $t['semester'] ?></td>
+      <tr><td><input type="checkbox" name="ids[]" value="<?= (int) $t['id'] ?>" form="bulkForm" aria-label="Pilih <?= e($t['nim']) ?>"></td><td><strong><?= e($t['nim']) ?></strong></td><td><?= e($t['name']) ?></td><td><?= e($t['program_name'] ?: '-') ?></td><td><?= e($t['class_group'] ?: '-') ?></td><td><?= (int) $t['semester'] ?></td>
         <td><div class="wa-cell"><?= wa_icon_button($t['whatsapp'], wa_message_for_taruna($t), 'Kirim WhatsApp ke ' . $t['name']) ?><span><?= e(wa_display($t['whatsapp'])) ?></span></div></td>
         <td class="num"><?= (int) $t['total_bookings'] ?></td>
         <td><?= $t['is_active'] ? '<span class="badge badge-ok">Aktif</span>' : '<span class="badge badge-muted">Nonaktif</span>' ?></td>

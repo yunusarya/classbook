@@ -10,17 +10,36 @@ class AssetSync extends AppModel
 {
     const LOCK = 'classbook_asset_sync';
 
-    /** Tabel tbl_aset_* berada di database yang sama dengan ClassBook: tidak perlu asset_db. */
     public static function configured(): bool
     {
-        return true;
+        return true; // tanpa asset_db, tabel tbl_aset_* dibaca dari database yang sama (database portal)
     }
 
-    /** Koneksi baca ke tabel aset portal (memakai koneksi database ClassBook yang sama). */
+    private static function hasExternal(): bool
+    {
+        $c = (array) get_instance()->config->item('asset_db');
+        return ! empty($c['hostname']) && ! empty($c['database']) && ! empty($c['username']);
+    }
+
+    /** Sambungan baca ke portal aset; null bila gagal. */
     public static function connect()
     {
-        $db = get_instance()->db;
-        $db->db_debug = false;
+        if (! self::hasExternal()) {
+            $db = get_instance()->db; // database portal yang sama dengan ClassBook
+            return ($db && $db->conn_id) ? $db : null;
+        }
+        $c = (array) get_instance()->config->item('asset_db');
+        try {
+            $db = get_instance()->load->database([
+                'dsn' => '', 'hostname' => $c['hostname'], 'username' => $c['username'], 'password' => isset($c['password']) ? $c['password'] : '',
+                'database' => $c['database'], 'port' => isset($c['port']) ? (int) $c['port'] : 3306, 'dbdriver' => 'mysqli', 'dbprefix' => '',
+                'pconnect' => false, 'db_debug' => false, 'cache_on' => false, 'cachedir' => '', 'char_set' => 'utf8mb4', 'dbcollat' => 'utf8mb4_unicode_ci',
+                'swap_pre' => '', 'encrypt' => false, 'compress' => false, 'stricton' => false, 'failover' => [], 'save_queries' => false,
+            ], true);
+        } catch (Throwable $e) {
+            log_message('error', 'Sinkron aset: gagal menyambung ke portal aset.');
+            return null;
+        }
         return ($db && $db->conn_id) ? $db : null;
     }
 
@@ -69,7 +88,7 @@ class AssetSync extends AppModel
         @set_time_limit(180);
         $src = self::connect();
         if (! $src) {
-            throw new RuntimeException('Tidak dapat membaca tabel aset portal (tbl_aset_*). Pastikan modul Aset portal ada di database ini.');
+            throw new RuntimeException('Tidak dapat terhubung ke database portal aset. Periksa pengaturan asset_db pada local.php.');
         }
         if (! $this->val('SELECT GET_LOCK(?, 0)', [self::LOCK])) {
             throw new RuntimeException('Sinkronisasi lain sedang berjalan. Coba lagi sebentar lagi.');

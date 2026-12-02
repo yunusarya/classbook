@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class BookingModel extends AppModel
 {
 
-    private const SELECT_FULL = 'SELECT b.*, r.name AS room_name, t.nim, t.name AS taruna_name, t.semester, t.whatsapp, p.name AS program_name
+    private const SELECT_FULL = 'SELECT b.*, r.name AS room_name, t.nim, t.name AS taruna_name, t.semester, t.whatsapp, t.class_group, p.name AS program_name
             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id';
 
     public function byId(int $id): ?array
@@ -68,7 +68,7 @@ class BookingModel extends AppModel
     public function activeOnDate(string $date): array
     {
         return $this->rows(
-            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, p.name AS program_name
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name
              FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id
              WHERE b.booking_date = ? AND b.status IN ('pending','approved') ORDER BY b.start_time, r.name",
             [$date]
@@ -132,9 +132,13 @@ class BookingModel extends AppModel
             $w[] = 'b.campus = ?';
             $p[] = (string) $f['campus'];
         }
-        if (! empty($f['status']) && in_array($f['status'], ['pending', 'approved', 'rejected', 'cancelled'], true)) {
+        if (! empty($f['status']) && in_array($f['status'], ['pending', 'approved', 'rejected', 'cancelled', 'selesai'], true)) {
             $w[] = 'b.status = ?';
             $p[] = $f['status'];
+        }
+        if (! empty($f['lecturer'])) {
+            $w[] = 'b.lecturer_name LIKE ?';
+            $p[] = '%' . str_replace(['%', '_'], ['\\%', '\\_'], (string) $f['lecturer']) . '%';
         }
         if (! empty($f['q'])) {
             $w[] = '(t.nim LIKE ? OR t.name LIKE ? OR b.code LIKE ?)';
@@ -185,7 +189,7 @@ class BookingModel extends AppModel
     public function pendingList(string $from, int $limit = 8): array
     {
         return $this->rows(
-            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim FROM cb_bookings b
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp FROM cb_bookings b
              JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id
              WHERE b.status = 'pending' AND b.booking_date >= ? ORDER BY b.booking_date, b.start_time LIMIT " . (int) $limit,
             [$from]

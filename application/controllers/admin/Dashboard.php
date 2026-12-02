@@ -9,6 +9,7 @@ class Dashboard extends Admin_Controller
         if (! in_array($range, [7, 30, 90], true)) {
             $range = 30;
         }
+        $sort = get_str('sort') === 'hours' ? 'hours' : 'count';
         $today = date('Y-m-d');
         $from = date('Y-m-d', strtotime('-' . ($range - 1) . ' days'));
         $bm = new BookingModel();
@@ -36,7 +37,7 @@ class Dashboard extends Admin_Controller
 
         return $this->page('admin/dashboard', [
             'title' => 'Dashboard', 'active' => 'dashboard', 'charts' => true, 'admin' => CbAuth::admin(),
-            'range' => $range, 'today' => $today, 'sum' => $sum, 'roomCount' => $roomCount, 'avail' => $avail, 'util' => $util,
+            'range' => $range, 'sort' => $sort, 'rankRooms' => Analytics::rank($sum['by_room'], $sort, 10), 'rankLect' => Analytics::rank($sum['by_lecturer'], $sort, 10), 'rankTaruna' => Analytics::rank($sum['top_taruna'], $sort, 10), 'today' => $today, 'sum' => $sum, 'roomCount' => $roomCount, 'avail' => $avail, 'util' => $util,
             'todayCount' => $bm->countOnDate($today), 'pendingCount' => $bm->pendingCount($today), 'damageNew' => (new DamageReportModel())->newCount(),
             'tarunaCount' => (new TarunaModel())->countActive(), 'upcomingCount' => $bm->upcomingCount(),
             'todayList' => $bm->activeOnDate($today), 'pendingList' => $bm->pendingList($today),

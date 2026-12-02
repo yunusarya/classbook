@@ -16,13 +16,15 @@
         <input type="text" id="nim" name="nim" value="<?= e(oldv('nim')) ?>" required data-upper></div>
       <div class="form-group"><label for="name">Nama lengkap <span class="req">*</span></label>
         <input type="text" id="name" name="name" value="<?= e(oldv('name')) ?>" required maxlength="120"></div>
-      <div class="form-group"><label for="program_id">Kelas <span class="req">*</span></label>
+      <div class="form-group"><label for="program_id">Program Studi <span class="req">*</span></label>
         <select id="program_id" name="program_id" required>
-          <option value="">— Pilih kelas —</option>
+          <option value="">— Pilih program studi —</option>
           <?php foreach ($programs as $p): ?>
             <option value="<?= (int) $p['id'] ?>" <?= oldv('program_id') == $p['id'] ? 'selected' : '' ?>><?= e($p['name']) ?></option>
           <?php endforeach; ?>
         </select></div>
+      <div class="form-group"><label for="class_group">Kelas <span class="req">*</span></label>
+        <?= class_group_select('class_group', strtoupper((string) oldv('class_group')), true) ?></div>
       <div class="form-group"><label for="semester">Semester <span class="req">*</span></label>
         <select id="semester" name="semester" required>
           <option value="">— Pilih semester —</option>

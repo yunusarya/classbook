@@ -19,11 +19,11 @@ class Programs extends Admin_Controller
                 if ($name === '' || str_length($name) > 100) {
                     $errors[] = 'Nama kelas wajib diisi (maks. 100 karakter).';
                 } elseif ($pm->nameTaken($name, $id)) {
-                    $errors[] = 'Kelas "' . $name . '" sudah ada.';
+                    $errors[] = 'Program studi "' . $name . '" sudah ada.';
                 }
                 if (! $errors) {
                     $pm->saveProgram($id, $name, $order, $active);
-                    flash('success', 'Kelas "' . $name . '" ' . ($id ? 'diperbarui.' : 'ditambahkan.'));
+                    flash('success', 'Program studi "' . $name . '" ' . ($id ? 'diperbarui.' : 'ditambahkan.'));
                     return go('admin/programs');
                 }
                 $editId = $id;
@@ -34,10 +34,10 @@ class Programs extends Admin_Controller
             } elseif ($action === 'delete') {
                 $used = $pm->usedBy($id);
                 if ($used > 0) {
-                    flash('error', 'Kelas tidak dapat dihapus karena dipakai ' . $used . ' taruna. Nonaktifkan saja, atau pindahkan taruna ke kelas lain lebih dulu.');
+                    flash('error', 'Program studi tidak dapat dihapus karena dipakai ' . $used . ' taruna. Nonaktifkan saja, atau pindahkan taruna ke kelas lain lebih dulu.');
                 } else {
                     $pm->remove($id);
-                    flash('success', 'Kelas dihapus.');
+                    flash('success', 'Program studi dihapus.');
                 }
                 return go('admin/programs');
             }
@@ -55,6 +55,6 @@ class Programs extends Admin_Controller
             'sort_order' => is_post() ? post('sort_order') : ($edit['sort_order'] ?? count($programs) + 1),
             'is_active' => is_post() ? $this->input->post('is_active') !== null : (bool) ($edit['is_active'] ?? true),
         ];
-        return $this->page('admin/programs', ['title' => 'Kelas Taruna', 'active' => 'programs', 'errors' => $errors, 'programs' => $programs, 'edit' => $edit, 'f' => $f]);
+        return $this->page('admin/programs', ['title' => 'Program Studi', 'active' => 'programs', 'errors' => $errors, 'programs' => $programs, 'edit' => $edit, 'f' => $f]);
     }
 }

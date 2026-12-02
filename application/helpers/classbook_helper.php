@@ -212,6 +212,26 @@ function time_slots(): array
     return $out;
 }
 
+/** Pilihan Kelas taruna: A sampai G. */
+function class_group_options(): array
+{
+    return ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+}
+
+function class_group_valid($v): bool
+{
+    return in_array((string) $v, class_group_options(), true);
+}
+
+function class_group_select(string $id, string $selected, bool $required, string $blank = '— Pilih kelas —'): string
+{
+    $h = '<select id="' . e($id) . '" name="' . e($id) . '"' . ($required ? ' required' : '') . '><option value="">' . e($blank) . '</option>';
+    foreach (class_group_options() as $g) {
+        $h .= '<option value="' . $g . '"' . ($selected === $g ? ' selected' : '') . '>Kelas ' . $g . '</option>';
+    }
+    return $h . '</select>';
+}
+
 function semester_options(): array
 {
     return range(1, 8);
@@ -290,6 +310,45 @@ function wa_peer_button(array $me, array $b): string
     return wa_icon_button($b['whatsapp'] ?? '', $msg, 'Chat WhatsApp ke ' . $b['taruna_name']);
 }
 
+/** Pesan WA dari admin ke taruna terkait sebuah booking. */
+function wa_booking_admin_button(array $b): string
+{
+    $msg = 'Halo ' . ($b['taruna_name'] ?? '') . ' (NIM ' . ($b['nim'] ?? '') . '), ini admin ' . setting('app_name', 'AMNI ClassBook')
+        . ' terkait booking ' . ($b['code'] ?? '') . ' (' . ($b['room_name'] ?? 'ruang') . ', ' . tgl_pendek($b['booking_date'] ?? date('Y-m-d'))
+        . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . '). ';
+    return wa_icon_button($b['whatsapp'] ?? '', $msg, 'Kirim WhatsApp ke ' . ($b['taruna_name'] ?? 'taruna'));
+}
+
+/** Nomor WA admin (format 62...) atau '' bila belum diisi. */
+function admin_wa_number(): string
+{
+    return preg_replace('/\D/', '', (string) setting('admin_wa', ''));
+}
+
+/** Tautan WA taruna -> admin, dengan identitas dan konteks terisi otomatis. */
+function wa_admin_link(array $me, string $context = ''): string
+{
+    $n = admin_wa_number();
+    if ($n === '') {
+        return '';
+    }
+    $msg = 'Halo Admin ' . setting('app_name', 'AMNI ClassBook') . ', saya ' . ($me['name'] ?? '') . ' (NIM ' . ($me['nim'] ?? '') . ')'
+        . ($context !== '' ? ', ' . $context : '') . '. ';
+    return wa_link($n, $msg);
+}
+
+/** Tombol berlabel "Hubungi Admin" (ikon WA) untuk taruna. */
+function wa_admin_button(array $me, string $context = '', string $label = 'Hubungi Admin via WhatsApp'): string
+{
+    $href = wa_admin_link($me, $context);
+    if ($href === '') {
+        return '';
+    }
+    return '<a class="btn btn-outline wa-admin" href="' . e($href) . '" target="_blank" rel="noopener noreferrer">'
+        . '<svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16 6.8a9.2 9.2 0 0 0-7.9 13.9L6.8 25.2l4.6-1.2A9.2 9.2 0 1 0 16 6.8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12.6 12.2c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.5.6c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.7 2.6.2.1.4.1.6-.1l.7-.8c.2-.2.4-.3.7-.2l1.8.8c.3.1.4.3.4.5 0 .8-.5 1.5-1.2 1.9-.7.4-1.6.4-2.4.1-3-1.1-5.3-3.1-6.4-6-.3-.8-.1-1.7.4-2.4z" fill="#fff"/></svg> '
+        . e($label) . '</a>';
+}
+
 /* ---------- Pagination & query string ---------- */
 
 function paginate(int $total, int $perPage, int $page): array
@@ -365,12 +424,12 @@ function safe_next(string $next): string
 
 function status_label(string $s): string
 {
-    return ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'][$s] ?? $s;
+    return ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', 'selesai' => 'Selesai'][$s] ?? $s;
 }
 
 function status_badge(string $s): string
 {
-    $cls = ['pending' => 'warn', 'approved' => 'ok', 'rejected' => 'bad', 'cancelled' => 'muted'];
+    $cls = ['pending' => 'warn', 'approved' => 'ok', 'rejected' => 'bad', 'cancelled' => 'muted', 'selesai' => 'muted'];
     return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(status_label($s)) . '</span>';
 }
 
@@ -413,17 +472,17 @@ function nav_items(string $area): array
     if ($area === 'admin') {
         return [
             ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
-            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['reports', 'admin/reports', 'Laporan'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Rekap Dosen'], ['reports', 'admin/reports', 'Laporan'],
             ['_sep', '', 'Master Data'],
-            ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
-            ['programs', 'admin/programs', 'Kelas Taruna'], ['fields', 'admin/fields', 'Field Identitas'],
+            ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['lecturers', 'admin/lecturers', 'Dosen'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
+            ['programs', 'admin/programs', 'Program Studi'], ['fields', 'admin/fields', 'Field Identitas'],
             ['_sep', '', 'Sistem'],
             ['settings', 'admin/settings', 'Pengaturan'], ['admins', 'admin/admins', 'Akun Admin'],
         ];
     }
     return [
         ['search', 'taruna', 'Cari & Pesan'], ['schedule', 'taruna/schedule', 'Jadwal'],
-        ['my', 'taruna/my', 'Booking Saya'], ['report', 'taruna/report', 'Lapor Kerusakan'], ['profile', 'taruna/profile', 'Profil'],
+        ['my', 'taruna/my', 'Booking Saya'], ['attendance', 'taruna/attendance', 'Kehadiran Dosen'], ['report', 'taruna/report', 'Lapor Kerusakan'], ['profile', 'taruna/profile', 'Profil'],
     ];
 }
 

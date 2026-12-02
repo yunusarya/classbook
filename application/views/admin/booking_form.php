@@ -32,7 +32,7 @@
     <div class="form-grid">
       <div class="form-group"><label for="participants">Jumlah peserta</label><input type="number" id="participants" name="participants" min="0" value="<?= e($val['participants']) ?>"></div>
       <div class="form-group"><label for="status">Status</label>
-        <select id="status" name="status"><?php foreach (['approved', 'pending', 'rejected', 'cancelled'] as $s): ?>
+        <select id="status" name="status"><?php foreach (['approved', 'pending', 'rejected', 'cancelled', 'selesai'] as $s): ?>
           <option value="<?= $s ?>" <?= $val['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
     </div>
     <div class="form-group"><label for="admin_note">Catatan admin (terlihat oleh taruna)</label><input type="text" id="admin_note" name="admin_note" value="<?= e($val['admin_note']) ?>" maxlength="250"></div>

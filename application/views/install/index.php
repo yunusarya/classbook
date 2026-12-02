@@ -3,7 +3,7 @@
 <div class="auth-card wide">
   <div class="auth-brand"><?= logo_html(54) ?><h1>Pemasangan AMNI ClassBook</h1><div class="gold-rule"></div></div>
 <?php if ($state === 'nodb'): ?>
-  <div class="alert alert-error">Aplikasi belum dapat terhubung ke basis data. Periksa blok <code>'db'</code> pada <strong>application/config/local.php</strong> (nama database, user, dan sandi), lalu muat ulang halaman ini.</div>
+  <div class="alert alert-error">Aplikasi belum dapat terhubung ke basis data. Buka berkas <strong>.env</strong> di folder utama aplikasi, isi <code>database.default.hostname</code>, <code>database</code>, <code>username</code>, dan <code>password</code>, lalu muat ulang halaman ini.</div>
 <?php elseif ($state === 'done'): ?>
   <div class="alert alert-success">Aplikasi sudah terpasang. Halaman pemasangan dikunci.</div>
   <a class="btn btn-gold btn-block" href="<?= e(url('admin/login')) ?>">Ke Login Admin</a>

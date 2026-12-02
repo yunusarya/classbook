@@ -7,14 +7,14 @@
     <div class="form-group"><label>Sampai tanggal</label><input type="date" name="to" value="<?= e($to) ?>"></div>
     <div class="form-group"><label>Ruang</label><select name="room_id"><option value="">Semua</option>
       <?php foreach ($rooms as $r): ?><option value="<?= (int) $r['id'] ?>" <?= $f['room_id'] === (int) $r['id'] ? 'selected' : '' ?>><?= e($r['name']) ?></option><?php endforeach; ?></select></div>
-    <div class="form-group"><label>Kelas taruna</label><select name="program_id"><option value="">Semua</option>
+    <div class="form-group"><label>Program studi</label><select name="program_id"><option value="">Semua</option>
       <?php foreach ($programs as $p): ?><option value="<?= (int) $p['id'] ?>" <?= $f['program_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= e($p['name']) ?></option><?php endforeach; ?></select></div>
     <div class="form-group"><label>Semester</label><select name="semester"><option value="">Semua</option>
       <?php foreach (semester_options() as $s): ?><option value="<?= $s ?>" <?= $f['semester'] === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?></select></div>
     <div class="form-group"><label>Kampus</label><select name="campus"><option value="">Semua</option>
       <?php foreach (campus_options() as $c): ?><option value="<?= e($c) ?>" <?= $f['campus'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
     <div class="form-group"><label>Status</label><select name="status"><option value="">Semua</option>
-      <?php foreach (['pending', 'approved', 'rejected', 'cancelled'] as $s): ?><option value="<?= $s ?>" <?= $f['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
+      <?php foreach (['pending', 'approved', 'rejected', 'cancelled', 'selesai'] as $s): ?><option value="<?= $s ?>" <?= $f['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
     <div class="form-group flex"><button class="btn" type="submit">Terapkan</button><a class="btn btn-outline" href="<?= e(url('admin/bookings.php')) ?>">Reset</a></div>
   </div>
 </form>

@@ -32,21 +32,21 @@ class TarunaModel extends AppModel
     public function register(array $d): int
     {
         $this->exec(
-            'INSERT INTO cb_taruna (nim, name, program_id, semester, whatsapp, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$d['nim'], $d['name'], $d['program_id'], $d['semester'], $d['whatsapp'], password_hash($d['password'], PASSWORD_DEFAULT), $d['active'] ?? 1, now_dt()]
+            'INSERT INTO cb_taruna (nim, name, program_id, class_group, semester, whatsapp, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$d['nim'], $d['name'], $d['program_id'], $d['class_group'] ?? null, $d['semester'], $d['whatsapp'], password_hash($d['password'], PASSWORD_DEFAULT), $d['active'] ?? 1, now_dt()]
         );
         return (int) $this->db->insert_id();
     }
 
     public function updateByAdmin(int $id, array $d): void
     {
-        $this->exec('UPDATE cb_taruna SET nim = ?, name = ?, program_id = ?, semester = ?, whatsapp = ?, is_active = ? WHERE id = ?',
-            [$d['nim'], $d['name'], $d['program_id'], $d['semester'], $d['whatsapp'], $d['active'], $id]);
+        $this->exec('UPDATE cb_taruna SET nim = ?, name = ?, program_id = ?, class_group = ?, semester = ?, whatsapp = ?, is_active = ? WHERE id = ?',
+            [$d['nim'], $d['name'], $d['program_id'], $d['class_group'] ?? null, $d['semester'], $d['whatsapp'], $d['active'], $id]);
     }
 
-    public function updateProfile(int $id, int $semester, string $wa): void
+    public function updateProfile(int $id, int $semester, string $wa, ?string $classGroup = null): void
     {
-        $this->exec('UPDATE cb_taruna SET semester = ?, whatsapp = ? WHERE id = ?', [$semester, $wa, $id]);
+        $this->exec('UPDATE cb_taruna SET semester = ?, whatsapp = ?, class_group = ? WHERE id = ?', [$semester, $wa, $classGroup, $id]);
     }
 
     public function setPassword(int $id, string $plain): void

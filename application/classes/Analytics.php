@@ -20,9 +20,9 @@ class Analytics
     public static function summarize(array $rows): array
     {
         $s = [
-            'total' => count($rows), 'approved' => 0, 'pending' => 0, 'cancelled' => 0, 'rejected' => 0, 'hours' => 0.0,
+            'total' => count($rows), 'approved' => 0, 'pending' => 0, 'cancelled' => 0, 'rejected' => 0, 'selesai' => 0, 'hours' => 0.0,
             'by_room' => [], 'by_program' => [], 'by_semester' => [], 'by_campus' => [], 'by_day' => [], 'by_hour' => array_fill(0, 24, 0),
-            'heat' => [], 'top_taruna' => [], 'participants' => 0,
+            'heat' => [], 'top_taruna' => [], 'by_lecturer' => [], 'participants' => 0,
         ];
         for ($d = 1; $d <= 7; $d++) {
             $s['heat'][$d] = array_fill(0, 24, 0);
@@ -38,7 +38,7 @@ class Analytics
             $h = hours_between($r['start_time'], $r['end_time']);
             $s['hours'] += $h;
             $s['participants'] += (int) $r['participants'];
-            $prog = $r['program_name'] ?: 'Tanpa kelas';
+            $prog = $r['program_name'] ?: 'Tanpa program studi';
             $camp = ($r['campus'] ?? '') !== '' ? $r['campus'] : 'Belum dipilih';
             foreach ([['by_room', $r['room_name']], ['by_program', $prog], ['by_semester', 'Semester ' . (int) $r['semester']], ['by_campus', $camp]] as [$key, $label]) {
                 if (! isset($s[$key][$label])) {
@@ -46,6 +46,17 @@ class Analytics
                 }
                 $s[$key][$label]['count']++;
                 $s[$key][$label]['hours'] += $h;
+            }
+            $lect = trim((string) ($r['lecturer_name'] ?? ''));
+            $lect = $lect !== '' ? $lect : 'Tanpa nama dosen';
+            if (! isset($s['by_lecturer'][$lect])) {
+                $s['by_lecturer'][$lect] = ['count' => 0, 'hours' => 0.0, 'rooms' => [], 'courses' => []];
+            }
+            $s['by_lecturer'][$lect]['count']++;
+            $s['by_lecturer'][$lect]['hours'] += $h;
+            $s['by_lecturer'][$lect]['rooms'][$r['room_name']] = true;
+            if (trim((string) ($r['course_name'] ?? '')) !== '') {
+                $s['by_lecturer'][$lect]['courses'][trim($r['course_name'])] = true;
             }
             $day = $r['booking_date'];
             $s['by_day'][$day] = ($s['by_day'][$day] ?? 0) + 1;
@@ -67,7 +78,17 @@ class Analytics
         uasort($s['by_room'], static fn ($a, $b) => $b['hours'] <=> $a['hours']);
         uasort($s['by_program'], static fn ($a, $b) => $b['count'] <=> $a['count']);
         ksort($s['by_semester'], SORT_NATURAL);
+        uasort($s['by_lecturer'], static fn ($a, $b) => $b['count'] <=> $a['count'] ?: $b['hours'] <=> $a['hours']);
         uasort($s['top_taruna'], static fn ($a, $b) => $b['count'] <=> $a['count'] ?: $b['hours'] <=> $a['hours']);
         return $s;
+    }
+
+    /** Peringkat teratas menurut jumlah booking ('count') atau jam pemakaian ('hours'). */
+    public static function rank(array $items, string $by, int $n): array
+    {
+        $by = $by === 'hours' ? 'hours' : 'count';
+        $other = $by === 'hours' ? 'count' : 'hours';
+        uasort($items, static fn ($a, $b) => $b[$by] <=> $a[$by] ?: $b[$other] <=> $a[$other]);
+        return array_slice($items, 0, $n, true);
     }
 }

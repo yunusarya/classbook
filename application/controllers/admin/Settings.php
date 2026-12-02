@@ -55,6 +55,7 @@ class Settings extends Admin_Controller
                     'announcement' => post('announcement'), 'campus_options' => implode("\n", $campusList),
                     'wa_template' => str_cut(post('wa_template'), 500),
                     'taruna_wa_visible' => $this->input->post('taruna_wa_visible') !== null ? '1' : '0',
+                    'attendance_required' => $this->input->post('attendance_required') !== null ? '1' : '0',
                 ]);
                 flash('success', 'Pengaturan berhasil disimpan.');
                 return go('admin/settings');

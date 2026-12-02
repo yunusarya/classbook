@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS cb_programs (
   UNIQUE KEY uq_program_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cb_lecturers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_lecturer_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS cb_buildings (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
@@ -27,7 +35,7 @@ CREATE TABLE IF NOT EXISTS cb_buildings (
   source_id INT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_building_name (name),
-  KEY cbidx_bld_source (source_id)
+  KEY idx_bld_source (source_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_rooms (
@@ -44,7 +52,7 @@ CREATE TABLE IF NOT EXISTS cb_rooms (
   asset_ref INT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_room_name (name),
-  KEY cbidx_room_building (building_id)
+  KEY idx_room_building (building_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_asset_catalog (
@@ -54,7 +62,7 @@ CREATE TABLE IF NOT EXISTS cb_asset_catalog (
   source_id INT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_asset_name (name),
-  KEY cbidx_cat_source (source_id)
+  KEY idx_cat_source (source_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_room_assets (
@@ -68,10 +76,10 @@ CREATE TABLE IF NOT EXISTS cb_room_assets (
   year_bought INT NULL,
   source_id INT NULL,
   PRIMARY KEY (id),
-  KEY cbidx_ra_room (room_id),
-  KEY cbidx_ra_source (source_id),
-  CONSTRAINT cbfk_ra_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE CASCADE,
-  CONSTRAINT cbfk_ra_cat FOREIGN KEY (catalog_id) REFERENCES cb_asset_catalog (id) ON DELETE RESTRICT
+  KEY idx_ra_room (room_id),
+  KEY idx_ra_source (source_id),
+  CONSTRAINT fk_ra_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ra_cat FOREIGN KEY (catalog_id) REFERENCES cb_asset_catalog (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_taruna (
@@ -79,6 +87,7 @@ CREATE TABLE IF NOT EXISTS cb_taruna (
   nim VARCHAR(30) NOT NULL,
   name VARCHAR(120) NOT NULL,
   program_id INT UNSIGNED NULL,
+  class_group CHAR(1) NULL,
   semester TINYINT UNSIGNED NOT NULL DEFAULT 1,
   whatsapp VARCHAR(20) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
@@ -87,8 +96,8 @@ CREATE TABLE IF NOT EXISTS cb_taruna (
   last_login DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_taruna_nim (nim),
-  KEY cbidx_taruna_program (program_id),
-  CONSTRAINT cbfk_taruna_program FOREIGN KEY (program_id) REFERENCES cb_programs (id) ON DELETE RESTRICT
+  KEY idx_taruna_program (program_id),
+  CONSTRAINT fk_taruna_program FOREIGN KEY (program_id) REFERENCES cb_programs (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_custom_fields (
@@ -109,8 +118,8 @@ CREATE TABLE IF NOT EXISTS cb_taruna_field_values (
   field_id INT UNSIGNED NOT NULL,
   value TEXT NULL,
   PRIMARY KEY (taruna_id, field_id),
-  CONSTRAINT cbfk_tfv_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE CASCADE,
-  CONSTRAINT cbfk_tfv_field FOREIGN KEY (field_id) REFERENCES cb_custom_fields (id) ON DELETE CASCADE
+  CONSTRAINT fk_tfv_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE CASCADE,
+  CONSTRAINT fk_tfv_field FOREIGN KEY (field_id) REFERENCES cb_custom_fields (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_bookings (
@@ -128,16 +137,23 @@ CREATE TABLE IF NOT EXISTS cb_bookings (
   participants INT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'approved',
   admin_note VARCHAR(255) NULL,
+  attendance VARCHAR(12) NULL,
+  attendance_note VARCHAR(160) NULL,
+  attendance_by INT NULL,
+  attendance_at DATETIME NULL,
+  attendance_source VARCHAR(10) NULL,
+  replacement_date DATE NULL,
   created_by_admin TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_booking_code (code),
-  KEY cbidx_booking_lookup (room_id, booking_date, status),
-  KEY cbidx_booking_date (booking_date),
-  KEY cbidx_booking_taruna (taruna_id),
-  CONSTRAINT cbfk_booking_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE CASCADE,
-  CONSTRAINT cbfk_booking_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE RESTRICT
+  KEY idx_booking_lookup (room_id, booking_date, status),
+  KEY idx_booking_date (booking_date),
+  KEY idx_booking_taruna (taruna_id),
+  KEY idx_booking_lecturer (lecturer_name, booking_date),
+  CONSTRAINT fk_booking_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE CASCADE,
+  CONSTRAINT fk_booking_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_damage_reports (
@@ -155,12 +171,12 @@ CREATE TABLE IF NOT EXISTS cb_damage_reports (
   created_at DATETIME NOT NULL,
   updated_at DATETIME NULL,
   PRIMARY KEY (id),
-  KEY cbidx_dr_room (room_id),
-  KEY cbidx_dr_status (status),
-  KEY cbidx_dr_taruna (taruna_id),
-  CONSTRAINT cbfk_dr_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE CASCADE,
-  CONSTRAINT cbfk_dr_booking FOREIGN KEY (booking_id) REFERENCES cb_bookings (id) ON DELETE SET NULL,
-  CONSTRAINT cbfk_dr_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE SET NULL
+  KEY idx_dr_room (room_id),
+  KEY idx_dr_status (status),
+  KEY idx_dr_taruna (taruna_id),
+  CONSTRAINT fk_dr_room FOREIGN KEY (room_id) REFERENCES cb_rooms (id) ON DELETE CASCADE,
+  CONSTRAINT fk_dr_booking FOREIGN KEY (booking_id) REFERENCES cb_bookings (id) ON DELETE SET NULL,
+  CONSTRAINT fk_dr_taruna FOREIGN KEY (taruna_id) REFERENCES cb_taruna (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_settings (
@@ -175,8 +191,8 @@ CREATE TABLE IF NOT EXISTS cb_login_attempts (
   ip VARCHAR(45) NOT NULL,
   created_at DATETIME NOT NULL,
   PRIMARY KEY (id),
-  KEY cbidx_attempt_ident (ident, created_at),
-  KEY cbidx_attempt_ip (ip, created_at)
+  KEY idx_attempt_ident (ident, created_at),
+  KEY idx_attempt_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO cb_programs (name, is_active, sort_order) VALUES ('Nautika', 1, 1);
@@ -197,7 +213,7 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '7');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '11');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');
@@ -208,4 +224,6 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('max_active_bookings', '3'
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('auto_approve', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('allow_registration', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('admin_wa', '');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('attendance_required', '1');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('attendance_required_from', DATE_FORMAT(CURDATE(), '%Y-%m-%d'));
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('announcement', '');

@@ -7,9 +7,11 @@
     <div class="form-grid">
       <div class="form-group"><label for="nim">NIM <span class="req">*</span></label><input type="text" id="nim" name="nim" value="<?= e($v['nim']) ?>" required data-upper></div>
       <div class="form-group"><label for="name">Nama lengkap <span class="req">*</span></label><input type="text" id="name" name="name" value="<?= e($v['name']) ?>" required maxlength="120"></div>
-      <div class="form-group"><label for="program_id">Kelas <span class="req">*</span></label>
-        <select id="program_id" name="program_id" required><option value="">— Pilih kelas —</option>
+      <div class="form-group"><label for="program_id">Program Studi <span class="req">*</span></label>
+        <select id="program_id" name="program_id" required><option value="">— Pilih program studi —</option>
           <?php foreach ($programs as $p): ?><option value="<?= (int) $p['id'] ?>" <?= (string) $v['program_id'] === (string) $p['id'] ? 'selected' : '' ?>><?= e($p['name']) ?><?= $p['is_active'] ? '' : ' (nonaktif)' ?></option><?php endforeach; ?></select></div>
+      <div class="form-group"><label for="class_group">Kelas</label>
+        <?= class_group_select('class_group', (string) $v['class_group'], false, '— Belum diisi —') ?></div>
       <div class="form-group"><label for="semester">Semester <span class="req">*</span></label>
         <select id="semester" name="semester" required><option value="">— Pilih —</option>
           <?php foreach (semester_options() as $s): ?><option value="<?= $s ?>" <?= (string) $v['semester'] === (string) $s ? 'selected' : '' ?>>Semester <?= $s ?></option><?php endforeach; ?></select></div>

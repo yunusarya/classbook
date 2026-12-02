@@ -62,7 +62,7 @@
       <div class="table-wrap"><table class="table"><thead><tr><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Status</th></tr></thead><tbody>
       <?php foreach ($todayList as $b): ?>
         <tr><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-            <td><?= e($b['taruna_name']) ?><br><small><?= e($b['nim']) ?></small></td><td><?= status_badge($b['status']) ?></td></tr>
+            <td><?= e($b['taruna_name']) ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td><td><?= status_badge($b['status']) ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
   </div>
@@ -72,7 +72,7 @@
       <div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Ruang</th><th>Peminjam</th><th></th></tr></thead><tbody>
       <?php foreach ($pendingList as $b): ?>
         <tr><td class="nowrap"><?= e(tgl_pendek($b['booking_date'])) ?><br><small><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></small></td>
-            <td><?= e($b['room_name']) ?></td><td><?= e($b['taruna_name']) ?><br><small><?= e($b['nim']) ?></small></td>
+            <td><?= e($b['room_name']) ?></td><td><?= e($b['taruna_name']) ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td>
             <td class="actions">
               <form method="post" action="<?= e(url('admin/bookings.php')) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>"><input type="hidden" name="back" value="admin/index.php"><button class="btn btn-ok btn-sm">Setujui</button></form>
               <form method="post" action="<?= e(url('admin/bookings.php')) ?>" data-confirm="Tolak booking ini?"><?= csrf_field() ?><input type="hidden" name="action" value="reject"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>"><input type="hidden" name="back" value="admin/index.php"><button class="btn btn-danger btn-sm">Tolak</button></form>
@@ -82,13 +82,33 @@
   </div>
 </div>
 
+<div class="flex between mb">
+  <h3 style="margin:0">Peringkat penggunaan (<?= $range ?> hari terakhir)</h3>
+  <div class="flex"><span class="muted">Urutkan:</span>
+    <a class="btn btn-sm <?= $sort === 'count' ? '' : 'btn-outline' ?>" href="<?= e(url('admin/dashboard?range=' . $range . '&sort=count')) ?>">Jumlah booking</a>
+    <a class="btn btn-sm <?= $sort === 'hours' ? '' : 'btn-outline' ?>" href="<?= e(url('admin/dashboard?range=' . $range . '&sort=hours')) ?>">Jam pemakaian</a>
+    <a class="btn btn-outline btn-sm" href="<?= e(url('admin/reports?preset=month')) ?>">Laporan lengkap</a></div>
+</div>
+<div class="grid grid-2">
+  <div class="card"><h3>Kelas (ruang) paling banyak terpakai</h3>
+    <?php if (!$rankRooms): ?><div class="empty">Belum ada data.</div><?php else: ?>
+    <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Ruang</th><th class="num">Booking</th><th class="num">Jam</th></tr></thead><tbody>
+    <?php $i = 0; foreach ($rankRooms as $name => $x): $i++; ?><tr><td><?= $i ?></td><td><?= e($name) ?></td><td class="num"><?= (int) $x['count'] ?></td><td class="num"><?= e(fmt_hours($x['hours'])) ?></td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?></div>
+  <div class="card"><h3>Dosen paling sering menggunakan kelas</h3>
+    <?php if (!$rankLect): ?><div class="empty">Belum ada data.</div><?php else: ?>
+    <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Dosen</th><th class="num">Booking</th><th class="num">Jam</th><th class="num">Ruang</th></tr></thead><tbody>
+    <?php $i = 0; foreach ($rankLect as $name => $x): $i++; ?><tr><td><?= $i ?></td><td><?= e($name) ?></td><td class="num"><?= (int) $x['count'] ?></td><td class="num"><?= e(fmt_hours($x['hours'])) ?></td><td class="num"><?= count($x['rooms']) ?></td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?></div>
+</div>
 <div class="card">
-  <div class="card-head"><h3>Taruna paling aktif (<?= $range ?> hari)</h3><a class="btn btn-outline btn-sm" href="<?= e(url('admin/reports.php')) ?>">Laporan lengkap</a></div>
-  <?php $top = array_slice($sum['top_taruna'], 0, 5, true); if (!$top): ?><div class="empty">Belum ada data.</div><?php else: ?>
-    <div class="table-wrap"><table class="table"><thead><tr><th>NIM</th><th>Nama</th><th>Kelas</th><th class="num">Booking</th><th class="num">Jam</th></tr></thead><tbody>
-    <?php foreach ($top as $nim => $t): ?>
-      <tr><td><?= e($nim) ?></td><td><?= e($t['name']) ?></td><td><?= e($t['program']) ?></td><td class="num"><?= $t['count'] ?></td><td class="num"><?= e(fmt_hours($t['hours'])) ?></td></tr>
+  <div class="card-head"><h3>Taruna paling aktif membooking</h3></div>
+  <?php if (!$rankTaruna): ?><div class="empty">Belum ada data.</div><?php else: ?>
+    <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>NIM</th><th>Nama</th><th>Program Studi</th><th class="num">Booking</th><th class="num">Jam</th></tr></thead><tbody>
+    <?php $i = 0; foreach ($rankTaruna as $nim => $t): $i++; ?>
+      <tr><td><?= $i ?></td><td><?= e($nim) ?></td><td><?= e($t['name']) ?></td><td><?= e($t['program']) ?></td><td class="num"><?= $t['count'] ?></td><td class="num"><?= e(fmt_hours($t['hours'])) ?></td></tr>
     <?php endforeach; ?></tbody></table></div>
   <?php endif; ?>
 </div>
+<p class="hint">Peringkat dihitung dari booking berstatus Disetujui pada periode terpilih.</p>
 <?= $this->endSection() ?>
