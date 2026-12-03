@@ -255,3 +255,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 .wa-fab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #b8c0d0;border-radius:999px;padding:5px 14px 5px 6px;box-shadow:0 6px 20px rgba(11,37,69,.22);color:#0b2545;font-weight:bold;text-decoration:none}
 .wa-fab:hover{box-shadow:0 8px 24px rgba(37,211,102,.45)}
 .wa-admin{display:inline-flex;align-items:center;gap:8px}
+
+.chip-gold{background:#f6edc9;color:#6b5410;font-weight:600}
+label.check{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+[hidden]{display:none!important}

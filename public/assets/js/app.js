@@ -166,4 +166,17 @@
     if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value) { input.value = ''; chosen = ''; } }
     input.setCustomValidity(hid.value ? '' : 'Pilih nama dosen dari daftar.');
   })();
+  // Kelas gabungan: tampilkan isian Program Studi dan Semester bila dicentang
+  (function () {
+    var cb = document.querySelector('[data-combined-toggle]');
+    var box = document.querySelector('[data-combined-box]');
+    if (!cb || !box) { return; }
+    var sel = box.querySelectorAll('select');
+    function sync() {
+      box.hidden = !cb.checked;
+      for (var i = 0; i < sel.length; i++) { sel[i].required = cb.checked; if (!cb.checked) { sel[i].value = ''; } }
+    }
+    cb.addEventListener('change', sync);
+    sync();
+  })();
 })();

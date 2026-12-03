@@ -14,6 +14,7 @@
       <dt>Kampus</dt><dd><?= e($b['campus'] ?: '-') ?></dd>
       <dt>Nama Dosen</dt><dd><?= e($b['lecturer_name'] ?: '-') ?></dd>
       <dt>Mata Kuliah</dt><dd><?= e($b['course_name'] ?: '-') ?></dd>
+      <?php if (! empty($b['is_combined'])): ?><dt>Kelas Gabungan</dt><dd><?= e($b['combined_label']) ?></dd><?php endif; ?>
       <dt>Keperluan</dt><dd><?= e($b['purpose']) ?></dd>
       <?php if ($b['participants']): ?><dt>Peserta</dt><dd><?= (int) $b['participants'] ?> orang</dd><?php endif; ?>
       <dt>Peminjam</dt><dd><?= e($me['name']) ?></dd>

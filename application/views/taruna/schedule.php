@@ -29,7 +29,7 @@
             <small><?= e($b['program_name'] ?: '-') ?> · Semester <?= (int) $b['semester'] ?></small></td>
           <td><?= $mine ? '<small>-</small>' : (wa_peer_button($me, $b) ?: '<small>-</small>') ?></td>
           <td><?= e($b['campus'] ?: '-') ?></td>
-          <td><?= e($b['course_name'] ?: '-') ?></td>
+          <td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td>
           <td><?= e($b['lecturer_name'] ?: '-') ?></td>
           <td><?= e($b['purpose']) ?><?= $b['participants'] ? '<br><small>' . (int) $b['participants'] . ' peserta</small>' : '' ?></td>
           <td><?= status_badge($b['status']) ?></td>

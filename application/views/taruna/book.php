@@ -53,6 +53,22 @@
         <option value="">— Pilih kampus —</option>
         <?php foreach (campus_options() as $c): ?><option value="<?= e($c) ?>" <?= $campus === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
       </select><?php endif; ?></div>
+    <div class="form-group">
+      <label class="check"><input type="checkbox" id="combined" name="combined" value="1" data-combined-toggle <?= $combined ? 'checked' : '' ?>> <strong>Kelas gabungan</strong></label>
+      <div class="hint">Centang bila kelas ini digabung dengan program studi/semester lain.</div>
+    </div>
+    <div class="form-grid" data-combined-box <?= $combined ? '' : 'hidden' ?>>
+      <div class="form-group"><label for="combined_program">Program Studi (gabungan) <span class="req">*</span></label>
+        <select id="combined_program" name="combined_program" <?= $combined ? 'required' : '' ?>>
+          <option value="">— Pilih program studi —</option>
+          <?php foreach ($programs as $pg): ?><option value="<?= (int) $pg['id'] ?>" <?= (int) $combProg === (int) $pg['id'] ? 'selected' : '' ?>><?= e($pg['name']) ?></option><?php endforeach; ?>
+        </select></div>
+      <div class="form-group"><label for="combined_semester">Semester (gabungan) <span class="req">*</span></label>
+        <select id="combined_semester" name="combined_semester" <?= $combined ? 'required' : '' ?>>
+          <option value="">— Pilih semester —</option>
+          <?php foreach (semester_options() as $sm): ?><option value="<?= $sm ?>" <?= (int) $combSem === $sm ? 'selected' : '' ?>>Semester <?= $sm ?></option><?php endforeach; ?>
+        </select></div>
+    </div>
     <div class="form-group"><label for="purpose">Keperluan peminjaman <span class="req">*</span></label>
       <input type="text" id="purpose" name="purpose" value="<?= e($purpose) ?>" maxlength="250" required placeholder="Contoh: Belajar kelompok mata kuliah Navigasi"></div>
     <div class="form-group"><label for="participants">Jumlah peserta</label>

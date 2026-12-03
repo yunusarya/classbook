@@ -107,7 +107,7 @@ class Reports extends Admin_Controller
         $fm = new FieldModel();
         $fields = $fm->fields(false);
         $vals = $fm->allValues();
-        $head = ['Kode', 'Tanggal', 'Hari', 'Jam Mulai', 'Jam Selesai', 'Durasi (jam)', 'Ruang', 'NIM', 'Nama', 'Program Studi', 'Kelas', 'Semester', 'WhatsApp', 'Kampus', 'Nama Dosen', 'Mata Kuliah', 'Keperluan', 'Peserta', 'Status', 'Catatan Admin', 'Dibuat'];
+        $head = ['Kode', 'Tanggal', 'Hari', 'Jam Mulai', 'Jam Selesai', 'Durasi (jam)', 'Ruang', 'NIM', 'Nama', 'Program Studi', 'Kelas', 'Semester', 'WhatsApp', 'Kampus', 'Nama Dosen', 'Mata Kuliah', 'Kelas Gabungan', 'Keperluan', 'Peserta', 'Status', 'Catatan Admin', 'Dibuat'];
         foreach ($fields as $fl) {
             $head[] = $fl['label'];
         }
@@ -119,7 +119,7 @@ class Reports extends Admin_Controller
                 $r['code'], $r['booking_date'], hari_id((int) date('N', strtotime($r['booking_date']))), hm($r['start_time']), hm($r['end_time']),
                 str_replace('.', ',', (string) hours_between($r['start_time'], $r['end_time'])), $r['room_name'], csv_safe($r['nim']), csv_safe($r['taruna_name']),
                 csv_safe($r['program_name']), csv_safe($r['class_group'] ?? ''), $r['semester'], csv_safe(wa_display($r['whatsapp'])), csv_safe($r['campus']), csv_safe($r['lecturer_name']),
-                csv_safe($r['course_name']), csv_safe($r['purpose']), $r['participants'], status_label($r['status']), csv_safe($r['admin_note']), $r['created_at'],
+                csv_safe($r['course_name']), csv_safe($r['combined_label'] ?? ''), csv_safe($r['purpose']), $r['participants'], status_label($r['status']), csv_safe($r['admin_note']), $r['created_at'],
             ];
             foreach ($fields as $fl) {
                 $line[] = csv_safe($vals[(int) $r['taruna_id']][(int) $fl['id']] ?? '');

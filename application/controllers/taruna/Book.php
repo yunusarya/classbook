@@ -54,6 +54,9 @@ class Book extends Taruna_Controller
             $lecturer = $lrow ? $lrow['name'] : '';
         }
         $course = post('course');
+        $combined = $isPost ? post('combined') === '1' : false;
+        $combProg = (int) post('combined_program');
+        $combSem = (int) post('combined_semester');
         $formErrors = [];
 
         if ($isPost) {
@@ -74,10 +77,14 @@ class Book extends Taruna_Controller
                 } elseif (str_length($purpose) > 250) {
                     $formErrors[] = 'Keperluan terlalu panjang (maks. 250 karakter).';
                 }
+                if ($combined && (! (new ProgramModel())->activeExists($combProg) || ! in_array($combSem, semester_options(), true))) {
+                    $formErrors[] = 'Kelas gabungan: pilih Program Studi dan Semester.';
+                }
                 if (! $formErrors) {
                     $res = $svc->create([
                         'taruna_id' => $me['id'], 'room_id' => $roomId, 'date' => $date, 'start' => $start, 'end' => $end,
                         'purpose' => $purpose, 'lecturer' => $lecturer, 'course' => $course, 'campus' => $campus, 'participants' => $participants,
+                        'combined' => $combined, 'combined_program' => $combProg, 'combined_semester' => $combSem,
                     ], false);
                     if ($res['ok']) {
                         flash('success', $res['status'] === 'approved' ? 'Booking berhasil! Ruang sudah dipesan untuk Anda.' : 'Booking terkirim dan menunggu persetujuan admin.');
@@ -95,6 +102,7 @@ class Book extends Taruna_Controller
             'title' => 'Konfirmasi Booking', 'active' => 'search', 'me' => $me, 'room' => $room, 'roomId' => $roomId,
             'date' => $date, 'start' => $start, 'end' => $end, 'participants' => $participants, 'campus' => $campus, 'campusFixed' => $campusFixed,
             'purpose' => $purpose, 'lecturer' => $lecturer, 'lecturerId' => $lecturer !== '' ? $lecturerId : 0, 'course' => $course, 'formErrors' => $formErrors, 'back' => $back,
+            'combined' => $combined, 'combProg' => $combProg, 'combSem' => $combSem, 'programs' => (new ProgramModel())->active(),
             'fields' => $fm->fields(), 'fv' => $fm->valuesFor((int) $me['id']), 'dur' => hours_between($start, $end),
         ]);
     }

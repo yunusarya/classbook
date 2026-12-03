@@ -682,3 +682,13 @@ if (!function_exists('room_assets_html')) {
         return $h . '</details>';
     }
 }
+
+function combined_badge(array $b, bool $block = true): string
+{
+    if (empty($b['is_combined']) || (string) ($b['combined_label'] ?? '') === '') {
+        return '';
+    }
+    $t = '<span class="chip chip-gold">Kelas gabungan</span> <small>+ ' . e($b['combined_label']) . '</small>';
+    return $block ? '<br>' . $t : $t;
+}
+

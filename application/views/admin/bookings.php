@@ -34,7 +34,7 @@
         <td class="nowrap"><?= e(tgl_pendek($b['booking_date'])) ?><br><small><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></small></td>
         <td><?= e($b['room_name']) ?></td>
         <td><?= e($b['taruna_name']) ?><br><small><?= e($b['nim']) ?> · <?= e($b['program_name'] ?: '-') ?> · Smt <?= (int) $b['semester'] ?></small></td>
-        <td><?= $b['campus'] ? '<span class="chip">' . e($b['campus']) . '</span><br>' : '' ?><?= e($b['course_name'] ?: '-') ?><?= $b['lecturer_name'] ? '<br><small>' . e($b['lecturer_name']) . '</small>' : '' ?></td>
+        <td><?= $b['campus'] ? '<span class="chip">' . e($b['campus']) . '</span><br>' : '' ?><?= e($b['course_name'] ?: '-') ?><?= $b['lecturer_name'] ? '<br><small>' . e($b['lecturer_name']) . '</small>' : '' ?><?= combined_badge($b) ?></td>
         <td><?= e(str_cut($b['purpose'], 50)) ?><?= $b['participants'] ? '<br><small>' . (int) $b['participants'] . ' peserta</small>' : '' ?></td>
         <td><?= status_badge($b['status']) ?></td>
         <td><div class="actions">

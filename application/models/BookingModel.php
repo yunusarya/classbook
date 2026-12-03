@@ -206,8 +206,8 @@ class BookingModel extends AppModel
     public function insertBooking(array $v): int
     {
         $this->exec(
-            'INSERT INTO cb_bookings (code, taruna_id, room_id, booking_date, start_time, end_time, purpose, lecturer_name, course_name, campus, participants, status, admin_note, created_by_admin, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO cb_bookings (code, taruna_id, room_id, booking_date, start_time, end_time, purpose, lecturer_name, course_name, campus, participants, status, admin_note, created_by_admin, created_at, updated_at, is_combined, combined_program_id, combined_semester, combined_label)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             $v
         );
         return (int) $this->db->insert_id();

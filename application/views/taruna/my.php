@@ -17,7 +17,7 @@
           <td><?= e($b['room_name']) ?></td>
           <td><?= e(tgl_id($b['booking_date'])) ?></td>
           <td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td>
-          <td><?= e($b['course_name'] ?: str_cut($b['purpose'], 60)) ?><?= $b['lecturer_name'] ? '<br><small>' . e($b['lecturer_name']) . '</small>' : '' ?></td>
+          <td><?= e($b['course_name'] ?: str_cut($b['purpose'], 60)) ?><?= $b['lecturer_name'] ? '<br><small>' . e($b['lecturer_name']) . '</small>' : '' ?><?= combined_badge($b) ?></td>
           <td><?= status_badge($b['status']) ?></td>
           <td class="actions">
             <a class="btn btn-outline btn-sm" href="<?= e(url('taruna/ticket/' . $b['code'])) ?>">Tiket</a>

@@ -1,0 +1,10 @@
+UPGRADE KE v2.12 (edisi database portal)
+1. Cadangkan database (ekspor tabel cb_*) dan folder aplikasi.
+2. Ekstrak classbook-ci3-v2.12.zip, salin isinya menimpa folder classbook di server.
+   JANGAN menimpa application/config/local.php (berisi database, SSO, kunci). Berkas ini tidak ada di paket.
+3. Hapus berkas writable/install.lock, lalu buka https://classbook.portal.unimar-amni.ac.id/install satu kali.
+   Skema naik v7 -> v12 otomatis; data booking, taruna, ruang, dan akun admin portal tetap utuh.
+4. Hapus berkas "classbook-ci3-v2.4 (1).zip" dan folder .git dari folder aplikasi bila tidak diperlukan (tidak berada di document root, tetapi sebaiknya tidak disimpan di server).
+5. Menu baru: Dosen, Kehadiran Dosen (HRD), Rekap Dosen (Akademik), peringkat dashboard, Cetak Laporan Manajemen, kewajiban lapor kehadiran dosen oleh taruna, field Kelas A-G, dan tombol WhatsApp.
+6. Pengaturan > "Wajib lapor kehadiran dosen" berlaku mulai tanggal upgrade (booking lama tidak menjadi tunggakan).
+7. Kelas gabungan (v2.12): taruna mencentang "Kelas gabungan" saat booking lalu memilih Program Studi dan Semester kelas yang digabung.

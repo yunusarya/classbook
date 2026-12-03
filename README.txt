@@ -43,3 +43,8 @@ v2.11 - EDISI DATABASE PORTAL (menyesuaikan salinan server)
 - Masuk admin lewat portal (SSO, blok 'portal_sso' pada local.php). Tidak ada perubahan pada local.php Anda.
 - Perbaikan: field "Kelas" pada formulir registrasi tidak lagi ganda.
 - Upgrade dari v2.4/v2.6 edisi portal: timpa berkas (JANGAN menimpa application/config/local.php), hapus writable/install.lock, buka /install sekali (skema naik ke v11; 265 nama dosen terisi otomatis; data lama tetap).
+
+v2.12 - KELAS GABUNGAN
+- Form booking taruna: centang "Kelas gabungan" untuk menampilkan isian Program Studi dan Semester (dropdown); wajib diisi bila dicentang.
+- Tampil sebagai label pada Booking Saya, tiket, jadwal (taruna dan admin), daftar booking admin, serta kolom "Kelas Gabungan" pada CSV laporan.
+- Skema naik ke v12 (kolom is_combined, combined_program_id, combined_semester, combined_label pada cb_bookings). Upgrade: hapus writable/install.lock, buka /install sekali.

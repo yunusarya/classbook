@@ -9,6 +9,11 @@ class ProgramModel extends AppModel
         return $this->rows('SELECT * FROM cb_programs WHERE is_active = 1 ORDER BY sort_order, name');
     }
 
+    public function programName(int $id): string
+    {
+        return (string) $this->val('SELECT name FROM cb_programs WHERE id = ?', [$id]);
+    }
+
     public function options(): array
     {
         return $this->rows('SELECT id, name FROM cb_programs ORDER BY sort_order, name');

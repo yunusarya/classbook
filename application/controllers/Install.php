@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 11) {
+        if ($ver >= 12) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -154,7 +154,13 @@ class Install extends MY_Controller
             // Kewajiban lapor hanya berlaku untuk booking mulai hari pemutakhiran (data lama tidak menjadi tunggakan).
             $db->query("INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('attendance_required_from', ?)", [date('Y-m-d')]);
         }
-        $sm->put('schema_version', '11');
+        if ($ver < 12) {
+            $add('cb_bookings', 'is_combined', 'is_combined TINYINT(1) NOT NULL DEFAULT 0');
+            $add('cb_bookings', 'combined_program_id', 'combined_program_id INT UNSIGNED NULL');
+            $add('cb_bookings', 'combined_semester', 'combined_semester TINYINT UNSIGNED NULL');
+            $add('cb_bookings', 'combined_label', 'combined_label VARCHAR(100) NULL');
+        }
+        $sm->put('schema_version', '12');
         (new LecturerModel())->seedIfEmpty();
     }
 
