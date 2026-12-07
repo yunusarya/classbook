@@ -1,4 +1,4 @@
-<?php $inst = setting('institution', 'Universitas Maritim AMNI'); $app = setting('app_name', 'AMNI ClassBook'); $label = bulan_id((int) substr($month, 5, 2)) . ' ' . substr($month, 0, 4); ?>
+<?php $inst = setting('institution', 'Universitas Maritim AMNI'); $app = setting('app_name', 'AMNI ClassBook'); ?>
 <?= $this->include('layouts/_head') ?>
 <style>
   body.report{background:#e9edf3;font-family:Cambria,Georgia,serif;color:#111}
@@ -26,18 +26,18 @@
 </style>
 <body class="report">
 <form class="toolbar no-print" method="get">
-  <input type="hidden" name="month" value="<?= e($month) ?>">
+  <input type="hidden" name="from" value="<?= e($from) ?>"><input type="hidden" name="to" value="<?= e($to) ?>">
   <label>Nama penandatangan<input type="text" name="signer" value="<?= e($signer) ?>" maxlength="80"></label>
   <label>Jabatan<input type="text" name="signer_title" value="<?= e($signerTitle) ?>" maxlength="80" placeholder="Contoh: Kepala HRD / Wakil Rektor I"></label>
   <label>Kota<input type="text" name="place" value="<?= e($place !== '' ? $place : 'Semarang') ?>" maxlength="60"></label>
   <button type="submit">Terapkan</button><button type="button" data-print>Cetak / Simpan PDF</button>
-  <a class="sec" href="<?= e(url('admin/attendance_recap?month=' . $month)) ?>">&laquo; Kembali</a>
+  <a class="sec" href="<?= e(url('admin/attendance_recap?' . $qs)) ?>">&laquo; Kembali</a>
 </form>
 <div class="sheet">
   <div class="kop"><?= logo_html(58) ?><div><h1><?= e($inst) ?></h1><small>Sistem Booking Ruang Kelas · <?= e($app) ?></small></div></div>
   <h2 class="judul">Rekap Kehadiran Dosen</h2>
-  <p class="periode">Bulan <?= e($label) ?></p>
-  <?php if (!$rows): ?><p class="note">Tidak ada jadwal berdosen pada bulan ini.</p><?php else: ?>
+  <p class="periode">Periode <?= e($label) ?></p>
+  <?php if (!$rows): ?><p class="note">Tidak ada jadwal berdosen pada periode ini.</p><?php else: ?>
   <table><thead><tr><th style="width:28px">No</th><th>Dosen</th><th class="num">Jadwal</th><th class="num">Hadir</th><th class="num">Tidak hadir</th><th class="num">Diganti</th><th class="num">Belum dicek</th><th class="num">Hari masuk</th><th class="num">Jam hadir</th><th class="num">%</th></tr></thead><tbody>
   <?php $i = 0; foreach ($rows as $r): $i++; $chk = (int) $r['hadir'] + (int) $r['tidak'] + (int) $r['diganti']; ?>
     <tr><td><?= $i ?></td><td><?= e($r['name']) ?></td><td class="num"><?= (int) $r['sessions'] ?></td><td class="num"><?= (int) $r['hadir'] ?></td><td class="num"><?= (int) $r['tidak'] ?></td><td class="num"><?= (int) $r['diganti'] ?></td><td class="num"><?= (int) $r['belum'] ?></td><td class="num"><?= (int) $r['hari_hadir'] ?></td><td class="num"><?= e(fmt_hours((float) $r['jam_hadir'])) ?></td><td class="num"><?= $chk ? round($r['hadir'] / $chk * 100) : '-' ?></td></tr>

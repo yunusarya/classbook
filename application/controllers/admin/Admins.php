@@ -13,11 +13,35 @@ class Admins extends Admin_Controller
             $action = post('action');
             $id = (int) post('id');
             $pass = (string) $this->input->post('password');
-            if (PortalSso::enabled() && in_array($action, array('add', 'password'), true)) {
-                flash('error', 'Akun admin dikelola dari admin portal (level 91). Tambah akun dan ganti sandi dilakukan di portal.');
+            $role = post('role') ?: Roles::ADMIN;
+            $target = $id ? $am->byId($id) : null;
+            if (PortalSso::enabled() && $action === 'add' && $role === Roles::ADMIN) {
+                flash('error', 'Akun admin penuh dikelola dari admin portal (level 91). Di sini hanya dapat menambah akun staf (Akademik / Rumah Tangga).');
+                return go('admin/admins');
+            }
+            if (PortalSso::enabled() && $action === 'password' && (! $target || Roles::of($target) === Roles::ADMIN)) {
+                flash('error', 'Sandi akun admin penuh diganti dari portal. Di sini hanya sandi akun staf yang dapat diganti.');
+                return go('admin/admins');
+            }
+            if ($action === 'role') {
+                if (! $target || ! Roles::valid($role)) {
+                    flash('error', 'Akun atau peran tidak valid.');
+                } elseif ($id === (int) $me['id']) {
+                    flash('error', 'Peran akun yang sedang digunakan tidak dapat diubah.');
+                } elseif (PortalSso::enabled() && $role === Roles::ADMIN) {
+                    flash('error', 'Admin penuh dibuat dari portal.');
+                } elseif (Roles::of($target) === Roles::ADMIN && $role !== Roles::ADMIN && $am->countFullAdmins() <= 1) {
+                    flash('error', 'Minimal harus ada satu admin penuh.');
+                } else {
+                    $am->setRole($id, $role);
+                    flash('success', 'Peran akun diperbarui.');
+                }
                 return go('admin/admins');
             }
             if ($action === 'add') {
+                if (! Roles::valid($role)) {
+                    $errors[] = 'Peran tidak valid.';
+                }
                 $username = post('username');
                 $name = post('name');
                 if (! preg_match('/^[A-Za-z0-9_.]{3,30}$/', $username)) {
@@ -32,8 +56,8 @@ class Admins extends Admin_Controller
                     $errors[] = 'Password 8–64 karakter.';
                 }
                 if (! $errors) {
-                    $am->create($username, $name, $pass);
-                    flash('success', 'Admin "' . $username . '" ditambahkan.');
+                    $am->create($username, $name, $pass, $role);
+                    flash('success', 'Akun "' . $username . '" (' . Roles::label($role) . ') ditambahkan.');
                     return go('admin/admins');
                 }
             } elseif ($action === 'password') {
@@ -49,8 +73,8 @@ class Admins extends Admin_Controller
             } elseif ($action === 'delete') {
                 if ($id === (int) $me['id']) {
                     flash('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
-                } elseif ($am->countAll() <= 1) {
-                    flash('error', 'Minimal harus ada satu akun admin.');
+                } elseif ($target && Roles::of($target) === Roles::ADMIN && $am->countFullAdmins() <= 1) {
+                    flash('error', 'Minimal harus ada satu admin penuh.');
                 } else {
                     $am->remove($id);
                     flash('success', 'Akun admin dihapus.');

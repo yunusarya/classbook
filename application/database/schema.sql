@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS cb_admins (
   password_hash VARCHAR(255) NOT NULL,
   created_at DATETIME NOT NULL,
   last_login DATETIME NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'admin',
   PRIMARY KEY (id),
   UNIQUE KEY uq_admin_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -24,8 +25,13 @@ CREATE TABLE IF NOT EXISTS cb_lecturers (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(120) NOT NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
+  username VARCHAR(40) NULL,
+  password_hash VARCHAR(255) NULL,
+  whatsapp VARCHAR(20) NULL,
+  last_login DATETIME NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_lecturer_name (name)
+  UNIQUE KEY uq_lecturer_name (name),
+  UNIQUE KEY uq_lecturer_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cb_buildings (
@@ -147,6 +153,7 @@ CREATE TABLE IF NOT EXISTS cb_bookings (
   combined_program_id INT UNSIGNED NULL,
   combined_semester TINYINT UNSIGNED NULL,
   combined_label VARCHAR(100) NULL,
+  combined_class VARCHAR(2) NULL,
   created_by_admin TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,
@@ -199,6 +206,21 @@ CREATE TABLE IF NOT EXISTS cb_login_attempts (
   KEY idx_attempt_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cb_wa_log (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  created_at DATETIME NOT NULL,
+  booking_id INT UNSIGNED NULL,
+  lecturer_name VARCHAR(120) NULL,
+  to_number VARCHAR(20) NULL,
+  status VARCHAR(10) NOT NULL,
+  http_code INT NULL,
+  message_id VARCHAR(120) NULL,
+  detail VARCHAR(500) NULL,
+  PRIMARY KEY (id),
+  KEY idx_walog_booking (booking_id),
+  KEY idx_walog_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO cb_programs (name, is_active, sort_order) VALUES ('Nautika', 1, 1);
 INSERT IGNORE INTO cb_programs (name, is_active, sort_order) VALUES ('MPLM', 1, 2);
 INSERT IGNORE INTO cb_programs (name, is_active, sort_order) VALUES ('Teknika', 1, 3);
@@ -217,7 +239,7 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '12');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '16');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

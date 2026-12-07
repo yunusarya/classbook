@@ -334,6 +334,8 @@ $config['asset_db'] = isset($cb_local['asset_db']) ? (array) $cb_local['asset_db
 $config['encryption_key'] = isset($cb_local['encryption_key']) ? $cb_local['encryption_key'] : '';
 // Masuk admin lewat portal (SSO)
 $config['portal_sso'] = isset($cb_local['portal_sso']) ? (array) $cb_local['portal_sso'] : array();
+// Notifikasi WhatsApp otomatis ke dosen (Meta WhatsApp Cloud API)
+$config['wa_cloud'] = isset($cb_local['wa_cloud']) ? (array) $cb_local['wa_cloud'] : array();
 
 /*
 |--------------------------------------------------------------------------

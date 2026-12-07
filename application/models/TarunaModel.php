@@ -144,4 +144,23 @@ class TarunaModel extends AppModel
         [$base, $p] = $this->filterBase($f);
         return $this->rows("SELECT t.*, p.name AS program_name, (SELECT COUNT(*) FROM cb_bookings b WHERE b.taruna_id = t.id) AS total_bookings $base ORDER BY t.nim", $p);
     }
+
+    /** Pencarian taruna (nama / NIM) untuk pemilih pada form booking admin. */
+    public function lookup(string $q, int $limit = 10): array
+    {
+        $q = trim($q);
+        $w = '';
+        $args = array();
+        if ($q !== '') {
+            $like = '%' . addcslashes(mb_substr($q, 0, 60), '%_\\') . '%';
+            $w = 'WHERE (t.name LIKE ? OR t.nim LIKE ?)';
+            $args = array($like, $like);
+        }
+        return $this->rows(
+            "SELECT t.id, t.name, t.nim, t.semester, t.class_group, t.is_active, p.name AS program_name
+             FROM cb_taruna t LEFT JOIN cb_programs p ON p.id = t.program_id $w
+             ORDER BY t.is_active DESC, t.name LIMIT " . (int) $limit,
+            $args
+        );
+    }
 }

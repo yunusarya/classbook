@@ -110,27 +110,33 @@
       new window.Chart(cv.getContext('2d'), { type: type, data: { labels: cfg.labels || [], datasets: datasets }, options: opts });
     });
   }
-  // Pemilih dosen: ketik untuk mencari, lalu pilih dari daftar (nama tidak diketik bebas)
-  (function () {
-    var box = document.querySelector('[data-lecturer-picker]');
-    if (!box) { return; }
+  // Pemilih (dosen / taruna): ketik untuk mencari, lalu pilih dari daftar (nama tidak diketik bebas)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lecturer-picker], [data-picker]'), function (box) {
     var input = box.querySelector('input[type="text"]');
     var hid = box.querySelector('input[type="hidden"]');
     var list = box.querySelector('.picker-list');
     var url = box.getAttribute('data-url');
+    var emptyMsg = box.getAttribute('data-empty') || 'Dosen tidak ditemukan. Hubungi admin untuk menambahkan.';
+    var msg = input.getAttribute('data-msg') || 'Pilih nama dosen dari daftar.';
+    var keep = box.hasAttribute('data-keep');
+    var initial = input.value;
     var timer = null, seq = 0, idx = -1, chosen = input.value;
+    function validate() {
+      var ok = !!hid.value || (input.value === '' && !input.required) || (keep && input.value === initial);
+      input.setCustomValidity(ok ? '' : msg);
+    }
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); idx = -1; }
     function pick(li) {
       hid.value = li.getAttribute('data-id'); input.value = li.textContent; chosen = input.value;
-      input.setCustomValidity(''); close();
+      validate(); close();
     }
     function render(items) {
       list.innerHTML = '';
       if (!items.length) {
-        var n = document.createElement('li'); n.className = 'picker-empty'; n.textContent = 'Dosen tidak ditemukan. Hubungi admin untuk menambahkan.'; list.appendChild(n);
+        var n = document.createElement('li'); n.className = 'picker-empty'; n.textContent = emptyMsg; list.appendChild(n);
       }
       items.forEach(function (it) {
-        var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-id', it.id); li.textContent = it.name; list.appendChild(li);
+        var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-id', it.id); li.textContent = it.label || it.name; list.appendChild(li);
       });
       list.hidden = false; input.setAttribute('aria-expanded', 'true'); idx = -1;
     }
@@ -143,7 +149,7 @@
     }
     input.addEventListener('input', function () {
       if (input.value !== chosen) { hid.value = ''; }
-      input.setCustomValidity(hid.value ? '' : 'Pilih nama dosen dari daftar.');
+      validate();
       clearTimeout(timer); timer = setTimeout(load, 200);
     });
     input.addEventListener('focus', function () { if (!hid.value) { load(); } });
@@ -163,9 +169,9 @@
       if (li) { e.preventDefault(); pick(li); }
     });
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
-    if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value) { input.value = ''; chosen = ''; } }
-    input.setCustomValidity(hid.value ? '' : 'Pilih nama dosen dari daftar.');
-  })();
+    if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value && !keep) { input.value = ''; chosen = ''; } }
+    validate();
+  });
   // Kelas gabungan: tampilkan isian Program Studi dan Semester bila dicentang
   (function () {
     var cb = document.querySelector('[data-combined-toggle]');
@@ -179,4 +185,8 @@
     cb.addEventListener('change', sync);
     sync();
   })();
+  // PWA: daftarkan service worker agar dapat dipasang di layar utama Android
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
 })();

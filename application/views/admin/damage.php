@@ -16,6 +16,8 @@
     <td><strong><?= e($r['room_name']) ?></strong><br><?= e($r['item_label']) ?><?= $r['asset_condition'] === 'Rusak' ? ' <span class="badge badge-bad">Aset: Rusak</span>' : '' ?></td>
     <td><?= e($r['note']) ?></td>
     <td><?= e($r['reporter_name']) ?><br><small><?= e($r['reporter_nim']) ?></small> <?= wa_icon_button($r['whatsapp'], $msg, 'Kirim WhatsApp ke ' . $r['reporter_name']) ?></td>
+    <?php if (!can_edit()): ?><td><span class="badge badge-info"><?= e(DamageReportModel::STATUSES[$r['status']]) ?></span><?= $r['admin_note'] !== '' && $r['admin_note'] !== null ? '<br><small>' . e($r['admin_note']) . '</small>' : '' ?></td></tr>
+    <?php continue; endif; ?>
     <td><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>"><input type="hidden" name="qs" value="<?= e($curQs) ?>">
       <select name="status"><?php foreach (DamageReportModel::STATUSES as $k => $l): ?><option value="<?= e($k) ?>" <?= $r['status'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>
       <?php if ($r['asset_id']): ?><select name="asset_condition" title="Kondisi aset di daftar isi ruang"><option value="">Kondisi aset: tetap</option><option value="Rusak">Tandai aset Rusak</option><option value="Terpakai">Tandai aset normal</option></select><?php endif; ?>

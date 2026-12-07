@@ -17,8 +17,8 @@ class AttendanceModel extends AppModel
     public function forDate(string $date): array
     {
         return $this->rows(
-            "SELECT b.id, b.code, b.start_time, b.end_time, b.lecturer_name, b.course_name, b.campus, b.attendance, b.attendance_note, b.attendance_at, b.attendance_source, b.replacement_date, b.status, r.name AS room_name
-             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
+            "SELECT b.id, b.code, b.start_time, b.end_time, b.lecturer_name, b.course_name, b.campus, b.attendance, b.attendance_note, b.attendance_at, b.attendance_source, b.replacement_date, b.status, b.booking_date, b.taruna_id, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa
+             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id LEFT JOIN cb_taruna t ON t.id = b.taruna_id
              WHERE b.booking_date = ? AND b.status IN ('approved','selesai') AND b.lecturer_name IS NOT NULL AND b.lecturer_name <> ''
              ORDER BY b.start_time, r.name",
             [$date]
@@ -60,12 +60,17 @@ class AttendanceModel extends AppModel
     /** Rekap per dosen untuk satu bulan. */
     public function recap(string $month): array
     {
-        $from = $month . '-01';
-        $to = date('Y-m-t', strtotime($from));
+        return $this->recapRange($month . '-01', date('Y-m-t', strtotime($month . '-01')));
+    }
+
+    /** Rekap per dosen untuk rentang tanggal (termasuk batas). */
+    public function recapRange(string $from, string $to): array
+    {
         return $this->rows(
             "SELECT lecturer_name AS name, COUNT(*) AS sessions,
                     COALESCE(SUM(attendance = 'hadir'), 0) AS hadir, COALESCE(SUM(attendance = 'tidak_hadir'), 0) AS tidak, COALESCE(SUM(attendance = 'diganti'), 0) AS diganti, COALESCE(SUM(attendance IS NULL), 0) AS belum,
                     COUNT(DISTINCT CASE WHEN attendance = 'hadir' THEN booking_date END) AS hari_hadir,
+                    COUNT(DISTINCT course_name) AS matkul,
                     ROUND(SUM(CASE WHEN attendance = 'hadir' THEN TIME_TO_SEC(TIMEDIFF(end_time, start_time)) ELSE 0 END) / 3600, 1) AS jam_hadir,
                     ROUND(SUM(TIME_TO_SEC(TIMEDIFF(end_time, start_time))) / 3600, 1) AS jam_jadwal
              FROM cb_bookings WHERE booking_date BETWEEN ? AND ? AND status IN ('approved','selesai') AND lecturer_name IS NOT NULL AND lecturer_name <> ''
@@ -77,15 +82,31 @@ class AttendanceModel extends AppModel
     /** Rincian sesi satu dosen pada satu bulan. */
     public function detail(string $month, string $name): array
     {
-        $from = $month . '-01';
-        $to = date('Y-m-t', strtotime($from));
+        return $this->detailRange($month . '-01', date('Y-m-t', strtotime($month . '-01')), $name);
+    }
+
+    /** Riwayat mengajar pada rentang tanggal; $name kosong = semua dosen. Lengkap dengan kelas dan ketua kelas. */
+    public function detailRange(string $from, string $to, string $name = ''): array
+    {
+        $w = $name !== '' ? ' AND b.lecturer_name = ?' : '';
+        $args = $name !== '' ? [$from, $to, $name] : [$from, $to];
         return $this->rows(
-            "SELECT b.booking_date, b.start_time, b.end_time, b.course_name, b.attendance, b.attendance_note, b.attendance_source, b.replacement_date, r.name AS room_name
-             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
-             WHERE b.booking_date BETWEEN ? AND ? AND b.status IN ('approved','selesai') AND b.lecturer_name = ?
-             ORDER BY b.booking_date, b.start_time",
-            [$from, $to, $name]
+            "SELECT b.id, b.booking_date, b.start_time, b.end_time, b.lecturer_name, b.course_name, b.campus, b.attendance, b.attendance_note, b.attendance_source, b.replacement_date,
+                    b.is_combined, b.combined_label, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name
+             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id
+             WHERE b.booking_date BETWEEN ? AND ? AND b.status IN ('approved','selesai') AND b.lecturer_name IS NOT NULL AND b.lecturer_name <> ''$w
+             ORDER BY b.lecturer_name, b.booking_date, b.start_time",
+            $args
         );
+    }
+
+    /** Kelas yang diajar: label gabungan, atau prodi/semester/kelas taruna pemesan. */
+    public static function kelasLabel(array $d): string
+    {
+        if (! empty($d['is_combined']) && ! empty($d['combined_label'])) {
+            return 'Gabungan: ' . $d['combined_label'];
+        }
+        return trim(($d['program_name'] ?? '-') . (! empty($d['semester']) ? ' · Sem. ' . (int) $d['semester'] : '') . (! empty($d['class_group']) ? ' · Kelas ' . $d['class_group'] : ''));
     }
 
     // ---------- Pelaporan oleh taruna ----------

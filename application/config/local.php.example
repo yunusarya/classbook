@@ -31,6 +31,17 @@ return array(
 		'levels'     => array(69, 91),
 	),
 
+	// Notifikasi WhatsApp otomatis ke dosen saat taruna booking (Meta WhatsApp Cloud API).
+	// Lihat panduan di menu Admin > Notifikasi WA. Biarkan 'enabled' => false bila belum dipakai.
+	'wa_cloud' => array(
+		'enabled'     => false,
+		'phone_id'    => '',                         // Phone number ID (bukan nomor telepon)
+		'token'       => '',                         // Permanent access token (System User)
+		'template'    => 'classbook_booking_dosen',  // nama template yang disetujui Meta
+		'lang'        => 'id',
+		'api_version' => 'v21.0',
+	),
+
 	// Database PORTAL (user harus punya ALL PRIVILEGES pada database ini)
 	'db' => array(
 		'hostname' => 'localhost',

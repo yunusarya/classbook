@@ -26,8 +26,8 @@
   <div class="card">
     <h2>Jam &amp; hari operasional</h2>
     <div class="form-grid">
-      <div class="form-group"><label>Jam buka</label><input type="time" name="open_time" value="<?= e($g('open_time', '07:00')) ?>" required></div>
-      <div class="form-group"><label>Jam tutup</label><input type="time" name="close_time" value="<?= e($g('close_time', '21:00')) ?>" required></div>
+      <div class="form-group"><label>Jam buka</label><?= hour24_select('open_time', (string) $g('open_time', '07:00')) ?></div>
+      <div class="form-group"><label>Jam tutup</label><?= hour24_select('close_time', (string) $g('close_time', '21:00')) ?></div>
       <div class="form-group"><label>Kelipatan slot jam</label>
         <select name="slot_minutes"><?php foreach ([60 => '60 menit', 30 => '30 menit', 15 => '15 menit'] as $k => $l): ?><option value="<?= $k ?>" <?= (int) $g('slot_minutes', '60') === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
     </div>

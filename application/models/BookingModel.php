@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class BookingModel extends AppModel
 {
 
-    private const SELECT_FULL = 'SELECT b.*, r.name AS room_name, t.nim, t.name AS taruna_name, t.semester, t.whatsapp, t.class_group, p.name AS program_name
+    private const SELECT_FULL = 'SELECT b.*, r.name AS room_name, t.nim, t.name AS taruna_name, t.semester, t.whatsapp, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa
             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id';
 
     public function byId(int $id): ?array
@@ -24,7 +24,7 @@ class BookingModel extends AppModel
 
     public function ticket(string $code, int $tarunaId): ?array
     {
-        return $this->row('SELECT b.*, r.name AS room_name, r.floor FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id WHERE b.code = ? AND b.taruna_id = ?', [$code, $tarunaId]);
+        return $this->row('SELECT b.*, r.name AS room_name, r.floor, t.nim, t.name AS taruna_name, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE b.code = ? AND b.taruna_id = ?', [$code, $tarunaId]);
     }
 
     public function codeExists(string $code): bool
@@ -68,10 +68,38 @@ class BookingModel extends AppModel
     public function activeOnDate(string $date): array
     {
         return $this->rows(
-            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa
              FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id
              WHERE b.booking_date = ? AND b.status IN ('pending','approved') ORDER BY b.start_time, r.name",
             [$date]
+        );
+    }
+
+    /** Cari booking aktif/selesai di semua tanggal; tiap kata harus cocok pada salah satu kolom. */
+    public function searchSchedule(string $q, int $limit = 300): array
+    {
+        $words = array_slice(array_filter(preg_split('/\s+/', mb_substr($q, 0, 100))), 0, 6);
+        $cols = array('t.name', 't.nim', 'b.course_name', 'b.lecturer_name', 'r.name', 'b.purpose', 'b.code', 'b.campus', 'b.combined_label', 'p.name', 'b.status');
+        $where = array();
+        $args = array();
+        foreach ($words as $w) {
+            $like = '%' . addcslashes($w, '%_\\') . '%';
+            $parts = array();
+            foreach ($cols as $c) {
+                $parts[] = "$c LIKE ?";
+                $args[] = $like;
+            }
+            $where[] = '(' . implode(' OR ', $parts) . ')';
+        }
+        if (! $where) {
+            return array();
+        }
+        return $this->rows(
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa
+             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id
+             WHERE b.status IN ('pending','approved','selesai') AND " . implode(' AND ', $where)
+            . ' ORDER BY b.booking_date DESC, b.start_time, r.name LIMIT ' . (int) $limit,
+            $args
         );
     }
 
@@ -206,8 +234,8 @@ class BookingModel extends AppModel
     public function insertBooking(array $v): int
     {
         $this->exec(
-            'INSERT INTO cb_bookings (code, taruna_id, room_id, booking_date, start_time, end_time, purpose, lecturer_name, course_name, campus, participants, status, admin_note, created_by_admin, created_at, updated_at, is_combined, combined_program_id, combined_semester, combined_label)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO cb_bookings (code, taruna_id, room_id, booking_date, start_time, end_time, purpose, lecturer_name, course_name, campus, participants, status, admin_note, created_by_admin, created_at, updated_at, is_combined, combined_program_id, combined_semester, combined_label, combined_class)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             $v
         );
         return (int) $this->db->insert_id();
@@ -219,6 +247,53 @@ class BookingModel extends AppModel
             'UPDATE cb_bookings SET room_id = ?, booking_date = ?, start_time = ?, end_time = ?, purpose = ?, lecturer_name = ?, course_name = ?, campus = ?, participants = ?,
              status = ?, admin_note = ?, updated_at = ? WHERE id = ?',
             array_merge($v, [$id])
+        );
+    }
+    // ---------- Portal dosen ----------
+
+    private function dosenWhere(string $mode): string
+    {
+        $now = "(b.booking_date > CURDATE() OR (b.booking_date = CURDATE() AND b.end_time > CURTIME()))";
+        if ($mode === 'upcoming') {
+            return "b.lecturer_name = ? AND b.status IN ('pending','approved') AND $now";
+        }
+        return "b.lecturer_name = ? AND b.status IN ('approved','selesai') AND (b.status = 'selesai' OR NOT $now)";
+    }
+
+    public function teachingCount(string $lecturer, string $mode, string $q = ''): int
+    {
+        [$w, $a] = $this->dosenSearch($q);
+        return (int) $this->val('SELECT COUNT(*) FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id WHERE ' . $this->dosenWhere($mode) . $w, array_merge(array($lecturer), $a));
+    }
+
+    public function teachingList(string $lecturer, string $mode, int $limit, int $offset, string $q = ''): array
+    {
+        [$w, $a] = $this->dosenSearch($q);
+        $order = $mode === 'upcoming' ? 'b.booking_date ASC, b.start_time ASC' : 'b.booking_date DESC, b.start_time DESC';
+        return $this->rows(
+            "SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim, t.whatsapp, t.semester, t.class_group, p.name AS program_name
+             FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id
+             WHERE " . $this->dosenWhere($mode) . $w . " ORDER BY $order LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
+            array_merge(array($lecturer), $a)
+        );
+    }
+
+    private function dosenSearch(string $q): array
+    {
+        $q = trim($q);
+        if ($q === '') {
+            return array('', array());
+        }
+        $like = '%' . addcslashes(mb_substr($q, 0, 100), '%_\\') . '%';
+        return array(' AND (b.course_name LIKE ? OR r.name LIKE ? OR t.name LIKE ? OR t.nim LIKE ? OR b.purpose LIKE ? OR b.code LIKE ?)', array($like, $like, $like, $like, $like, $like));
+    }
+
+    /** Data booking untuk notifikasi WhatsApp ke dosen. */
+    public function forNotice(int $id): ?array
+    {
+        return $this->row(
+            'SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id WHERE b.id = ?',
+            [$id]
         );
     }
 }

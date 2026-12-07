@@ -35,11 +35,28 @@ DirectoryIndex index.php
     </IfModule>
 </FilesMatch>
 
+# Izinkan berkas verifikasi aplikasi Android (TWA) di /.well-known/assetlinks.json
+<Files "assetlinks.json">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</Files>
+
+AddType application/manifest+json .webmanifest
+
 <IfModule mod_headers.c>
     Header always unset X-Powered-By
     Header unset X-Powered-By
     <FilesMatch "\.(css|js|png|jpg|svg|ico|woff2?)$">
         Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache"
+        Header set Service-Worker-Allowed "/"
     </FilesMatch>
 </IfModule>
 ServerSignature Off

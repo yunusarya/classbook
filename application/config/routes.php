@@ -37,9 +37,26 @@ $route['taruna/report']['post'] = 'taruna/report/index';
 $route['taruna/profile']['get']  = 'taruna/profile/index';
 $route['taruna/profile']['post'] = 'taruna/profile/index';
 
+// Dosen (akses lihat-saja + profil sendiri)
+$route['dosen/login']['get']      = 'dosen/auth/login';
+$route['dosen/login']['post']     = 'dosen/auth/login';
+$route['dosen/logout']['post']    = 'dosen/auth/logout';
+$route['dosen']['get']            = 'dosen/dashboard/index';
+$route['dosen/schedule']['get']   = 'dosen/schedule/index';
+$route['dosen/teaching']['get']   = 'dosen/teaching/index';
+$route['dosen/history']['get']    = 'dosen/history/index';
+$route['dosen/profile']['get']    = 'dosen/profile/index';
+$route['dosen/profile']['post']   = 'dosen/profile/index';
+
 // Admin
 $route['admin/login']['get']   = 'admin/auth/login';
 $route['admin/login']['post']  = 'admin/auth/login';
+$route['admin/lookup/taruna']['get']    = 'admin/lookup/taruna';
+$route['admin/lookup/lecturers']['get'] = 'admin/lookup/lecturers';
+$route['admin/wa']['get']      = 'admin/wa/index';
+$route['admin/wa']['post']     = 'admin/wa/index';
+$route['admin/staf']['get']    = 'admin/auth/staf';
+$route['admin/staf']['post']   = 'admin/auth/staf';
 $route['admin/logout']['post'] = 'admin/auth/logout';
 $route['sso']['get'] = 'sso/admin';
 $route['admin']['get'] = 'admin/dashboard/index';

@@ -8,20 +8,29 @@
       <div class="summary-box mb"><strong><?= e($booking['taruna_name']) ?></strong> · <?= e($booking['nim']) ?>
         <a class="btn btn-outline btn-sm" style="float:right" href="<?= e(url('admin/taruna_form.php?id=' . (int) $booking['taruna_id'])) ?>">Edit data taruna</a></div>
     <?php else: ?>
-      <div class="form-group"><label for="nim">NIM taruna peminjam <span class="req">*</span></label>
-        <input type="text" id="nim" name="nim" value="<?= e($val['nim']) ?>" required data-upper>
-        <div class="hint">Taruna harus sudah terdaftar. Belum ada? <a href="<?= e(url('admin/taruna_form.php')) ?>">Tambah taruna</a>.</div></div>
+      <div class="form-group"><label for="taruna_q">Nama taruna peminjam <span class="req">*</span></label>
+        <div class="picker" data-picker data-url="<?= e(url('admin/lookup/taruna')) ?>" data-empty="Taruna tidak ditemukan.">
+          <input type="text" id="taruna_q" name="taruna_q" value="<?= e($val['taruna_label']) ?>" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="taruna_list" placeholder="Ketik nama atau NIM taruna" data-msg="Pilih nama taruna dari daftar.">
+          <input type="hidden" name="taruna_id" value="<?= e($val['taruna_id']) ?>">
+          <ul id="taruna_list" class="picker-list" role="listbox" hidden></ul>
+        </div>
+        <div class="hint">Ketik nama atau NIM, lalu pilih dari daftar taruna yang sudah terdaftar. Belum ada? <a href="<?= e(url('admin/taruna_form.php')) ?>">Tambah taruna</a>.</div></div>
     <?php endif; ?>
     <div class="form-grid">
       <div class="form-group"><label for="room_id">Ruang <span class="req">*</span></label>
         <select id="room_id" name="room_id" required><option value="">— Pilih ruang —</option>
           <?php foreach ($rooms as $r): ?><option value="<?= (int) $r['id'] ?>" <?= (string) $val['room_id'] === (string) $r['id'] ? 'selected' : '' ?>><?= e($r['name']) ?><?= $r['campus'] ? ' · ' . e($r['campus']) : '' ?><?= $r['is_active'] ? '' : ' (nonaktif)' ?></option><?php endforeach; ?></select></div>
       <div class="form-group"><label for="date">Tanggal <span class="req">*</span></label><input type="date" id="date" name="date" value="<?= e($val['date']) ?>" required></div>
-      <div class="form-group"><label for="start">Jam mulai <span class="req">*</span></label><input type="time" id="start" name="start" value="<?= e($val['start']) ?>" required></div>
-      <div class="form-group"><label for="end">Jam selesai <span class="req">*</span></label><input type="time" id="end" name="end" value="<?= e($val['end']) ?>" required></div>
+      <div class="form-group"><label for="start">Jam mulai (24 jam) <span class="req">*</span></label><?= hour24_select('start', (string) $val['start'], 'start') ?></div>
+      <div class="form-group"><label for="end">Jam selesai (24 jam) <span class="req">*</span></label><?= hour24_select('end', (string) $val['end'], 'end') ?></div>
     </div>
     <div class="form-grid">
-      <div class="form-group"><label for="lecturer">Nama Dosen</label><input type="text" id="lecturer" name="lecturer" value="<?= e($val['lecturer']) ?>" maxlength="120"></div>
+      <div class="form-group"><label for="lecturer_q">Nama Dosen</label>
+        <div class="picker" data-picker data-keep data-url="<?= e(url('admin/lookup/lecturers')) ?>" data-empty="Dosen tidak ditemukan di daftar dosen.">
+          <input type="text" id="lecturer_q" name="lecturer_q" value="<?= e($val['lecturer']) ?>" maxlength="120" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lecturer_list" placeholder="Ketik untuk mencari nama dosen" data-msg="Pilih nama dosen dari daftar.">
+          <input type="hidden" name="lecturer_id" value="<?= e($val['lecturer_id']) ?>">
+          <ul id="lecturer_list" class="picker-list" role="listbox" hidden></ul>
+        </div></div>
       <div class="form-group"><label for="course">Mata Kuliah</label><input type="text" id="course" name="course" value="<?= e($val['course']) ?>" maxlength="150"></div>
     </div>
     <div class="form-group"><label for="campus">Kampus</label>
@@ -36,7 +45,7 @@
           <option value="<?= $s ?>" <?= $val['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
     </div>
     <div class="form-group"><label for="admin_note">Catatan admin (terlihat oleh taruna)</label><input type="text" id="admin_note" name="admin_note" value="<?= e($val['admin_note']) ?>" maxlength="250"></div>
-    <p class="hint">Sebagai admin Anda dapat membuat booking di luar jam operasional atau batas durasi. Bentrok dengan booking lain tetap tidak diizinkan.</p>
+    <p class="hint">Sebagai admin Anda dapat membuat booking pada <strong>tanggal dan jam yang sudah lewat</strong> (pencatatan mundur), serta di luar jam operasional atau batas durasi. Booking yang jamnya sudah lewat otomatis berstatus <em>Selesai</em> dan tidak mengirim WA ke dosen. Bentrok dengan booking lain tetap tidak diizinkan.</p>
     <div class="flex"><button class="btn btn-gold" type="submit">Simpan</button><a class="btn btn-outline" href="<?= e(url('admin/bookings.php')) ?>">Batal</a></div>
   </form>
 </div>

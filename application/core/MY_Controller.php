@@ -68,6 +68,18 @@ class Taruna_Controller extends MY_Controller
 	}
 }
 
+/** Hanya dosen yang sudah login. */
+class Dosen_Controller extends MY_Controller
+{
+	public function __construct()
+	{
+		parent::__construct();
+		if (!CbAuth::dosen()) {
+			go('dosen/login');
+		}
+	}
+}
+
 /** Hanya admin yang sudah login. */
 class Admin_Controller extends MY_Controller
 {
@@ -76,6 +88,17 @@ class Admin_Controller extends MY_Controller
 		parent::__construct();
 		if (!CbAuth::admin()) {
 			go(PortalSso::enabled() ? PortalSso::loginUrl() : 'admin/login');
+		}
+		$role = Roles::of(CbAuth::admin());
+		if ($role !== Roles::ADMIN) { // akun lihat-saja: hanya GET pada halaman yang diizinkan
+			$class = $this->router->class;
+			$method = $this->router->method;
+			if ($this->input->method(TRUE) !== 'GET' || ! Roles::allows($role, $class, $method)) {
+				if (strtolower($class) === 'dashboard') {
+					go(Roles::landing($role));
+				}
+				show_error('Akses ditolak. Akun Anda hanya dapat melihat data pada menu yang tersedia.', 403);
+			}
 		}
 	}
 }

@@ -48,3 +48,29 @@ v2.12 - KELAS GABUNGAN
 - Form booking taruna: centang "Kelas gabungan" untuk menampilkan isian Program Studi dan Semester (dropdown); wajib diisi bila dicentang.
 - Tampil sebagai label pada Booking Saya, tiket, jadwal (taruna dan admin), daftar booking admin, serta kolom "Kelas Gabungan" pada CSV laporan.
 - Skema naik ke v12 (kolom is_combined, combined_program_id, combined_semester, combined_label pada cb_bookings). Upgrade: hapus writable/install.lock, buka /install sekali.
+
+v2.13 - APLIKASI ANDROID (PWA + APK)
+- Situs kini dapat dipasang di layar utama Android (PWA): manifest, service worker (hanya berkas statis, halaman HTML tidak disimpan), ikon, dan halaman offline. Perlu HTTPS.
+- Berkas: public/manifest.webmanifest, public/sw.js, public/offline.html, public/assets/img/icon-*.png.
+- .htaccess mengizinkan /.well-known/assetlinks.json untuk APK jenis TWA (PWABuilder).
+- Proyek Android Studio (pembungkus WebView) disediakan terpisah: ClassBook-Android.zip.
+
+
+v2.14 - Peran akun panel: Admin, Akademik (lihat saja), Rumah Tangga (lihat saja). Login staf di /admin/staf. Skema v13. Lihat CATATAN_UPGRADE_V2.14.txt.
+
+v2.15 - Pencarian pada halaman Jadwal Ruang (admin, akademik, rumah tangga, taruna): ketik nama, NIM, mata kuliah, dosen, ruang, keperluan, kode; hasil dari semua tanggal. Tanpa perubahan skema (tetap v13); cukup timpa file.
+
+v2.16 - Portal Dosen (login /dosen/login, jadwal mengajar, riwayat, profil, WA ketua kelas); admin kelola username/password/HP dosen; ikon WA dosen untuk taruna. Skema v14. Lihat CATATAN_UPGRADE_V2.16.txt.
+
+v2.17 - WhatsApp otomatis ke dosen saat booking (Meta Cloud API), menu Admin > Notifikasi WA (uji kirim, log, kirim ulang). Skema v15. Lihat CATATAN_UPGRADE_V2.17.txt.
+
+v2.18 - Ekspor data dosen ke Excel (.xls) dari Admin > Dosen (mengikuti kata kunci pencarian; tanpa sandi). Tanpa perubahan skema (v15); cukup timpa file.
+
+v2.19 - WA taruna -> dosen (sementara, tanpa API): tombol 'Kirim WA ke dosen' di tiket booking dan ikon WA dosen memakai format baku (Matkul, Prodi, Gedung/kelas, Jam, terima kasih, pesan otomatis ClassBook). Tanpa perubahan skema (v15); cukup timpa file.
+
+v2.20 - Booking manual admin: NIM diganti pemilih Nama Taruna (ketik nama/NIM, pilih dari daftar) dan Nama Dosen dengan pencarian dari daftar dosen. Tanpa perubahan skema (v15); cukup timpa file.
+
+v2.21 - Isian jam di halaman admin (booking manual, jam buka/tutup) memakai pilihan 24 jam (00:00-23:30), tidak lagi AM/PM. Tanpa perubahan skema (v15); cukup timpa file.
+
+v2.22 - Admin dapat membuat booking pada tanggal/jam yang sudah lewat (pencatatan mundur); otomatis berstatus Selesai dan tanpa WA ke dosen. Taruna tetap tidak boleh. Tanpa perubahan skema (v15).
+v2.23 - Laporan Dosen (Admin & Akademik): rekap bulanan atau rentang tanggal per dosen, rincian riwayat mengajar, ekspor Excel (.xls), cetak. Kelas gabungan kini memuat pilihan Program Studi, Semester, dan Kelas A-G (skema DB v16).

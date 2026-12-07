@@ -7,6 +7,7 @@ class CbAuth
 {
     private static $taruna = false;
     private static $admin = false;
+    private static $dosen = false;
 
     public static function taruna(): ?array
     {
@@ -40,6 +41,38 @@ class CbAuth
             return null;
         }
         return self::$admin;
+    }
+
+    public static function dosen(): ?array
+    {
+        $id = (int) get_instance()->session->userdata('dosen_id');
+        if ($id <= 0) {
+            return null;
+        }
+        if (self::$dosen === false || (int) (self::$dosen['id'] ?? 0) !== $id) {
+            self::$dosen = (new LecturerModel())->byId($id);
+        }
+        if (! self::$dosen || (string) (self::$dosen['username'] ?? '') === '') {
+            get_instance()->session->unset_userdata('dosen_id');
+            self::$dosen = false;
+            return null;
+        }
+        return self::$dosen;
+    }
+
+    public static function loginDosen(array $d): void
+    {
+        get_instance()->session->sess_regenerate(TRUE);
+        get_instance()->session->set_userdata('dosen_id', (int) $d['id']);
+        (new LecturerModel())->touchLogin((int) $d['id']);
+        self::$dosen = false;
+    }
+
+    public static function logoutDosen(): void
+    {
+        get_instance()->session->unset_userdata('dosen_id');
+        get_instance()->session->sess_regenerate(TRUE);
+        self::$dosen = false;
     }
 
     public static function loginTaruna(array $t): void

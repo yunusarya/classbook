@@ -2,7 +2,7 @@
 <?= $this->include('layouts/_head') ?>
 <body class="area-admin">
 <div class="shell"><aside class="sidebar" id="sidebar">
-  <a class="brand" href="<?= e(url('admin')) ?>"><?= logo_html(38) ?><span><strong><?= e($app) ?></strong><small>Panel Admin</small></span></a>
+  <a class="brand" href="<?= e(url(Roles::landing(Roles::current()))) ?>"><?= logo_html(38) ?><span><strong><?= e($app) ?></strong><small><?= Roles::current() === 'admin' ? 'Panel Admin' : e(Roles::label(Roles::current())) ?></small></span></a>
   <nav class="side-nav">
   <?php foreach (nav_items('admin') as $it): ?>
     <?php if ($it[0] === '_sep'): ?><div class="side-sep"><?= e($it[2]) ?></div>

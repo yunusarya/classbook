@@ -29,9 +29,19 @@ class AdminModel extends AppModel
         return (bool) $this->val('SELECT id FROM cb_admins WHERE username = ?', [$u]);
     }
 
-    public function create(string $username, string $name, string $pass): void
+    public function create(string $username, string $name, string $pass, string $role = 'admin'): void
     {
-        $this->exec('INSERT INTO cb_admins (username, name, password_hash, created_at) VALUES (?, ?, ?, ?)', [$username, $name, password_hash($pass, PASSWORD_DEFAULT), now_dt()]);
+        $this->exec('INSERT INTO cb_admins (username, name, password_hash, created_at, role) VALUES (?, ?, ?, ?, ?)', [$username, $name, password_hash($pass, PASSWORD_DEFAULT), now_dt(), $role]);
+    }
+
+    public function setRole(int $id, string $role): void
+    {
+        $this->exec('UPDATE cb_admins SET role = ? WHERE id = ?', [$role, $id]);
+    }
+
+    public function countFullAdmins(): int
+    {
+        return (int) $this->val("SELECT COUNT(*) FROM cb_admins WHERE role = 'admin'");
     }
 
     public function setPassword(int $id, string $pass): void

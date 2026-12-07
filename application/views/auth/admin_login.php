@@ -5,11 +5,11 @@
     <?= logo_html(58) ?>
     <h1><?= e(setting('app_name', 'AMNI ClassBook')) ?></h1>
     <div class="gold-rule"></div>
-    <p class="mt">Panel Administrator</p>
+    <p class="mt"><?= !empty($staf) ? 'Login Staf (Akademik / Rumah Tangga)' : 'Panel Administrator' ?></p>
   </div>
   <?= flash_render() ?>
   <?php if ($error): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?>
-  <form method="post" action="<?= e(url('admin/login')) ?>">
+  <form method="post" action="<?= e(url(!empty($staf) ? 'admin/staf' : 'admin/login')) ?>">
     <?= csrf_field() ?>
     <div class="form-group"><label for="username">Username</label>
       <input type="text" id="username" name="username" value="<?= e($username) ?>" autocomplete="username" autofocus required></div>

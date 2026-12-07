@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 12) {
+        if ($ver >= 16) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -160,7 +160,22 @@ class Install extends MY_Controller
             $add('cb_bookings', 'combined_semester', 'combined_semester TINYINT UNSIGNED NULL');
             $add('cb_bookings', 'combined_label', 'combined_label VARCHAR(100) NULL');
         }
-        $sm->put('schema_version', '12');
+        if ($ver < 13) {
+            $add('cb_admins', 'role', "role VARCHAR(20) NOT NULL DEFAULT 'admin'");
+        }
+        if ($ver < 14) {
+            $add('cb_lecturers', 'username', 'username VARCHAR(40) NULL, ADD UNIQUE KEY uq_lecturer_username (username)');
+            $add('cb_lecturers', 'password_hash', 'password_hash VARCHAR(255) NULL');
+            $add('cb_lecturers', 'whatsapp', 'whatsapp VARCHAR(20) NULL');
+            $add('cb_lecturers', 'last_login', 'last_login DATETIME NULL');
+        }
+        if ($ver < 15) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_wa_log (id INT UNSIGNED NOT NULL AUTO_INCREMENT, created_at DATETIME NOT NULL, booking_id INT UNSIGNED NULL, lecturer_name VARCHAR(120) NULL, to_number VARCHAR(20) NULL, status VARCHAR(10) NOT NULL, http_code INT NULL, message_id VARCHAR(120) NULL, detail VARCHAR(500) NULL, PRIMARY KEY (id), KEY idx_walog_booking (booking_id), KEY idx_walog_created (created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
+        if ($ver < 16) {
+            $add('cb_bookings', 'combined_class', 'combined_class VARCHAR(2) NULL');
+        }
+        $sm->put('schema_version', '16');
         (new LecturerModel())->seedIfEmpty();
     }
 

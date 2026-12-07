@@ -68,6 +68,8 @@
           <option value="">— Pilih semester —</option>
           <?php foreach (semester_options() as $sm): ?><option value="<?= $sm ?>" <?= (int) $combSem === $sm ? 'selected' : '' ?>>Semester <?= $sm ?></option><?php endforeach; ?>
         </select></div>
+      <div class="form-group"><label for="combined_class">Kelas (gabungan) <span class="req">*</span></label>
+        <?= class_group_select('combined_class', (string) $combClass, (bool) $combined, '— Pilih kelas —') ?></div>
     </div>
     <div class="form-group"><label for="purpose">Keperluan peminjaman <span class="req">*</span></label>
       <input type="text" id="purpose" name="purpose" value="<?= e($purpose) ?>" maxlength="250" required placeholder="Contoh: Belajar kelompok mata kuliah Navigasi"></div>

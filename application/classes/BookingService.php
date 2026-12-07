@@ -119,8 +119,8 @@ class BookingService
             if (! empty($d['combined'])) {
                 $cp = (int) ($d['combined_program'] ?? 0);
                 $cs = (int) ($d['combined_semester'] ?? 0);
-                if (! (new ProgramModel())->activeExists($cp) || ! in_array($cs, semester_options(), true)) {
-                    return ['ok' => false, 'error' => 'Kelas gabungan: pilih Program Studi dan Semester.'];
+                if (! (new ProgramModel())->activeExists($cp) || ! in_array($cs, semester_options(), true) || ! class_group_valid((string) ($d['combined_class'] ?? ''))) {
+                    return ['ok' => false, 'error' => 'Kelas gabungan: pilih Program Studi, Semester, dan Kelas (A–G).'];
                 }
             }
             $max = (int) setting('max_active_bookings', 3);
@@ -150,6 +150,11 @@ class BookingService
                 return ['ok' => false, 'error' => 'Maaf, ' . $room['name'] . ' baru saja dipesan pada jam tersebut. Silakan pilih ruang atau jam lain.'];
             }
             $status = $d['status'] ?? ((setting('auto_approve', '1') === '1') ? 'approved' : 'pending');
+            // Pencatatan mundur oleh admin: kelas yang sudah berlalu langsung Selesai (tidak menahan booking taruna / meminta laporan kehadiran).
+            $isPast = $d['date'] < date('Y-m-d') || ($d['date'] === date('Y-m-d') && minutes($d['end']) <= minutes(date('H:i')));
+            if ($admin && $isPast && $status === 'approved') {
+                $status = 'selesai';
+            }
             $code = $this->newCode();
             $now = now_dt();
             $lect = trim((string) ($d['lecturer'] ?? ''));
@@ -158,19 +163,23 @@ class BookingService
             $comb = ! $admin && ! empty($d['combined']);
             $cpid = $comb ? (int) $d['combined_program'] : null;
             $csem = $comb ? (int) $d['combined_semester'] : null;
+            $cclass = $comb ? (string) $d['combined_class'] : null;
             $clabel = null;
             if ($comb) {
                 $pn = (new ProgramModel())->programName($cpid);
-                $clabel = str_cut($pn . ' · Semester ' . $csem, 100);
+                $clabel = str_cut($pn . ' · Semester ' . $csem . ' · Kelas ' . $cclass, 100);
             }
             $id = $this->bookings->insertBooking([
                 $code, (int) $d['taruna_id'], (int) $d['room_id'], $d['date'], $d['start'] . ':00', $d['end'] . ':00',
                 str_cut(trim((string) $d['purpose']), 250), $lect !== '' ? str_cut($lect, 120) : null, $course !== '' ? str_cut($course, 150) : null,
                 $campus !== '' ? str_cut($campus, 40) : null, $part > 0 ? $part : null, $status,
                 ($d['admin_note'] ?? '') !== '' ? str_cut((string) $d['admin_note'], 250) : null, $admin ? 1 : 0, $now, $now,
-                $comb ? 1 : 0, $cpid, $csem, $clabel,
+                $comb ? 1 : 0, $cpid, $csem, $clabel, $cclass,
             ]);
             $db->trans_commit();
+            if (! $isPast) {
+                WaCloud::notifyBooking((int) $id);
+            }
             return ['ok' => true, 'id' => $id, 'code' => $code, 'status' => $status];
         } catch (\Throwable $e) {
             $db->trans_rollback();

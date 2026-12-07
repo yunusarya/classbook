@@ -195,6 +195,64 @@ function is_open_day(string $date): bool
     return in_array((int) date('N', strtotime($date)), open_days(), true);
 }
 
+/** Pilihan jam format 24 jam (00:00–23:30), bukan AM/PM; nilai di luar kelipatan tetap ditampilkan. */
+function hour24_select(string $name, string $value, string $id = '', int $step = 30, bool $required = true): string
+{
+    $opts = array();
+    for ($m = 0; $m < 1440; $m += $step) {
+        $opts[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+    }
+    if ($value !== '' && valid_hm($value) && ! in_array($value, $opts, true)) {
+        $opts[] = $value;
+        sort($opts);
+    }
+    $h = '<select name="' . e($name) . '"' . ($id !== '' ? ' id="' . e($id) . '"' : '') . ($required ? ' required' : '') . '>';
+    if (! $required) {
+        $h .= '<option value="">—</option>';
+    }
+    foreach ($opts as $o) {
+        $h .= '<option value="' . $o . '"' . ($o === $value ? ' selected' : '') . '>' . $o . '</option>';
+    }
+    return $h . '</select>';
+}
+
+/** Buku kerja Excel (.xls, XML Spreadsheet 2003). $sheets: [['name','title','head'=>[],'widths'=>[],'rows'=>[[...]]]]; angka murni diberi tipe Number. */
+function xls_workbook(array $sheets): string
+{
+    $x = function ($t) {
+        return htmlspecialchars((string) $t, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    };
+    $o = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<?mso-application progid="Excel.Sheet"?>' . "\n"
+        . '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+        . '<Styles><Style ss:ID="Default"><Font ss:FontName="Cambria" ss:Size="11"/></Style>'
+        . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B2545" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
+        . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#0B2545"/></Style>'
+        . '<Style ss:ID="n"><Alignment ss:Horizontal="Center"/></Style></Styles>';
+    foreach ($sheets as $sh) {
+        $cols = count($sh['head']);
+        $o .= '<Worksheet ss:Name="' . $x(mb_substr($sh['name'], 0, 31)) . '"><Table>';
+        foreach ($sh['widths'] as $w) {
+            $o .= '<Column ss:Width="' . (int) $w . '"/>';
+        }
+        $o .= '<Row ss:Height="22"><Cell ss:StyleID="t" ss:MergeAcross="' . ($cols - 1) . '"><Data ss:Type="String">' . $x($sh['title']) . '</Data></Cell></Row><Row ss:Height="26">';
+        foreach ($sh['head'] as $h) {
+            $o .= '<Cell ss:StyleID="h"><Data ss:Type="String">' . $x($h) . '</Data></Cell>';
+        }
+        $o .= '</Row>';
+        foreach ($sh['rows'] as $r) {
+            $o .= '<Row>';
+            foreach ($r as $v) {
+                $o .= is_int($v) || is_float($v)
+                    ? '<Cell ss:StyleID="n"><Data ss:Type="Number">' . $v . '</Data></Cell>'
+                    : '<Cell><Data ss:Type="String">' . $x($v) . '</Data></Cell>';
+            }
+            $o .= '</Row>';
+        }
+        $o .= '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>2</SplitHorizontal><TopRowBottomPane>2</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
+    }
+    return $o . '</Workbook>';
+}
+
 function slot_step(): int
 {
     $s = (int) setting('slot_minutes', 60);
@@ -317,6 +375,57 @@ function wa_booking_admin_button(array $b): string
         . ' terkait booking ' . ($b['code'] ?? '') . ' (' . ($b['room_name'] ?? 'ruang') . ', ' . tgl_pendek($b['booking_date'] ?? date('Y-m-d'))
         . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . '). ';
     return wa_icon_button($b['whatsapp'] ?? '', $msg, 'Kirim WhatsApp ke ' . ($b['taruna_name'] ?? 'taruna'));
+}
+
+/** Pesan WA taruna -> dosen (format baku ClassBook). */
+function wa_lecturer_message(array $b, ?array $sender = null): string
+{
+    $prodi = ! empty($b['is_combined']) && ! empty($b['combined_label'])
+        ? 'Kelas gabungan - ' . $b['combined_label']
+        : trim(($b['program_name'] ?? '-') . (! empty($b['semester']) ? ' Semester ' . (int) $b['semester'] : '') . (! empty($b['class_group']) ? ' Kelas ' . $b['class_group'] : ''));
+    $gedung = ($b['room_name'] ?? '-') . (! empty($b['campus']) ? ' (' . $b['campus'] . ')' : '');
+    $jam = tgl_id($b['booking_date'] ?? date('Y-m-d')) . ', ' . hm($b['start_time']) . '–' . hm($b['end_time']) . ' WIB';
+    $from = $sender ? ' Saya ' . $sender['name'] . ' (NIM ' . $sender['nim'] . ').' : '';
+    return 'Selamat ' . greeting_time() . ', Bapak/Ibu ' . $b['lecturer_name'] . '.' . $from . ' Berikut informasi jadwal kuliah:' . "\n\n"
+        . 'Kuliah Matkul : ' . (($b['course_name'] ?? '') !== '' ? $b['course_name'] : '-') . "\n"
+        . 'Prodi : ' . $prodi . "\n"
+        . 'di Gedung/kelas : ' . $gedung . "\n"
+        . 'Jam : ' . $jam . "\n\n"
+        . 'Terima kasih.' . "\n\n"
+        . '_Pesan ini dikirimkan otomatis dari Aplikasi ClassBook UNIMAR AMNI_';
+}
+
+/** Ikon WA ke dosen (dari taruna atau admin); kosong bila dosen belum punya nomor HP. */
+function wa_lecturer_button(array $b, string $from = 'taruna'): string
+{
+    $n = (string) ($b['lecturer_wa'] ?? '');
+    if ($n === '' || empty($b['lecturer_name'])) {
+        return '';
+    }
+    if ($from === 'taruna') {
+        $msg = wa_lecturer_message($b, CbAuth::taruna());
+    } else {
+        $when = tgl_pendek($b['booking_date'] ?? date('Y-m-d')) . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']);
+        $course = ($b['course_name'] ?? '') !== '' ? $b['course_name'] : 'perkuliahan';
+        $msg = 'Selamat ' . greeting_time() . ', Bapak/Ibu ' . $b['lecturer_name'] . '. Kami dari ' . setting('app_name', 'AMNI ClassBook') . ' terkait jadwal ' . $course . ' (' . ($b['room_name'] ?? 'ruang') . ', ' . $when . '). ';
+    }
+    return wa_icon_button($n, $msg, 'Kirim WhatsApp ke ' . $b['lecturer_name']);
+}
+
+/** Ikon WA dosen -> ketua kelas (taruna pemesan). */
+function wa_dosen_taruna_button(array $b): string
+{
+    $d = CbAuth::dosen();
+    $msg = 'Selamat ' . greeting_time() . ', ' . ($b['taruna_name'] ?? '') . ' (NIM ' . ($b['nim'] ?? '') . '). Saya ' . ($d['name'] ?? 'dosen')
+        . ', terkait mata kuliah ' . (($b['course_name'] ?? '') !== '' ? $b['course_name'] : 'perkuliahan') . ' di ' . ($b['room_name'] ?? 'ruang') . ', '
+        . tgl_pendek($b['booking_date'] ?? date('Y-m-d')) . ' pukul ' . hm($b['start_time']) . '–' . hm($b['end_time']) . '. ';
+    return wa_icon_button($b['whatsapp'] ?? '', $msg, 'Kirim WhatsApp ke ' . ($b['taruna_name'] ?? 'ketua kelas'));
+}
+
+function greeting_time(): string
+{
+    $h = (int) date('G');
+    return $h < 11 ? 'pagi' : ($h < 15 ? 'siang' : ($h < 18 ? 'sore' : 'malam'));
 }
 
 /** Nomor WA admin (format 62...) atau '' bila belum diisi. */
@@ -467,17 +576,35 @@ function logo_html(int $size = 40): string
         . '</svg>';
 }
 
+function can_edit(): bool
+{
+    return Roles::canEdit();
+}
+
 function nav_items(string $area): array
 {
     if ($area === 'admin') {
-        return [
+        $all = [
             ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
-            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Rekap Dosen'], ['reports', 'admin/reports', 'Laporan'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
             ['_sep', '', 'Master Data'],
             ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['lecturers', 'admin/lecturers', 'Dosen'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
             ['programs', 'admin/programs', 'Program Studi'], ['fields', 'admin/fields', 'Field Identitas'],
             ['_sep', '', 'Sistem'],
-            ['settings', 'admin/settings', 'Pengaturan'], ['admins', 'admin/admins', 'Akun Admin'],
+            ['wanotif', 'admin/wa', 'Notifikasi WA'], ['settings', 'admin/settings', 'Pengaturan'], ['admins', 'admin/admins', 'Akun Admin'],
+        ];
+        $allowed = Roles::menu(Roles::current());
+        if ($allowed === null) {
+            return $all;
+        }
+        return array_values(array_filter($all, function ($it) use ($allowed) {
+            return in_array($it[0], $allowed, true);
+        }));
+    }
+    if ($area === 'dosen') {
+        return [
+            ['home', 'dosen', 'Beranda'], ['teaching', 'dosen/teaching', 'Jadwal Mengajar'], ['history', 'dosen/history', 'Riwayat Mengajar'],
+            ['schedule', 'dosen/schedule', 'Jadwal Ruang'], ['profile', 'dosen/profile', 'Profil Saya'],
         ];
     }
     return [

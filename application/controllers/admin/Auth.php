@@ -10,9 +10,20 @@ class Auth extends MY_Controller
         if (PortalSso::enabled()) { // login admin dilakukan di portal (/administrasi)
             return go(PortalSso::loginUrl());
         }
+        return $this->doLogin(false);
+    }
+
+    /** Login akun staf lihat-saja (Akademik / Rumah Tangga); tetap lokal walau SSO portal aktif. */
+    public function staf()
+    {
+        return $this->doLogin(true);
+    }
+
+    private function doLogin(bool $staffOnly)
+    {
         $this->throttle(15);
         if (CbAuth::admin()) {
-            return go('admin');
+            return go(Roles::landing(Roles::current()));
         }
         $error = '';
         $username = '';
@@ -27,16 +38,19 @@ class Auth extends MY_Controller
             } else {
                 $a = (new AdminModel())->byUsername($username);
                 $ok = password_verify($pass, $a['password_hash'] ?? self::DUMMY_HASH);
+                if ($a && $ok && $staffOnly && Roles::of($a) === Roles::ADMIN) {
+                    $ok = false; // akun admin penuh tidak login lewat halaman staf
+                }
                 if ($a && $ok) {
                     CbAuth::cleared($ident);
                     CbAuth::loginAdmin($a);
-                    return go('admin');
+                    return go(Roles::landing(Roles::of($a)));
                 }
                 CbAuth::failed($ident);
                 $error = 'Username atau password salah.';
             }
         }
-        return $this->page('auth/admin_login', ['title' => 'Login Admin', 'error' => $error, 'username' => $username]);
+        return $this->page('auth/admin_login', ['title' => $staffOnly ? 'Login Staf' : 'Login Admin', 'error' => $error, 'username' => $username, 'staf' => $staffOnly]);
     }
 
     public function logout()

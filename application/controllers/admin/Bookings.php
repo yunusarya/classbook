@@ -68,7 +68,7 @@ class Bookings extends Admin_Controller
         }
         $errors = [];
         $val = [
-            'nim' => $booking['nim'] ?? '', 'room_id' => $booking['room_id'] ?? '',
+            'taruna_id' => $booking['taruna_id'] ?? '', 'taruna_label' => '', 'lecturer_id' => '', 'room_id' => $booking['room_id'] ?? '',
             'date' => $booking['booking_date'] ?? get_str('date', date('Y-m-d')),
             'start' => isset($booking['start_time']) ? hm($booking['start_time']) : get_str('start', '08:00'),
             'end' => isset($booking['end_time']) ? hm($booking['end_time']) : get_str('end', '10:00'),
@@ -80,21 +80,36 @@ class Bookings extends Admin_Controller
             $val['room_id'] = (int) get_str('room_id');
         }
 
+        if (! is_post() && $booking && $val['lecturer'] !== '') {
+            $lec = (new LecturerModel())->byName($val['lecturer']);
+            $val['lecturer_id'] = $lec ? (int) $lec['id'] : '';
+        }
+
         if (is_post()) {
-            foreach (['nim', 'room_id', 'date', 'start', 'end', 'purpose', 'lecturer', 'course', 'campus', 'participants', 'status', 'admin_note'] as $k) {
+            foreach (['taruna_id', 'lecturer_id', 'lecturer_q', 'room_id', 'date', 'start', 'end', 'purpose', 'lecturer', 'course', 'campus', 'participants', 'status', 'admin_note'] as $k) {
                 $val[$k] = post($k);
             }
-            $val['nim'] = strtoupper($val['nim']);
+            $pickedLecturer = (int) $val['lecturer_id'] > 0 ? (new LecturerModel())->byId((int) $val['lecturer_id']) : null;
+            if ($pickedLecturer) {
+                $val['lecturer'] = $pickedLecturer['name'];
+            } elseif (trim($val['lecturer_q']) === '') {
+                $val['lecturer'] = '';
+            } elseif ($booking && trim($val['lecturer_q']) === (string) $booking['lecturer_name']) {
+                $val['lecturer'] = (string) $booking['lecturer_name']; // nama lama tetap dipertahankan
+            } else {
+                $val['lecturer'] = '';
+                $errors[] = 'Nama dosen harus dipilih dari daftar hasil pencarian (atau kosongkan).';
+            }
             if (! in_array($val['status'], ['pending', 'approved', 'rejected', 'cancelled', 'selesai'], true)) {
                 $val['status'] = 'approved';
             }
             if ($booking) {
                 $tid = (int) $booking['taruna_id'];
             } else {
-                $t = (new TarunaModel())->byNim($val['nim']);
+                $t = (int) $val['taruna_id'] > 0 ? (new TarunaModel())->byId((int) $val['taruna_id']) : null;
                 $tid = $t ? (int) $t['id'] : 0;
                 if (! $tid) {
-                    $errors[] = 'NIM "' . $val['nim'] . '" tidak ditemukan. Tambahkan dulu di menu Data Taruna.';
+                    $errors[] = 'Pilih nama taruna peminjam dari daftar hasil pencarian. Belum terdaftar? Tambahkan dulu di menu Data Taruna.';
                 }
             }
             if (! (new RoomModel())->byId((int) $val['room_id'])) {
@@ -122,6 +137,8 @@ class Bookings extends Admin_Controller
             }
         }
 
+        $pickT = (int) $val['taruna_id'] > 0 ? (new TarunaModel())->byId((int) $val['taruna_id']) : null;
+        $val['taruna_label'] = $pickT ? $pickT['name'] . ' (' . $pickT['nim'] . ')' : '';
         return $this->page('admin/booking_form', [
             'title' => $booking ? 'Edit Booking ' . $booking['code'] : 'Buat Booking Manual', 'active' => 'bookings',
             'booking' => $booking, 'val' => $val, 'errors' => $errors, 'rooms' => (new RoomModel())->forAdminForm(),
