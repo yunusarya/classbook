@@ -1,0 +1,35 @@
+AMNI ClassBook v2.17 - WhatsApp otomatis ke dosen (Meta WhatsApp Cloud API)
+===========================================================================
+Skema database: v15 (tabel cb_wa_log).
+
+UPGRADE
+1. Backup. Timpa semua file kecuali application/config/local.php dan folder writable.
+2. Hapus writable/install.lock, buka https://DOMAIN/install sekali, pastikan install.lock terbentuk lagi.
+
+PENGAKTIFAN
+1. Meta WhatsApp Manager: buat template kategori Utility, bahasa Indonesian (id), nama classbook_booking_dosen, isi:
+
+   Yth. {{1}}, ruang kelas telah dipesan untuk perkuliahan Bapak/Ibu melalui AMNI ClassBook.
+
+   Mata kuliah: {{2}}
+   Ruang: {{3}}
+   Tanggal: {{4}}
+   Jam: {{5}}
+   Ketua kelas: {{6}} (NIM {{7}})
+
+   Terima kasih.
+
+   Tunggu status Approved. Urutan variabel: 1 nama dosen, 2 mata kuliah, 3 ruang (kampus), 4 tanggal, 5 jam, 6 ketua kelas, 7 NIM.
+2. Siapkan Phone number ID dan permanent access token (System User, izin whatsapp_business_messaging).
+3. Tambahkan pada application/config/local.php (contoh ada di local.php.example):
+   'wa_cloud' => array('enabled' => true, 'phone_id' => '...', 'token' => '...',
+                       'template' => 'classbook_booking_dosen', 'lang' => 'id', 'api_version' => 'v21.0'),
+4. Admin > Notifikasi WA: kirim pesan uji, lalu pantau log. Pesan gagal dapat dikirim ulang dari log.
+
+CARA KERJA
+- Dikirim otomatis begitu booking tersimpan (oleh taruna maupun admin), tanpa menunda halaman.
+- Dosen dicocokkan dari nama pada booking dengan daftar dosen; nomor HP dosen harus terisi (Admin > Dosen, atau dosen sendiri di Profil).
+- Nomor kosong/nama tidak ada di daftar: dilewati dan dicatat di log. Kegagalan kirim tidak membatalkan booking.
+- Satu booking hanya dikirim sekali (kecuali "Kirim ulang").
+- Token tersimpan di local.php (tidak di database). Ikon WA manual tetap tersedia.
+- Catatan Meta: pesan pertama ke nomor yang belum pernah chat dengan nomor bisnis wajib memakai template yang disetujui; selama akun masih mode uji, nomor penerima harus didaftarkan dulu di Meta.

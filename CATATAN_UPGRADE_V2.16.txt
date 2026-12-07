@@ -1,0 +1,23 @@
+AMNI ClassBook v2.16 - Portal Dosen
+===================================
+Skema database: v14 (cb_lecturers + username, password_hash, whatsapp, last_login).
+
+UPGRADE
+1. Backup database dan folder aplikasi.
+2. Timpa semua file kecuali application/config/local.php dan folder writable.
+3. Hapus writable/install.lock, buka https://DOMAIN/install satu kali, pastikan install.lock terbentuk lagi.
+
+MEMBUAT AKUN DOSEN
+Admin > Dosen > tombol "Buat Akun Semua Dosen & Unduh Daftar".
+- Username dibuat dari nama (mis. ABDUL ROHIM -> abdul.rohim; bila kembar diberi angka).
+- Password acak 8 karakter. Daftar (CSV/Excel) berisi nama, username, password, alamat login.
+  Password tersimpan terenkripsi dan tidak dapat dilihat lagi - simpan berkas unduhan.
+- Hanya dosen yang belum punya akun yang diproses; dapat dijalankan lagi saat ada dosen baru.
+Per dosen (Edit): ubah username, password baru, nomor HP; tombol "Reset Sandi" membuat password acak baru (tampil sekali).
+Mengganti nama dosen otomatis memperbarui nama pada booking lama agar jadwal mengajar tetap terhubung.
+
+HAK AKSES DOSEN (login: https://DOMAIN/dosen/login)
+- Beranda, Jadwal Mengajar, Riwayat Mengajar (berdasarkan nama dosen pada booking), Jadwal Ruang (+pencarian): hanya lihat.
+- Ikon WA ke ketua kelas (taruna pemesan) pada setiap jadwal.
+- Profil Saya: ubah username, nomor HP, password. Nama hanya dapat diubah admin.
+- Taruna, admin, akademik, dan rumah tangga melihat ikon WA dosen (di samping nama dosen) bila nomor HP dosen terisi.

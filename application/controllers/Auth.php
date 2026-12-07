@@ -1,0 +1,123 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/** Login, pendaftaran, dan logout taruna. */
+class Auth extends MY_Controller
+{
+    /** Hash palsu agar waktu respons sama baik NIM ada maupun tidak (anti user-enumeration). */
+    const DUMMY_HASH = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+
+    public function login()
+    {
+        $this->throttle(15);
+        if (CbAuth::taruna()) {
+            return go('taruna');
+        }
+        $error = '';
+        $nim = '';
+        $next = safe_next(get_str('next', post('next')));
+        if (is_post()) {
+            $nim = strtoupper(post('nim'));
+            $pass = (string) $this->input->post('password');
+            $ident = 'taruna:' . strtolower($nim);
+            $model = new TarunaModel();
+            if ($nim === '' || $pass === '') {
+                $error = 'NIM dan password wajib diisi.';
+            } elseif (CbAuth::throttled($ident)) {
+                $error = 'Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit.';
+            } else {
+                $t = $model->byNim($nim);
+                $ok = password_verify($pass, $t['password_hash'] ?? self::DUMMY_HASH);
+                if ($t && $ok && $t['is_active']) {
+                    CbAuth::cleared($ident);
+                    if (password_needs_rehash($t['password_hash'], PASSWORD_DEFAULT)) {
+                        $model->rehash((int) $t['id'], password_hash($pass, PASSWORD_DEFAULT));
+                    }
+                    CbAuth::loginTaruna($t);
+                    return go($next !== '' ? $next : 'taruna');
+                }
+                CbAuth::failed($ident);
+                $error = ($t && $ok && ! $t['is_active']) ? 'Akun Anda dinonaktifkan. Hubungi admin.' : 'NIM atau password salah.';
+            }
+        }
+        return $this->page('auth/login', ['title' => 'Login Taruna', 'error' => $error, 'nim' => $nim, 'next' => $next]);
+    }
+
+    public function register()
+    {
+        $this->throttle(10);
+        if (CbAuth::taruna()) {
+            return go('taruna');
+        }
+        if (setting('allow_registration', '1') !== '1') {
+            return $this->page('auth/register_closed', ['title' => 'Pendaftaran Ditutup']);
+        }
+        $programs = (new ProgramModel())->active();
+        $fieldModel = new FieldModel();
+        $fields = $fieldModel->fields();
+        $errors = [];
+
+        if (is_post()) {
+            if (post('website_url') !== '') {
+                show_error('Permintaan ditolak.', 403);
+            }
+            $taruna = new TarunaModel();
+            $nim = strtoupper(post('nim'));
+            $name = preg_replace('/\s+/', ' ', post('name'));
+            $programId = (int) post('program_id');
+            $classGroup = strtoupper(post('class_group'));
+            $semester = (int) post('semester');
+            $wa = normalize_wa(post('whatsapp'));
+            $pass = (string) $this->input->post('password');
+            $pass2 = (string) $this->input->post('password2');
+
+            if (! preg_match('/^[A-Z0-9.\-]{4,30}$/', $nim)) {
+                $errors[] = 'NIM harus 4–30 karakter (huruf, angka, titik, atau strip).';
+            } elseif ($taruna->nimTaken($nim)) {
+                $errors[] = 'NIM sudah terdaftar. Silakan login atau hubungi admin.';
+            }
+            if (str_length($name) < 3 || str_length($name) > 120) {
+                $errors[] = 'Nama lengkap wajib diisi (3–120 karakter).';
+            }
+            if (! (new ProgramModel())->activeExists($programId)) {
+                $errors[] = 'Pilih program studi.';
+            }
+            if (! class_group_valid($classGroup)) {
+                $errors[] = 'Pilih kelas (A sampai G).';
+            }
+            if (! in_array($semester, semester_options(), true)) {
+                $errors[] = 'Pilih semester.';
+            }
+            if ($wa === '') {
+                $errors[] = 'Nomor WhatsApp tidak valid. Contoh: 081234567890.';
+            }
+            $errors = array_merge($errors, cb_password_errors($pass, $nim));
+            if ($pass !== $pass2) {
+                $errors[] = 'Konfirmasi password tidak sama.';
+            }
+            [$cfValues, $cfErrors] = $fieldModel->collect($fields, (array) $this->input->post());
+            $errors = array_merge($errors, $cfErrors);
+
+            if (! $errors) {
+                try {
+                    $tid = $taruna->register(['nim' => $nim, 'name' => $name, 'program_id' => $programId, 'class_group' => $classGroup, 'semester' => $semester, 'whatsapp' => $wa, 'password' => $pass]);
+                    $fieldModel->saveValues($tid, $cfValues);
+                    CbAuth::loginTaruna($taruna->byId($tid));
+                    flash('success', 'Akun berhasil dibuat. Selamat datang, ' . $name . '!');
+                    return go('taruna');
+                } catch (\Throwable $ex) {
+                    log_message('error', 'register: ' . $ex->getMessage());
+                    $errors[] = 'NIM sudah terdaftar atau terjadi kesalahan saat menyimpan.';
+                }
+            }
+        }
+        return $this->page('auth/register', ['title' => 'Daftar Taruna', 'errors' => $errors, 'programs' => $programs, 'fields' => $fields]);
+    }
+
+    public function logout()
+    {
+        CbAuth::logoutTaruna();
+        flash('success', 'Anda telah keluar.');
+        return go('login');
+    }
+}
