@@ -1,5 +1,0 @@
-UPGRADE KE V2.23
-1. Timpa semua berkas, KECUALI application/config/local.php dan folder writable.
-2. Hapus writable/install.lock, lalu buka https://classbook.portal.unimar-amni.ac.id/install satu kali (menambah kolom cb_bookings.combined_class, skema v16).
-3. Menu "Laporan Dosen" (Admin & Akademik): pilih bulan, atau isi Dari-Sampai; klik nama dosen untuk riwayat; "Riwayat semua dosen"; Ekspor Excel (2 lembar); Cetak Rekap.
-4. Booking kelas gabungan: centang "Kelas gabungan", lalu pilih Program Studi, Semester, dan Kelas (A-G); wajib diisi.
