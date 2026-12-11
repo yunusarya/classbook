@@ -73,7 +73,7 @@
   });
 
   // Grafik: <canvas data-chart='{"type":"bar","labels":[],"datasets":[{"label":"","data":[]}]}'>
-  var palette = ['#5c0a0a', '#f2b705', '#c0505e', '#b8860b', '#8a5a44', '#d98a7a', '#9a8f86', '#e0a100'];
+  var palette = ['#472f34', '#f2b705', '#c0505e', '#b8860b', '#8a5a44', '#d98a7a', '#9a8f86', '#e0a100'];
   if (window.Chart) {
     window.Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
     window.Chart.defaults.color = '#6b5558';

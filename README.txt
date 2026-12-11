@@ -86,3 +86,5 @@ v2.27 - Tema warna baru: dominan merah maroon/burgundy dengan aksen kuning kontr
 v2.28 - Warna maroon dibuat lebih gelap (burgundy tua) dengan aksen kuning tetap. Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.
 
 v2.29 - Warna maroon utama diset ke kode #5c0a0a (aksen kuning tetap). Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.
+
+v2.30 - Warna utama mengikuti contoh dari pengguna: #472f34 (cokelat-anggur gelap), aksen kuning tetap. Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.

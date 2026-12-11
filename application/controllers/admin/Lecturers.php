@@ -138,8 +138,8 @@ class Lecturers extends Admin_Controller
             . '<?mso-application progid="Excel.Sheet"?>' . "\n"
             . '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
             . '<Styles><Style ss:ID="Default"><Font ss:FontName="Cambria" ss:Size="11"/></Style>'
-            . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#5c0a0a" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
-            . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#5c0a0a"/></Style>'
+            . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#472f34" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
+            . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#472f34"/></Style>'
             . '<Style ss:ID="n"><Alignment ss:Horizontal="Center"/></Style></Styles>'
             . '<Worksheet ss:Name="Data Dosen"><Table>'
             . '<Column ss:Width="32"/><Column ss:Width="260"/><Column ss:Width="150"/><Column ss:Width="120"/><Column ss:Width="60"/><Column ss:Width="110"/><Column ss:Width="100"/><Column ss:Width="120"/>'

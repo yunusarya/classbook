@@ -225,8 +225,8 @@ function xls_workbook(array $sheets): string
     $o = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<?mso-application progid="Excel.Sheet"?>' . "\n"
         . '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
         . '<Styles><Style ss:ID="Default"><Font ss:FontName="Cambria" ss:Size="11"/></Style>'
-        . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#5c0a0a" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
-        . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#5c0a0a"/></Style>'
+        . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#472f34" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
+        . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#472f34"/></Style>'
         . '<Style ss:ID="n"><Alignment ss:Horizontal="Center"/></Style></Styles>';
     foreach ($sheets as $sh) {
         $cols = count($sh['head']);
@@ -582,7 +582,7 @@ function logo_html(int $size = 40): string
         return '<img src="' . e(asset('img/logo.png')) . '" width="' . $size . '" height="' . $size . '" alt="Logo" class="logo-img">';
     }
     return '<svg class="logo-svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 48 48" aria-hidden="true">'
-        . '<rect width="48" height="48" rx="11" fill="#5c0a0a"/>'
+        . '<rect width="48" height="48" rx="11" fill="#472f34"/>'
         . '<path d="M12 14h13a5 5 0 0 1 0 10H12zM12 24h15a5 5 0 0 1 0 10H12z" fill="none" stroke="#ffd54a" stroke-width="3.2" stroke-linejoin="round"/>'
         . '</svg>';
 }

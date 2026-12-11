@@ -1,5 +1,5 @@
 /* AMNI ClassBook - service worker: hanya menyimpan berkas statis; halaman HTML (berisi sesi/CSRF) tidak pernah disimpan. */
-var CACHE = 'classbook-static-v4';
+var CACHE = 'classbook-static-v5';
 var PRE = ['/offline.html', '/assets/img/icon-192.png', '/assets/img/icon-512.png'];
 
 self.addEventListener('install', function (e) {
