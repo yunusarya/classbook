@@ -225,8 +225,8 @@ function xls_workbook(array $sheets): string
     $o = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<?mso-application progid="Excel.Sheet"?>' . "\n"
         . '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
         . '<Styles><Style ss:ID="Default"><Font ss:FontName="Cambria" ss:Size="11"/></Style>'
-        . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B2545" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
-        . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#0B2545"/></Style>'
+        . '<Style ss:ID="h"><Font ss:FontName="Cambria" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#5c0a0a" ss:Pattern="Solid"/><Alignment ss:Vertical="Center" ss:WrapText="1"/></Style>'
+        . '<Style ss:ID="t"><Font ss:FontName="Cambria" ss:Size="14" ss:Bold="1" ss:Color="#5c0a0a"/></Style>'
         . '<Style ss:ID="n"><Alignment ss:Horizontal="Center"/></Style></Styles>';
     foreach ($sheets as $sh) {
         $cols = count($sh['head']);
@@ -251,6 +251,17 @@ function xls_workbook(array $sheets): string
         $o .= '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>2</SplitHorizontal><TopRowBottomPane>2</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
     }
     return $o . '</Workbook>';
+}
+
+/** Isian tanggal berformat hh/bb/tttt dengan kalender; nilai terkirim tetap ISO (tttt-bb-hh) lewat input tanggal tersembunyi. */
+function dmy_input(string $name, string $iso, string $id = ''): string
+{
+    $iso = valid_date($iso) ? $iso : '';
+    $txt = $iso !== '' ? date('d/m/Y', strtotime($iso)) : '';
+    $id = $id !== '' ? $id : $name;
+    return '<span class="dmy" data-dmy><input type="text" id="' . e($id) . '" class="dmy-text" inputmode="numeric" maxlength="10" placeholder="hh/bb/tttt" autocomplete="off" value="' . e($txt) . '" data-dmy-text>'
+        . '<input type="date" name="' . e($name) . '" class="dmy-native" tabindex="-1" aria-hidden="true" value="' . e($iso) . '" data-dmy-iso>'
+        . '<button type="button" class="dmy-btn" data-dmy-btn aria-label="Buka kalender" title="Pilih tanggal">&#128197;</button></span>';
 }
 
 function slot_step(): int
@@ -571,8 +582,8 @@ function logo_html(int $size = 40): string
         return '<img src="' . e(asset('img/logo.png')) . '" width="' . $size . '" height="' . $size . '" alt="Logo" class="logo-img">';
     }
     return '<svg class="logo-svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 48 48" aria-hidden="true">'
-        . '<rect width="48" height="48" rx="11" fill="#0b2545"/>'
-        . '<path d="M12 14h13a5 5 0 0 1 0 10H12zM12 24h15a5 5 0 0 1 0 10H12z" fill="none" stroke="#e6c35c" stroke-width="3.2" stroke-linejoin="round"/>'
+        . '<rect width="48" height="48" rx="11" fill="#5c0a0a"/>'
+        . '<path d="M12 14h13a5 5 0 0 1 0 10H12zM12 24h15a5 5 0 0 1 0 10H12z" fill="none" stroke="#ffd54a" stroke-width="3.2" stroke-linejoin="round"/>'
         . '</svg>';
 }
 
@@ -815,7 +826,9 @@ function combined_badge(array $b, bool $block = true): string
     if (empty($b['is_combined']) || (string) ($b['combined_label'] ?? '') === '') {
         return '';
     }
-    $t = '<span class="chip chip-gold">Kelas gabungan</span> <small>+ ' . e($b['combined_label']) . '</small>';
+    $parts = array_map('e', explode(' + ', (string) $b['combined_label']));
+    $t = '<span class="chip chip-gold">Kelas gabungan' . (count($parts) > 1 ? ' (' . count($parts) . ')' : '') . '</span> <small>' . implode('<br>+ ', array_merge(array('') , $parts)) . '</small>';
+    $t = str_replace('<small><br>', '<small>', $t);
     return $block ? '<br>' . $t : $t;
 }
 

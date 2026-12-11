@@ -8,6 +8,12 @@ class Attendance extends Admin_Controller
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false ? $d : date('Y-m-d');
     }
 
+    /** Filter status yang sah: hadir | tidak_hadir | diganti | belum (selain itu = semua). */
+    public static function statusFilter(string $s): string
+    {
+        return in_array($s, ['hadir', 'tidak_hadir', 'diganti', 'belum'], true) ? $s : '';
+    }
+
     /** Pengecekan kehadiran dosen per tanggal (untuk HRD). */
     public function index()
     {
@@ -27,15 +33,22 @@ class Attendance extends Admin_Controller
                     flash('success', 'Kehadiran disimpan.');
                 }
             }
-            return go('admin/attendance?date=' . $date);
+            $pf = self::statusFilter(post('filter'));
+            return go('admin/attendance?date=' . $date . ($pf !== '' ? '&filter=' . $pf : ''));
         }
         $list = $am->forDate($date);
         $cnt = ['hadir' => 0, 'tidak_hadir' => 0, 'diganti' => 0, 'belum' => 0];
         foreach ($list as $r) {
             $cnt[$r['attendance'] ?: 'belum']++;
         }
+        $filter = self::statusFilter(get_str('filter'));
+        if ($filter !== '') {
+            $list = array_values(array_filter($list, static function ($r) use ($filter) {
+                return ($r['attendance'] ?: 'belum') === $filter;
+            }));
+        }
         return $this->page('admin/attendance', [
-            'title' => 'Kehadiran Dosen', 'active' => 'attendance', 'date' => $date, 'list' => $list, 'cnt' => $cnt,
+            'title' => 'Kehadiran Dosen', 'active' => 'attendance', 'date' => $date, 'list' => $list, 'cnt' => $cnt, 'filter' => $filter,
             'prev' => date('Y-m-d', strtotime($date . ' -1 day')), 'next' => date('Y-m-d', strtotime($date . ' +1 day')),
         ]);
     }
@@ -58,8 +71,19 @@ class Attendance extends Admin_Controller
         [$from, $to, $month, $label, $qs] = $this->period();
         $am = new AttendanceModel();
         $name = mb_substr(get_str('lecturer'), 0, 120);
-        $detail = $name === '*' ? $am->detailRange($from, $to) : ($name !== '' ? $am->detailRange($from, $to, $name) : []);
-        return ['from' => $from, 'to' => $to, 'month' => $month, 'label' => $label, 'qs' => $qs, 'rows' => $am->recapRange($from, $to), 'name' => $name, 'detail' => $detail];
+        $status = self::statusFilter(get_str('status'));
+        if ($status !== '' && $name === '') {
+            $name = '*';
+        }
+        $detail = $name === '*' ? $am->detailRange($from, $to, '', $status) : ($name !== '' ? $am->detailRange($from, $to, $name, $status) : []);
+        $rows = $am->recapRange($from, $to);
+        if ($status !== '') {
+            $key = ['hadir' => 'hadir', 'tidak_hadir' => 'tidak', 'diganti' => 'diganti', 'belum' => 'belum'][$status];
+            $rows = array_values(array_filter($rows, static function ($r) use ($key) {
+                return (int) $r[$key] > 0;
+            }));
+        }
+        return ['from' => $from, 'to' => $to, 'month' => $month, 'label' => $label, 'qs' => $qs, 'rows' => $rows, 'name' => $name, 'detail' => $detail, 'status' => $status];
     }
 
     /** Laporan dosen: rekap per dosen (bulan / rentang tanggal) + rincian riwayat mengajar. Admin dan Akademik. */
@@ -69,7 +93,7 @@ class Attendance extends Admin_Controller
         if (get_str('export') === 'xls') {
             $am = new AttendanceModel();
             $all = $d['name'] === '' || $d['name'] === '*';
-            $det = $all ? $am->detailRange($d['from'], $d['to']) : $d['detail'];
+            $det = $all ? $am->detailRange($d['from'], $d['to'], '', $d['status']) : $d['detail'];
             $sum = array();
             foreach ($d['rows'] as $i => $r) {
                 $chk = (int) $r['hadir'] + (int) $r['tidak'] + (int) $r['diganti'];

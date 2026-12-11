@@ -46,8 +46,8 @@
       <?php for ($h = $openH; $h < $closeH; $h++):
           $v = $sum['heat'][$d][$h];
           $a = $heatMax > 0 ? $v / $heatMax : 0;
-          $bg = $v > 0 ? 'rgba(11,37,69,' . round(0.12 + 0.88 * $a, 2) . ')' : '#f1f4f9';
-          $fg = ($v > 0 && $a > 0.45) ? '#fff' : '#1b2433'; ?>
+          $bg = $v > 0 ? 'rgba(92,10,10,' . round(0.12 + 0.88 * $a, 2) . ')' : '#f1f4f9';
+          $fg = ($v > 0 && $a > 0.45) ? '#fff' : '#2a1a1d'; ?>
         <td style="background:<?= $bg ?>;color:<?= $fg ?>" title="<?= e(hari_id($d)) ?> <?= sprintf('%02d:00', $h) ?> — <?= $v ?> pemakaian"><?= $v > 0 ? $v : '' ?></td>
       <?php endfor; ?></tr>
     <?php endfor; ?>

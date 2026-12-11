@@ -74,3 +74,15 @@ v2.21 - Isian jam di halaman admin (booking manual, jam buka/tutup) memakai pili
 
 v2.22 - Admin dapat membuat booking pada tanggal/jam yang sudah lewat (pencatatan mundur); otomatis berstatus Selesai dan tanpa WA ke dosen. Taruna tetap tidak boleh. Tanpa perubahan skema (v15).
 v2.23 - Laporan Dosen (Admin & Akademik): rekap bulanan atau rentang tanggal per dosen, rincian riwayat mengajar, ekspor Excel (.xls), cetak. Kelas gabungan kini memuat pilihan Program Studi, Semester, dan Kelas A-G (skema DB v16).
+
+v2.24 - Kelas gabungan dapat berisi 2 sampai 4 kelas (tiap baris: Program Studi, Semester, Kelas A-G; tombol Tambah/Kurangi). Seluruh kelas gabungan tampil di jadwal, riwayat, Laporan Dosen, dan laporan admin. Skema DB v17 (kolom combined_label diperlebar).
+
+v2.25 - Kehadiran Dosen dan Laporan Dosen: tombol Hadir / Tidak hadir / Diganti / Belum dicek kini menjadi filter (klik lagi 'Semua' untuk menghapus). Isian tanggal berformat hh/bb/tttt dengan tombol kalender. Tanpa perubahan skema (v17); cukup timpa file.
+
+v2.26 - Lapor Kerusakan (taruna): cukup centang masalah (18 pilihan baku, boleh lebih dari satu), tanpa mengetik; tiap centang menjadi satu laporan ke admin. Batas laporan per hari 20. Tanpa perubahan skema (v17); cukup timpa file.
+
+v2.27 - Tema warna baru: dominan merah maroon/burgundy dengan aksen kuning kontras (seluruh halaman, ikon aplikasi/PWA, ekspor Excel, dan cetak). Tanpa perubahan skema (v17); cukup timpa file lalu tekan Ctrl+F5.
+
+v2.28 - Warna maroon dibuat lebih gelap (burgundy tua) dengan aksen kuning tetap. Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.
+
+v2.29 - Warna maroon utama diset ke kode #5c0a0a (aksen kuning tetap). Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.

@@ -86,9 +86,14 @@ class AttendanceModel extends AppModel
     }
 
     /** Riwayat mengajar pada rentang tanggal; $name kosong = semua dosen. Lengkap dengan kelas dan ketua kelas. */
-    public function detailRange(string $from, string $to, string $name = ''): array
+    public function detailRange(string $from, string $to, string $name = '', string $status = ''): array
     {
         $w = $name !== '' ? ' AND b.lecturer_name = ?' : '';
+        if ($status === 'belum') {
+            $w .= ' AND b.attendance IS NULL';
+        } elseif (isset(self::STATUSES[$status])) {
+            $w .= " AND b.attendance = '" . $status . "'";
+        }
         $args = $name !== '' ? [$from, $to, $name] : [$from, $to];
         return $this->rows(
             "SELECT b.id, b.booking_date, b.start_time, b.end_time, b.lecturer_name, b.course_name, b.campus, b.attendance, b.attendance_note, b.attendance_source, b.replacement_date,

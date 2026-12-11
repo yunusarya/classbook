@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 16) {
+        if ($ver >= 17) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -175,7 +175,10 @@ class Install extends MY_Controller
         if ($ver < 16) {
             $add('cb_bookings', 'combined_class', 'combined_class VARCHAR(2) NULL');
         }
-        $sm->put('schema_version', '16');
+        if ($ver < 17) {
+            $db->simple_query('ALTER TABLE cb_bookings MODIFY combined_label VARCHAR(255) NULL');
+        }
+        $sm->put('schema_version', '17');
         (new LecturerModel())->seedIfEmpty();
     }
 

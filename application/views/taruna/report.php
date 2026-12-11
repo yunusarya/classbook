@@ -10,13 +10,13 @@
       <dt>Ruang</dt><dd><?= e($b['room_name']) ?></dd>
       <dt>Booking</dt><dd><?= e($b['code']) ?> &middot; <?= e(tgl_id($b['booking_date'])) ?> &middot; <?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></dd>
     </dl></div>
-    <div class="form-group"><label for="item_id">Barang yang bermasalah</label>
-      <select id="item_id" name="item_id"><option value="0">Lainnya (tulis di bawah)</option>
-        <?php foreach ($items as $it): ?><option value="<?= (int) $it['id'] ?>" <?= (int) $f['item_id'] === (int) $it['id'] ? 'selected' : '' ?>><?= e($it['name']) ?></option><?php endforeach; ?></select></div>
-    <div class="form-group"><label for="item_other">Bila lainnya, sebutkan barangnya</label><input type="text" id="item_other" name="item_other" maxlength="100" value="<?= e($f['other']) ?>" placeholder="Contoh: stop kontak, kabel HDMI"></div>
-    <div class="form-group"><label for="note">Catatan kerusakan <span class="req">*</span></label>
-      <textarea id="note" name="note" rows="4" maxlength="500" required placeholder="Contoh: Proyektor tidak berfungsi / gambar proyektor tidak jelas / AC tidak dingin"><?= e($f['note']) ?></textarea>
-      <div class="hint">Jelaskan kondisinya sesingkat dan sejelas mungkin (5–500 karakter).</div></div>
+    <div class="form-group"><label>Centang masalah yang ditemukan <span class="req">*</span></label>
+      <div class="hint" style="margin-bottom:6px">Boleh memilih lebih dari satu. Tidak perlu menulis.</div>
+      <div class="check-grid">
+      <?php foreach ($choices as $k => $c): ?>
+        <label class="check check-card"><input type="checkbox" name="issue[]" value="<?= (int) $k ?>" <?= in_array($k, $picked, true) ? 'checked' : '' ?>> <span><?= e($c) ?></span></label>
+      <?php endforeach; ?>
+      </div></div>
     <div class="flex"><button class="btn btn-gold" type="submit">Kirim Laporan</button><a class="btn btn-outline" href="<?= e(url('taruna/my')) ?>">Batal</a></div>
   </form>
   <?php else: ?>

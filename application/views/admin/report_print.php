@@ -3,22 +3,22 @@
 <style>
   body.report{background:#e9edf3;font-family:Cambria,Georgia,serif;color:#111}
   .sheet{width:210mm;min-height:297mm;margin:12px auto;padding:16mm 15mm;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);box-sizing:border-box}
-  .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #0b2545;padding-bottom:10px;margin-bottom:12px}
-  .kop h1{margin:0;font-size:17pt;color:#0b2545;line-height:1.2}.kop div small{display:block;color:#444;font-size:10pt}
-  h2.judul{text-align:center;margin:10px 0 2px;font-size:14pt;text-transform:uppercase;letter-spacing:.5px;color:#0b2545}
+  .kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #5c0a0a;padding-bottom:10px;margin-bottom:12px}
+  .kop h1{margin:0;font-size:17pt;color:#5c0a0a;line-height:1.2}.kop div small{display:block;color:#444;font-size:10pt}
+  h2.judul{text-align:center;margin:10px 0 2px;font-size:14pt;text-transform:uppercase;letter-spacing:.5px;color:#5c0a0a}
   .periode{text-align:center;margin:0 0 10px;font-size:11pt}
-  .sheet h3{font-size:11.5pt;margin:14px 0 5px;color:#0b2545;border-bottom:1px solid #c9a227;padding-bottom:2px}
+  .sheet h3{font-size:11.5pt;margin:14px 0 5px;color:#5c0a0a;border-bottom:1px solid #f2b705;padding-bottom:2px}
   .sheet table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:6px}
   .sheet th,.sheet td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}
-  .sheet th{background:#e8ecf4;color:#0b2545}.sheet td.num,.sheet th.num{text-align:right}
+  .sheet th{background:#e8ecf4;color:#5c0a0a}.sheet td.num,.sheet th.num{text-align:right}
   .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-  .kpi div{border:1px solid #888;padding:6px 8px}.kpi b{display:block;font-size:15pt;color:#0b2545}.kpi span{font-size:9pt;color:#333}
+  .kpi div{border:1px solid #888;padding:6px 8px}.kpi b{display:block;font-size:15pt;color:#5c0a0a}.kpi span{font-size:9pt;color:#333}
   .note{font-size:9pt;color:#444;margin:4px 0}
   .ttd{display:flex;justify-content:space-between;margin-top:26px;font-size:10.5pt;break-inside:avoid}
   .ttd div{width:46%;text-align:center}.ttd .sp{height:62px}
-  .toolbar{position:sticky;top:0;z-index:10;background:#0b2545;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;font-family:system-ui,sans-serif;font-size:13px}
+  .toolbar{position:sticky;top:0;z-index:10;background:#5c0a0a;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;font-family:system-ui,sans-serif;font-size:13px}
   .toolbar label{display:flex;flex-direction:column;gap:2px;font-size:12px}.toolbar input{padding:5px 7px;border-radius:5px;border:0;min-width:150px}
-  .toolbar button,.toolbar a{background:#c9a227;color:#0b2545;border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;text-decoration:none}
+  .toolbar button,.toolbar a{background:#f2b705;color:#5c0a0a;border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;text-decoration:none}
   .toolbar a.sec{background:#fff}
   .pg-break{break-before:page}
   @page{size:A4;margin:12mm}

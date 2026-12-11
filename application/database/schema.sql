@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS cb_bookings (
   is_combined TINYINT(1) NOT NULL DEFAULT 0,
   combined_program_id INT UNSIGNED NULL,
   combined_semester TINYINT UNSIGNED NULL,
-  combined_label VARCHAR(100) NULL,
+  combined_label VARCHAR(255) NULL,
   combined_class VARCHAR(2) NULL,
   created_by_admin TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
@@ -239,7 +239,7 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '16');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '17');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

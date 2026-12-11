@@ -1,0 +1,5 @@
+UPGRADE KE V2.24
+1. Timpa semua berkas, KECUALI application/config/local.php dan folder writable.
+2. Hapus writable/install.lock, lalu buka /install satu kali (skema v17: combined_label diperlebar menjadi 255 karakter).
+3. Booking taruna: centang "Kelas gabungan" -> tersedia 2 baris kelas; tekan "+ Tambah kelas" hingga maksimal 4. Tiap baris wajib Program Studi, Semester, Kelas (A-G); kelas kembar ditolak.
+4. Admin/Akademik/Dosen melihat semua kelas gabungan (Prodi, Semester, Kelas) pada jadwal, Laporan Dosen, dan ekspor.

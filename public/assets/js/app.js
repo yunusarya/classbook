@@ -73,10 +73,10 @@
   });
 
   // Grafik: <canvas data-chart='{"type":"bar","labels":[],"datasets":[{"label":"","data":[]}]}'>
-  var palette = ['#0b2545', '#c9a227', '#2f6db5', '#2a9d8f', '#e07a5f', '#7b5ea7', '#8aa1c1', '#b08900'];
+  var palette = ['#5c0a0a', '#f2b705', '#c0505e', '#b8860b', '#8a5a44', '#d98a7a', '#9a8f86', '#e0a100'];
   if (window.Chart) {
     window.Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-    window.Chart.defaults.color = '#51607a';
+    window.Chart.defaults.color = '#6b5558';
     Array.prototype.forEach.call(document.querySelectorAll('canvas[data-chart]'), function (cv) {
       var cfg;
       try { cfg = JSON.parse(cv.getAttribute('data-chart')); } catch (err) { return; }
@@ -101,7 +101,7 @@
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: circular || datasets.length > 1, position: 'bottom' } },
         scales: circular ? {} : {
-          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f6' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f6ecec' } },
           x: { grid: { display: false } }
         }
       };
@@ -172,18 +172,68 @@
     if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value && !keep) { input.value = ''; chosen = ''; } }
     validate();
   });
-  // Kelas gabungan: tampilkan isian Program Studi dan Semester bila dicentang
+  // Kelas gabungan: 2-4 baris (Program Studi, Semester, Kelas); baris kosong tidak ikut terkirim
   (function () {
     var cb = document.querySelector('[data-combined-toggle]');
     var box = document.querySelector('[data-combined-box]');
     if (!cb || !box) { return; }
-    var sel = box.querySelectorAll('select');
+    var rows = box.querySelectorAll('[data-combined-row]');
+    var add = box.querySelector('[data-combined-add]');
+    var del = box.querySelector('[data-combined-del]');
+    function visible() { var n = 0; for (var i = 0; i < rows.length; i++) { if (!rows[i].hidden) { n++; } } return n; }
     function sync() {
       box.hidden = !cb.checked;
-      for (var i = 0; i < sel.length; i++) { sel[i].required = cb.checked; if (!cb.checked) { sel[i].value = ''; } }
+      var n = visible();
+      for (var i = 0; i < rows.length; i++) {
+        var f = rows[i].querySelectorAll('[data-cb-field]');
+        for (var j = 0; j < f.length; j++) {
+          f[j].disabled = rows[i].hidden || !cb.checked;
+          f[j].required = cb.checked && !rows[i].hidden;
+          if (!cb.checked) { f[j].value = ''; }
+        }
+      }
+      if (add) { add.disabled = n >= rows.length; }
+      if (del) { del.disabled = n <= 2; }
     }
     cb.addEventListener('change', sync);
+    if (add) { add.addEventListener('click', function () { var n = visible(); if (n < rows.length) { rows[n].hidden = false; sync(); } }); }
+    if (del) { del.addEventListener('click', function () { var n = visible(); if (n > 2) { rows[n - 1].hidden = true; var f = rows[n - 1].querySelectorAll('[data-cb-field]'); for (var j = 0; j < f.length; j++) { f[j].value = ''; } sync(); } }); }
     sync();
+  })();
+  // Tanggal hh/bb/tttt: ketik manual atau pilih dari kalender; nilai kirim tetap ISO
+  (function () {
+    var wraps = document.querySelectorAll('[data-dmy]');
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function parse(t) {
+      var m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(t.trim());
+      if (!m) { return ''; }
+      var d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) { return ''; }
+      return y + '-' + pad(mo) + '-' + pad(d);
+    }
+    Array.prototype.forEach.call(wraps, function (w) {
+      var tx = w.querySelector('[data-dmy-text]'), iso = w.querySelector('[data-dmy-iso]'), btn = w.querySelector('[data-dmy-btn]');
+      function fromText() {
+        var v = tx.value.trim() === '' ? '' : parse(tx.value);
+        iso.value = v;
+        tx.setCustomValidity(tx.value.trim() !== '' && v === '' ? 'Format tanggal: hh/bb/tttt' : '');
+      }
+      tx.addEventListener('input', function () {
+        var d = tx.value.replace(/[^0-9]/g, '');
+        if (/^\d{5,8}$/.test(d) && tx.value.indexOf('/') === -1) { tx.value = d.slice(0, 2) + '/' + d.slice(2, 4) + (d.length > 4 ? '/' + d.slice(4, 8) : ''); }
+        fromText();
+      });
+      tx.addEventListener('blur', fromText);
+      iso.addEventListener('change', function () {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.value);
+        tx.value = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+        tx.setCustomValidity('');
+      });
+      btn.addEventListener('click', function () {
+        if (iso.showPicker) { try { iso.showPicker(); return; } catch (e) { /* lanjut */ } }
+        iso.focus(); iso.click();
+      });
+    });
   })();
   // PWA: daftarkan service worker agar dapat dipasang di layar utama Android
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {

@@ -117,10 +117,9 @@ class BookingService
                 return ['ok' => false, 'error' => 'Pilih kampus (' . implode(' / ', campus_options()) . ').'];
             }
             if (! empty($d['combined'])) {
-                $cp = (int) ($d['combined_program'] ?? 0);
-                $cs = (int) ($d['combined_semester'] ?? 0);
-                if (! (new ProgramModel())->activeExists($cp) || ! in_array($cs, semester_options(), true) || ! class_group_valid((string) ($d['combined_class'] ?? ''))) {
-                    return ['ok' => false, 'error' => 'Kelas gabungan: pilih Program Studi, Semester, dan Kelas (A–G).'];
+                $ce = self::combinedError((array) ($d['combined_items'] ?? []));
+                if ($ce !== null) {
+                    return ['ok' => false, 'error' => $ce];
                 }
             }
             $max = (int) setting('max_active_bookings', 3);
@@ -161,13 +160,17 @@ class BookingService
             $course = trim((string) ($d['course'] ?? ''));
             $campus = trim((string) ($d['campus'] ?? ''));
             $comb = ! $admin && ! empty($d['combined']);
-            $cpid = $comb ? (int) $d['combined_program'] : null;
-            $csem = $comb ? (int) $d['combined_semester'] : null;
-            $cclass = $comb ? (string) $d['combined_class'] : null;
-            $clabel = null;
+            $cpid = $csem = $cclass = $clabel = null;
             if ($comb) {
-                $pn = (new ProgramModel())->programName($cpid);
-                $clabel = str_cut($pn . ' · Semester ' . $csem . ' · Kelas ' . $cclass, 100);
+                $items = array_values((array) $d['combined_items']);
+                $cpid = (int) $items[0]['program'];
+                $csem = (int) $items[0]['semester'];
+                $cclass = (string) $items[0]['class'];
+                $parts = array();
+                foreach ($items as $it) {
+                    $parts[] = (new ProgramModel())->programName((int) $it['program']) . ' · Semester ' . (int) $it['semester'] . ' · Kelas ' . $it['class'];
+                }
+                $clabel = str_cut(implode(' + ', $parts), 255);
             }
             $id = $this->bookings->insertBooking([
                 $code, (int) $d['taruna_id'], (int) $d['room_id'], $d['date'], $d['start'] . ':00', $d['end'] . ':00',
@@ -258,5 +261,49 @@ class BookingService
             }
         }
         return $slots[0];
+    }
+
+    public const MAX_COMBINED = 4;
+
+    /** Susun daftar kelas gabungan dari tiga larik isian (baris kosong dibuang). */
+    public static function combinedItems($progs, $sems, $classes): array
+    {
+        $progs = (array) $progs;
+        $sems = (array) $sems;
+        $classes = (array) $classes;
+        $out = array();
+        $n = max(count($progs), count($sems), count($classes));
+        for ($i = 0; $i < $n && $i < 8; $i++) {
+            $p = (int) ($progs[$i] ?? 0);
+            $s = (int) ($sems[$i] ?? 0);
+            $c = strtoupper(trim((string) ($classes[$i] ?? '')));
+            if ($p === 0 && $s === 0 && $c === '') {
+                continue;
+            }
+            $out[] = array('program' => $p, 'semester' => $s, 'class' => $c);
+        }
+        return $out;
+    }
+
+    /** Validasi kelas gabungan: 2–4 kelas, tiap baris lengkap, tidak boleh kembar. */
+    public static function combinedError(array $items): ?string
+    {
+        $n = count($items);
+        if ($n < 2 || $n > self::MAX_COMBINED) {
+            return 'Kelas gabungan: isi minimal 2 dan maksimal ' . self::MAX_COMBINED . ' kelas.';
+        }
+        $pm = new ProgramModel();
+        $seen = array();
+        foreach ($items as $it) {
+            if (! $pm->activeExists((int) $it['program']) || ! in_array((int) $it['semester'], semester_options(), true) || ! class_group_valid((string) $it['class'])) {
+                return 'Kelas gabungan: setiap baris wajib memilih Program Studi, Semester, dan Kelas (A–G).';
+            }
+            $k = (int) $it['program'] . '-' . (int) $it['semester'] . '-' . $it['class'];
+            if (isset($seen[$k])) {
+                return 'Kelas gabungan: ada kelas yang dipilih dua kali.';
+            }
+            $seen[$k] = 1;
+        }
+        return null;
     }
 }

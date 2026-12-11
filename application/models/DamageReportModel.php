@@ -5,7 +5,14 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class DamageReportModel extends AppModel
 {
     const STATUSES = ['baru' => 'Baru', 'diproses' => 'Diproses', 'selesai' => 'Selesai'];
-    const MAX_PER_DAY = 5;
+    const MAX_PER_DAY = 20;
+
+    /** Pilihan keluhan baku (ceklist) untuk laporan taruna. */
+    const CHOICES = array(
+        'AC kurang dingin', 'AC rusak', 'Remote AC tidak ada', 'Proyektor tidak jelas', 'Proyektor rusak',
+        'Spidol rusak', 'Spidol hilang', 'Penghapus hilang', 'Papan tulis rusak', 'Kabel VGA rusak', 'Kabel HDMI rusak',
+        'Kelas kotor', 'Kursi rusak', 'Kursi kurang', 'Komputer trouble', 'Internet lemot', 'Stopkontak rusak', 'Kipas rusak',
+    );
 
     /** Booking milik taruna yang boleh dilaporkan: disetujui, hari ini atau maksimal 14 hari lalu. */
     public function eligibleBooking(string $code, int $tarunaId): ?array
