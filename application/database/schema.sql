@@ -234,12 +234,25 @@ INSERT IGNORE INTO cb_rooms (name, floor, capacity, facilities, is_active, creat
 INSERT IGNORE INTO cb_rooms (name, floor, capacity, facilities, is_active, created_at) VALUES ('Sabang 401', 4, 0, NULL, 1, NOW());
 INSERT IGNORE INTO cb_rooms (name, floor, capacity, facilities, is_active, created_at) VALUES ('Sabang 402', 4, 0, NULL, 1, NOW());
 
+CREATE TABLE IF NOT EXISTS cb_password_resets (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  taruna_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  ip VARCHAR(45) NULL,
+  PRIMARY KEY (id),
+  KEY idx_pr_token (token_hash),
+  KEY idx_pr_taruna (taruna_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('app_name', 'AMNI ClassBook');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universitas Maritim AMNI');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '17');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '18');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

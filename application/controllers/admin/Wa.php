@@ -31,7 +31,7 @@ class Wa extends Admin_Controller
         $c = WaCloud::cfg();
         return $this->page('admin/wa', [
             'title' => 'Notifikasi WA', 'active' => 'wanotif',
-            'configured' => WaCloud::configured(), 'enabled' => WaCloud::enabled(), 'template' => (string) ($c['template'] ?? ''),
+            'configured' => WaCloud::configured(), 'enabled' => WaCloud::enabled(), 'template' => (string) ($c['template'] ?? ''), 'resetTemplate' => WaCloud::resetTemplate(),
             'lang' => (string) ($c['lang'] ?? 'id'), 'rows' => $log->recent(50), 'counts' => $log->counts(),
             'noPhone' => (new LecturerModel())->countWithoutPhone(),
         ]);

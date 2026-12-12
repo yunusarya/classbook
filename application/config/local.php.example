@@ -38,6 +38,7 @@ return array(
 		'phone_id'    => '',                         // Phone number ID (bukan nomor telepon)
 		'token'       => '',                         // Permanent access token (System User)
 		'template'    => 'classbook_booking_dosen',  // nama template yang disetujui Meta
+		'reset_template' => 'classbook_reset_password', // template reset password taruna (kosongkan untuk menonaktifkan)
 		'lang'        => 'id',
 		'api_version' => 'v21.0',
 	),

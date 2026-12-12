@@ -88,3 +88,9 @@ v2.28 - Warna maroon dibuat lebih gelap (burgundy tua) dengan aksen kuning tetap
 v2.29 - Warna maroon utama diset ke kode #5c0a0a (aksen kuning tetap). Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.
 
 v2.30 - Warna utama mengikuti contoh dari pengguna: #472f34 (cokelat-anggur gelap), aksen kuning tetap. Tanpa perubahan skema (v17); timpa file lalu Ctrl+F5.
+
+v2.31 - Laporan Dosen: kelas gabungan dihitung sebanyak kelas yang digabung (mis. Nautika F + G = dosen dihitung hadir 2x). Rekap (jadwal, hadir, tidak hadir, diganti, belum dicek), riwayat mengajar, ekspor Excel, dan cetak mengikuti aturan ini; riwayat memecah tiap kelas menjadi satu baris. Jam hadir tetap dihitung per pertemuan. Tanpa perubahan skema (v17).
+
+v2.32 - Lupa password taruna: menu "Lupa password?" di halaman login; taruna memasukkan NIM, tautan reset sekali pakai (berlaku 30 menit) dikirim ke WhatsApp terdaftar lewat WhatsApp Cloud API. Perlu template Meta kedua (classbook_reset_password, 2 variabel). Skema DB v18 (tabel cb_password_resets).
+
+v2.33 - Kehadiran Dosen (pengecekan harian, admin): kini per kelas. Kelas gabungan dipecah satu baris per kelas dan dihitung per kelas pada badge/filter (2 kelas = dosen dihitung 2x hadir); status tersimpan per booking sehingga mengikuti kelas pertama. Kolom Kelas ditambahkan. Tanpa perubahan skema (v18).

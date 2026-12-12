@@ -43,6 +43,76 @@ class Auth extends MY_Controller
         return $this->page('auth/login', ['title' => 'Login Taruna', 'error' => $error, 'nim' => $nim, 'next' => $next]);
     }
 
+    /** Lupa password: masukkan NIM, tautan reset dikirim ke WhatsApp yang terdaftar. Respons selalu sama (anti user-enumeration). */
+    public function forgot()
+    {
+        $this->throttle(6);
+        if (CbAuth::taruna()) {
+            return go('taruna');
+        }
+        $error = '';
+        $sent = false;
+        $nim = '';
+        if (is_post()) {
+            $nim = strtoupper(post('nim'));
+            if (! WaCloud::resetEnabled()) {
+                $error = 'Pengiriman reset lewat WhatsApp belum diaktifkan. Hubungi admin untuk reset password.';
+            } elseif (! preg_match('/^[A-Z0-9.\-]{4,30}$/', $nim)) {
+                $error = 'Masukkan NIM yang valid.';
+            } else {
+                $sent = true;
+                $t = (new TarunaModel())->byNim($nim);
+                $pm = new PasswordResetModel();
+                $to = $t ? preg_replace('/\D/', '', (string) $t['whatsapp']) : '';
+                if ($t && $t['is_active'] && $to !== '' && $pm->canRequest((int) $t['id'])) {
+                    $token = $pm->create((int) $t['id'], $this->input->ip_address());
+                    $link = url('reset-password/' . $token);
+                    $name = (string) $t['name'];
+                    register_shutdown_function(function () use ($to, $name, $link, $nim) {
+                        if (function_exists('fastcgi_finish_request')) {
+                            @fastcgi_finish_request();
+                        }
+                        try {
+                            WaCloud::sendReset($to, $name, $link, $nim);
+                        } catch (\Throwable $e) {
+                            log_message('error', 'wa_reset: ' . $e->getMessage());
+                        }
+                    });
+                }
+            }
+        }
+        return $this->page('auth/forgot', ['title' => 'Lupa Password', 'error' => $error, 'sent' => $sent, 'nim' => $nim]);
+    }
+
+    /** Halaman membuat password baru dari tautan WA. */
+    public function reset($token = '')
+    {
+        $this->throttle(10);
+        if (CbAuth::taruna()) {
+            return go('taruna');
+        }
+        $pm = new PasswordResetModel();
+        $row = $pm->valid((string) $token);
+        $errors = [];
+        $t = $row ? (new TarunaModel())->byId((int) $row['taruna_id']) : null;
+        if ($row && $t && is_post()) {
+            $pass = (string) $this->input->post('password');
+            $pass2 = (string) $this->input->post('password2');
+            $errors = cb_password_errors($pass, (string) $t['nim']);
+            if ($pass !== $pass2) {
+                $errors[] = 'Konfirmasi password tidak sama.';
+            }
+            if (! $errors) {
+                (new TarunaModel())->setPassword((int) $t['id'], $pass);
+                $pm->consume((int) $t['id']);
+                CbAuth::cleared('taruna:' . strtolower((string) $t['nim']));
+                flash('success', 'Password berhasil diganti. Silakan login dengan password baru.');
+                return go('login');
+            }
+        }
+        return $this->page('auth/reset', ['title' => 'Password Baru', 'valid' => (bool) ($row && $t), 'errors' => $errors, 'nim' => $t['nim'] ?? '', 'name' => $t['name'] ?? '']);
+    }
+
     public function register()
     {
         $this->throttle(10);

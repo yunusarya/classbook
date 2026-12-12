@@ -74,7 +74,7 @@ class WaCloud
     }
 
     /** @return array ok, http, id, detail */
-    public static function sendTemplate(string $to, array $params): array
+    public static function sendTemplate(string $to, array $params, ?string $template = null): array
     {
         $c = self::cfg();
         $ver = preg_match('/^v\d+\.\d+$/', (string) ($c['api_version'] ?? '')) ? $c['api_version'] : 'v21.0';
@@ -85,7 +85,7 @@ class WaCloud
             'to' => $to,
             'type' => 'template',
             'template' => array(
-                'name' => (string) $c['template'],
+                'name' => $template !== null ? $template : (string) $c['template'],
                 'language' => array('code' => (string) ($c['lang'] ?? 'id')),
                 'components' => array(array('type' => 'body', 'parameters' => array_map(function ($p) {
                     return array('type' => 'text', 'text' => (string) $p);
@@ -116,5 +116,26 @@ class WaCloud
         $msg = $j['error']['message'] ?? mb_substr((string) $resp, 0, 200);
         $code = isset($j['error']['code']) ? ' (kode ' . $j['error']['code'] . ')' : '';
         return array('ok' => false, 'http' => $http, 'id' => null, 'detail' => mb_substr($msg . $code, 0, 480));
+    }
+
+    /** Nama template reset password (kosong = fitur reset lewat WA nonaktif). */
+    public static function resetTemplate(): string
+    {
+        $c = self::cfg();
+        return array_key_exists('reset_template', $c) ? trim((string) $c['reset_template']) : 'classbook_reset_password';
+    }
+
+    public static function resetEnabled(): bool
+    {
+        return self::enabled() && self::resetTemplate() !== '';
+    }
+
+    /** Kirim tautan reset password ke WA taruna. @return array ok, detail */
+    public static function sendReset(string $to, string $name, string $link, string $nim): array
+    {
+        $log = new WaLogModel();
+        $r = self::sendTemplate($to, array(self::clean($name), self::clean($link, 250)), self::resetTemplate());
+        $log->add(null, 'Reset password ' . $nim, $to, $r['ok'] ? 'sent' : 'failed', $r['http'], $r['id'], $r['detail']);
+        return array($r['ok'], $r['detail']);
     }
 }

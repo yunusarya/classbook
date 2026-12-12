@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 17) {
+        if ($ver >= 18) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -178,7 +178,10 @@ class Install extends MY_Controller
         if ($ver < 17) {
             $db->simple_query('ALTER TABLE cb_bookings MODIFY combined_label VARCHAR(255) NULL');
         }
-        $sm->put('schema_version', '17');
+        if ($ver < 18) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_password_resets (id INT UNSIGNED NOT NULL AUTO_INCREMENT, taruna_id INT UNSIGNED NOT NULL, token_hash CHAR(64) NOT NULL, created_at DATETIME NOT NULL, expires_at DATETIME NOT NULL, used_at DATETIME NULL, ip VARCHAR(45) NULL, PRIMARY KEY (id), KEY idx_pr_token (token_hash), KEY idx_pr_taruna (taruna_id, created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
+        $sm->put('schema_version', '18');
         (new LecturerModel())->seedIfEmpty();
     }
 

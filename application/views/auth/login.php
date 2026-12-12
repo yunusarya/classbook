@@ -26,7 +26,7 @@
     <?php if (setting('allow_registration', '1') === '1'): ?>
       Belum punya akun? <a href="<?= e(url('register.php')) ?>">Daftar sebagai taruna</a><br>
     <?php endif; ?>
-    <span class="muted">Lupa password? Hubungi admin untuk reset.</span><br>
+    <a href="<?= e(url('lupa-password')) ?>">Lupa password?</a><br>
     <a href="<?= e(url('dosen/login')) ?>">Login Dosen</a><br>
     <?php if (!PortalSso::enabled()): ?><a href="<?= e(url('admin/login.php')) ?>">Login Admin</a><?php endif; ?>
   </div>

@@ -29,6 +29,10 @@ Ketua kelas: {{6}} (NIM {{7}})
 
 Terima kasih.</pre>
   <p class="hint">Urutan variabel harus sama: 1 nama dosen, 2 mata kuliah, 3 ruang (kampus), 4 tanggal, 5 jam, 6 nama ketua kelas, 7 NIM. Nama template aktif: <strong><?= e($template ?: '-') ?></strong> (bahasa <?= e($lang) ?>).</p>
+  <h4>Template reset password taruna (opsional)</h4>
+  <p>Agar taruna dapat mereset password sendiri lewat WhatsApp (menu <em>Lupa password?</em> di halaman login), buat template kedua, kategori <em>Utility</em> atau <em>Authentication</em>, bahasa Indonesian (id), nama <code><?= e($resetTemplate ?: 'classbook_reset_password') ?></code>:</p>
+  <pre>Halo {{1}}, kami menerima permintaan reset password akun AMNI ClassBook Anda. Buka tautan berikut untuk membuat password baru (berlaku 30 menit): {{2}} Abaikan pesan ini bila Anda tidak memintanya. Pesan ini dikirim otomatis oleh Aplikasi ClassBook UNIMAR AMNI.</pre>
+  <p class="hint">Variabel: 1 nama taruna, 2 tautan reset. Isi <code>'reset_template' =&gt; ''</code> pada local.php untuk menonaktifkan fitur ini.</p>
 </div>
 
 <form class="card" method="post">

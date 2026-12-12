@@ -106,7 +106,7 @@ class Attendance extends Admin_Controller
                     (string) ($x['attendance_note'] ?? '') . (! empty($x['replacement_date']) ? ' (pengganti: ' . tgl_pendek($x['replacement_date']) . ')' : ''));
             }
             $xml = xls_workbook(array(
-                array('name' => 'Rekap Dosen', 'title' => 'Rekap Kehadiran Dosen - ' . $d['label'], 'head' => array('No', 'Dosen', 'Jadwal (sesi)', 'Mata kuliah', 'Hadir', 'Tidak hadir', 'Diganti', 'Belum dicek', 'Hari masuk', 'Jam hadir', 'Jam terjadwal', 'Kehadiran (%)'),
+                array('name' => 'Rekap Dosen', 'title' => 'Rekap Kehadiran Dosen - ' . $d['label'], 'head' => array('No', 'Dosen', 'Jadwal (kelas)', 'Mata kuliah', 'Hadir', 'Tidak hadir', 'Diganti', 'Belum dicek', 'Hari masuk', 'Jam hadir', 'Jam terjadwal', 'Kehadiran (%)'),
                     'widths' => array(30, 260, 70, 70, 55, 70, 55, 70, 65, 65, 80, 80), 'rows' => $sum),
                 array('name' => 'Riwayat Mengajar', 'title' => 'Riwayat Mengajar' . ($all ? '' : ' - ' . $d['name']) . ' - ' . $d['label'], 'head' => array('No', 'Dosen', 'Tanggal', 'Jam', 'Mata kuliah', 'Kelas', 'Ruang', 'Ketua kelas', 'Kehadiran', 'Catatan'),
                     'widths' => array(30, 240, 120, 80, 200, 220, 130, 180, 90, 200), 'rows' => $rin),

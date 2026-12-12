@@ -1,0 +1,9 @@
+UPGRADE KE V2.32 - RESET PASSWORD LEWAT WA
+1. Timpa semua berkas, KECUALI application/config/local.php dan folder writable.
+2. Hapus writable/install.lock, buka /install satu kali (skema v18: tabel cb_password_resets).
+3. Buat template kedua di Meta WhatsApp Manager (kategori Utility/Authentication, bahasa Indonesian (id)), nama: classbook_reset_password, isi:
+   Halo {{1}}, kami menerima permintaan reset password akun AMNI ClassBook Anda. Buka tautan berikut untuk membuat password baru (berlaku 30 menit): {{2}} Abaikan pesan ini bila Anda tidak memintanya. Pesan ini dikirim otomatis oleh Aplikasi ClassBook UNIMAR AMNI.
+   Variabel 1 = nama taruna, 2 = tautan reset.
+4. (Opsional) Di local.php, blok 'wa_cloud', tambahkan: 'reset_template' => 'classbook_reset_password',  (nilai '' menonaktifkan fitur).
+5. Syarat: wa_cloud 'enabled' => true, dan taruna memiliki nomor WA terisi.
+Keamanan: respons sama untuk NIM terdaftar/tidak; maks. 3 permintaan per taruna per 24 jam, jeda 2 menit; token disimpan ter-hash dan hanya sekali pakai.

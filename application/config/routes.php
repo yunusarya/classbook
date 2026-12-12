@@ -20,6 +20,10 @@ $route['login']['post']   = 'auth/login';
 $route['register']['get']  = 'auth/register';
 $route['register']['post'] = 'auth/register';
 $route['logout']['post']  = 'auth/logout';
+$route['lupa-password']['get']  = 'auth/forgot';
+$route['lupa-password']['post'] = 'auth/forgot';
+$route['reset-password/([a-f0-9]{64})']['get']  = 'auth/reset/$1';
+$route['reset-password/([a-f0-9]{64})']['post'] = 'auth/reset/$1';
 
 // Taruna
 $route['taruna']['get']        = 'taruna/search/index';
