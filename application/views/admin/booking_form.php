@@ -37,6 +37,36 @@
       <select id="campus" name="campus"><option value="">— Belum dipilih —</option>
         <?php foreach (array_unique(array_merge(campus_options(), $val['campus'] !== '' ? [$val['campus']] : [])) as $c): ?><option value="<?= e($c) ?>" <?= $val['campus'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
       </select></div>
+    <div class="form-group">
+      <label class="check"><input type="checkbox" id="combined" name="combined" value="1" data-combined-toggle <?= $combined ? 'checked' : '' ?>> <strong>Kelas gabungan</strong></label>
+      <div class="hint">Centang bila kelas ini digabung dengan program studi/semester lain.</div>
+    </div>
+    <div data-combined-box <?= $combined ? '' : 'hidden' ?>>
+      <div class="hint" style="margin-bottom:6px">Isi <strong>2 sampai 4 kelas</strong> yang digabung. Tiap baris: Program Studi, Semester, dan Kelas (A–G).</div>
+      <?php for ($i = 0; $i < 4; $i++): $it = $combItems[$i] ?? ['program' => 0, 'semester' => 0, 'class' => '']; $shown = $i < 2 || ($combined && isset($combItems[$i])); ?>
+      <div class="form-grid combined-row" data-combined-row <?= $shown ? '' : 'hidden' ?>>
+        <div class="form-group"><label>Kelas gabungan <?= $i + 1 ?> – Program Studi <?= $i < 2 ? '<span class="req">*</span>' : '' ?></label>
+          <select name="combined_program[]" data-cb-field>
+            <option value="">— Pilih program studi —</option>
+            <?php foreach ($programs as $pg): ?><option value="<?= (int) $pg['id'] ?>" <?= (int) $it['program'] === (int) $pg['id'] ? 'selected' : '' ?>><?= e($pg['name']) ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>Semester</label>
+          <select name="combined_semester[]" data-cb-field>
+            <option value="">— Pilih semester —</option>
+            <?php foreach (semester_options() as $sm): ?><option value="<?= $sm ?>" <?= (int) $it['semester'] === $sm ? 'selected' : '' ?>>Semester <?= $sm ?></option><?php endforeach; ?>
+          </select></div>
+        <div class="form-group"><label>Kelas</label>
+          <select name="combined_class[]" data-cb-field>
+            <option value="">— Pilih kelas —</option>
+            <?php foreach (class_group_options() as $g): ?><option value="<?= $g ?>" <?= $it['class'] === $g ? 'selected' : '' ?>>Kelas <?= $g ?></option><?php endforeach; ?>
+          </select></div>
+      </div>
+      <?php endfor; ?>
+      <div class="flex" style="gap:8px;margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" data-combined-add>+ Tambah kelas</button>
+        <button type="button" class="btn btn-outline btn-sm" data-combined-del>− Kurangi</button>
+      </div>
+    </div>
     <div class="form-group"><label for="purpose">Keperluan <span class="req">*</span></label><input type="text" id="purpose" name="purpose" value="<?= e($val['purpose']) ?>" maxlength="250" required></div>
     <div class="form-grid">
       <div class="form-group"><label for="participants">Jumlah peserta</label><input type="number" id="participants" name="participants" min="0" value="<?= e($val['participants']) ?>"></div>

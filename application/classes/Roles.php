@@ -16,6 +16,7 @@ class Roles
         'attendance/recap'        => array(self::AKADEMIK),
         'attendance/recap_print'  => array(self::AKADEMIK),
         'reports/index'           => array(self::AKADEMIK),
+        'lookup/lecturers'        => array(self::AKADEMIK),
         'reports/print_report'    => array(self::AKADEMIK),
         'taruna/index'            => array(self::AKADEMIK, self::RT),
         'damage/index'            => array(self::RT),

@@ -184,8 +184,21 @@ class Auth extends MY_Controller
         return $this->page('auth/register', ['title' => 'Daftar Taruna', 'errors' => $errors, 'programs' => $programs, 'fields' => $fields]);
     }
 
+    public function exit_impersonation()
+    {
+        if (CbAuth::impersonating()) {
+            CbAuth::logoutTaruna();
+            flash('success', 'Kembali ke mode admin.');
+            return go('admin/taruna');
+        }
+        return go('taruna');
+    }
+
     public function logout()
     {
+        if (CbAuth::impersonating()) {
+            return $this->exit_impersonation();
+        }
         CbAuth::logoutTaruna();
         flash('success', 'Anda telah keluar.');
         return go('login');

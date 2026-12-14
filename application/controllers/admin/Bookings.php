@@ -85,7 +85,11 @@ class Bookings extends Admin_Controller
             $val['lecturer_id'] = $lec ? (int) $lec['id'] : '';
         }
 
+        $combined = (bool) ($booking['is_combined'] ?? false);
+        $combItems = $combined ? BookingService::itemsFromLabel((string) $booking['combined_label']) : [];
         if (is_post()) {
+            $combined = post('combined') === '1';
+            $combItems = BookingService::combinedItems($this->input->post('combined_program'), $this->input->post('combined_semester'), $this->input->post('combined_class'));
             foreach (['taruna_id', 'lecturer_id', 'lecturer_q', 'room_id', 'date', 'start', 'end', 'purpose', 'lecturer', 'course', 'campus', 'participants', 'status', 'admin_note'] as $k) {
                 $val[$k] = post($k);
             }
@@ -115,11 +119,15 @@ class Bookings extends Admin_Controller
             if (! (new RoomModel())->byId((int) $val['room_id'])) {
                 $errors[] = 'Pilih ruang kelas.';
             }
+            if ($combined && ($ce = BookingService::combinedError($combItems)) !== null) {
+                $errors[] = $ce;
+            }
             if (! $errors) {
                 $data = [
                     'taruna_id' => $tid, 'room_id' => (int) $val['room_id'], 'date' => $val['date'], 'start' => $val['start'], 'end' => $val['end'],
                     'purpose' => $val['purpose'], 'lecturer' => $val['lecturer'], 'course' => $val['course'], 'campus' => $val['campus'],
                     'participants' => (int) $val['participants'], 'status' => $val['status'], 'admin_note' => $val['admin_note'],
+                    'combined' => $combined, 'combined_items' => $combItems,
                 ];
                 $svc = new BookingService();
                 if ($booking) {
@@ -142,6 +150,7 @@ class Bookings extends Admin_Controller
         return $this->page('admin/booking_form', [
             'title' => $booking ? 'Edit Booking ' . $booking['code'] : 'Buat Booking Manual', 'active' => 'bookings',
             'booking' => $booking, 'val' => $val, 'errors' => $errors, 'rooms' => (new RoomModel())->forAdminForm(),
+            'programs' => (new ProgramModel())->active(), 'combined' => $combined, 'combItems' => $combItems,
         ]);
     }
 }

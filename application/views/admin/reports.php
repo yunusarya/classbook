@@ -14,7 +14,7 @@
       <?php foreach (campus_options() as $c): ?><option value="<?= e($c) ?>" <?= $f['campus'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
     <div class="form-group"><label>Status</label><select name="status"><option value="">Semua</option>
       <?php foreach (['approved', 'pending', 'rejected', 'cancelled', 'selesai'] as $s): ?><option value="<?= $s ?>" <?= $f['status'] === $s ? 'selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?></select></div>
-    <div class="form-group"><label>Dosen</label><input type="search" name="lecturer" value="<?= e($f['lecturer']) ?>" maxlength="60" placeholder="Nama dosen"></div>
+    <div class="form-group"><label>Dosen</label><div class="picker" data-suggest data-url="<?= e(url('admin/lookup/lecturers')) ?>"><input type="search" name="lecturer" value="<?= e($f['lecturer']) ?>" maxlength="60" placeholder="Ketik nama dosen" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><ul class="picker-list" role="listbox" hidden></ul></div></div>
     <div class="form-group"><label>Urutan peringkat</label><select name="sort"><option value="count" <?= $sort === 'count' ? 'selected' : '' ?>>Jumlah booking</option><option value="hours" <?= $sort === 'hours' ? 'selected' : '' ?>>Jam pemakaian</option></select></div>
     <div class="form-group"><label>Cari NIM / nama</label><input type="search" name="q" value="<?= e($f['q']) ?>"></div>
     <div class="form-group"><button class="btn" type="submit">Tampilkan</button></div>

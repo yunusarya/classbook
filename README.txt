@@ -94,3 +94,14 @@ v2.31 - Laporan Dosen: kelas gabungan dihitung sebanyak kelas yang digabung (mis
 v2.32 - Lupa password taruna: menu "Lupa password?" di halaman login; taruna memasukkan NIM, tautan reset sekali pakai (berlaku 30 menit) dikirim ke WhatsApp terdaftar lewat WhatsApp Cloud API. Perlu template Meta kedua (classbook_reset_password, 2 variabel). Skema DB v18 (tabel cb_password_resets).
 
 v2.33 - Kehadiran Dosen (pengecekan harian, admin): kini per kelas. Kelas gabungan dipecah satu baris per kelas dan dihitung per kelas pada badge/filter (2 kelas = dosen dihitung 2x hadir); status tersimpan per booking sehingga mengikuti kelas pertama. Kolom Kelas ditambahkan. Tanpa perubahan skema (v18).
+
+v2.34 - Booking manual admin: tersedia Kelas gabungan (2-4 kelas; Prodi, Semester, Kelas A-G), juga pada Edit Booking (booking lama dapat dilengkapi kelasnya). Keterangan "input admin" dihapus dari daftar booking: booking yang dibuat admin tampil sama seperti booking taruna. Tanpa perubahan skema (v18).
+
+v2.35.0 (skema v19)
+- Admin penuh: tombol "Login sebagai" pada Data Taruna -> masuk langsung ke dashboard mahasiswa (banner "Mode admin" + tombol Kembali ke Admin). Booking tercatat atas nama mahasiswa.
+- Mahasiswa tidak dapat booking pada jam yang bersamaan (ruang berbeda pun ditolak), termasuk bila salah satu kelas gabungan sudah punya booking di jam itu.
+- Kelas gabungan: tiket/Booking Saya otomatis masuk ke seluruh akun aktif tiap kelas (mis. Nautika F dan G); jadwal menampilkan rincian akun per kelas. Anggota hanya dapat melihat tiket (pembatalan oleh pemesan).
+- Tabel baru cb_booking_members. Upgrade: timpa file (kecuali local.php dan writable), hapus writable/install.lock, buka /install sekali.
+
+v2.35.1
+- Laporan (admin dan akademik): kolom filter Dosen menampilkan saran nama dosen otomatis saat diketik.

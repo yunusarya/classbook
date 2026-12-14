@@ -247,12 +247,21 @@ CREATE TABLE IF NOT EXISTS cb_password_resets (
   KEY idx_pr_taruna (taruna_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cb_booking_members (
+  booking_id INT UNSIGNED NOT NULL,
+  taruna_id INT UNSIGNED NOT NULL,
+  role VARCHAR(10) NOT NULL DEFAULT 'anggota',
+  class_label VARCHAR(160) NULL,
+  PRIMARY KEY (booking_id, taruna_id),
+  KEY idx_bm_taruna (taruna_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('app_name', 'AMNI ClassBook');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universitas Maritim AMNI');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '18');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '19');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

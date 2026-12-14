@@ -14,12 +14,12 @@
       <dt>Kampus</dt><dd><?= e($b['campus'] ?: '-') ?></dd>
       <dt>Nama Dosen</dt><dd><?= e($b['lecturer_name'] ?: '-') ?></dd>
       <dt>Mata Kuliah</dt><dd><?= e($b['course_name'] ?: '-') ?></dd>
-      <?php if (! empty($b['is_combined'])): ?><dt>Kelas Gabungan</dt><dd><?= e($b['combined_label']) ?></dd><?php endif; ?>
+      <?php if (! empty($b['is_combined'])): ?><dt>Kelas Gabungan</dt><dd><?= e($b['combined_label']) ?><?= combined_accounts($b) ?></dd><?php endif; ?>
       <dt>Keperluan</dt><dd><?= e($b['purpose']) ?></dd>
       <?php if ($b['participants']): ?><dt>Peserta</dt><dd><?= (int) $b['participants'] ?> orang</dd><?php endif; ?>
-      <dt>Peminjam</dt><dd><?= e($me['name']) ?></dd>
-      <dt>NIM</dt><dd><?= e($me['nim']) ?></dd>
-      <dt>Program Studi / Kelas / Semester</dt><dd><?= e($me['program_name'] ?: '-') ?> / <?= e($me['class_group'] ?: '-') ?> / <?= (int) $me['semester'] ?></dd>
+      <dt>Peminjam</dt><dd><?= e($b['taruna_name']) ?><?= (int) $b['taruna_id'] !== (int) $me['id'] ? ' <small>(pemesan; tiket Anda sebagai anggota kelas gabungan)</small>' : '' ?></dd>
+      <dt>NIM</dt><dd><?= e($b['nim']) ?></dd>
+      <dt>Program Studi / Kelas / Semester</dt><dd><?= e($b['program_name'] ?: '-') ?> / <?= e($b['class_group'] ?: '-') ?> / <?= (int) $b['semester'] ?></dd>
       <dt>WhatsApp</dt><dd><?= e(wa_display($me['whatsapp'])) ?></dd>
       <?php foreach ($fields as $f): if (($fv[(int) $f['id']] ?? '') === '') { continue; } ?>
         <dt><?= e($f['label']) ?></dt><dd><?= e($fv[(int) $f['id']]) ?></dd>

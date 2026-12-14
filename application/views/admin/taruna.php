@@ -31,6 +31,7 @@
         <td><?= $t['is_active'] ? '<span class="badge badge-ok">Aktif</span>' : '<span class="badge badge-muted">Nonaktif</span>' ?></td>
         <?php if (can_edit()): ?><td><div class="actions">
           <a class="btn btn-outline btn-sm" href="<?= e(url('admin/taruna_form.php?id=' . (int) $t['id'])) ?>">Edit</a>
+          <?php if ($t['is_active']): ?><form method="post"><?= $hidden ?><input type="hidden" name="action" value="impersonate"><button class="btn btn-gold btn-sm" title="Masuk ke dashboard mahasiswa ini">Login sebagai</button></form><?php endif; ?>
           <form method="post"><?= $hidden ?><input type="hidden" name="action" value="toggle"><button class="btn btn-outline btn-sm"><?= $t['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form>
           <form method="post" data-confirm="Hapus taruna <?= e($t['nim']) ?> beserta <?= (int) $t['total_bookings'] ?> riwayat bookingnya? Tindakan ini tidak dapat dibatalkan."><?= $hidden ?><input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm">Hapus</button></form>
         </div></td><?php endif; ?></tr>

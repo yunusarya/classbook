@@ -24,7 +24,7 @@ class BookingModel extends AppModel
 
     public function ticket(string $code, int $tarunaId): ?array
     {
-        return $this->row('SELECT b.*, r.name AS room_name, r.floor, t.nim, t.name AS taruna_name, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE b.code = ? AND b.taruna_id = ?', [$code, $tarunaId]);
+        return $this->row('SELECT b.*, r.name AS room_name, r.floor, t.nim, t.name AS taruna_name, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE b.code = ? AND (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?))', [$code, $tarunaId, $tarunaId]);
     }
 
     public function codeExists(string $code): bool
@@ -61,6 +61,7 @@ class BookingModel extends AppModel
 
     public function remove(int $id): void
     {
+        $this->exec('DELETE FROM cb_booking_members WHERE booking_id = ?', [$id]);
         $this->exec('DELETE FROM cb_bookings WHERE id = ?', [$id]);
     }
 
@@ -115,7 +116,7 @@ class BookingModel extends AppModel
     public function countForTaruna(int $tarunaId, string $tab): int
     {
         [$where] = $this->tabWhere($tab);
-        return (int) $this->val("SELECT COUNT(*) FROM cb_bookings b WHERE b.taruna_id = ? AND $where", [$tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]);
+        return (int) $this->val("SELECT COUNT(*) FROM cb_bookings b WHERE (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?)) AND $where", [$tarunaId, $tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]);
     }
 
     public function listForTaruna(int $tarunaId, string $tab, int $limit, int $offset): array
@@ -123,8 +124,8 @@ class BookingModel extends AppModel
         [$where, $order] = $this->tabWhere($tab);
         return $this->rows(
             "SELECT b.*, r.name AS room_name FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
-             WHERE b.taruna_id = ? AND $where ORDER BY $order LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
-            [$tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]
+             WHERE (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?)) AND $where ORDER BY $order LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
+            [$tarunaId, $tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]
         );
     }
 
@@ -132,9 +133,9 @@ class BookingModel extends AppModel
     {
         return $this->rows(
             "SELECT b.*, r.name AS room_name FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
-             WHERE b.taruna_id = ? AND b.status IN ('pending','approved') AND (b.booking_date > ? OR (b.booking_date = ? AND b.end_time > ?))
+             WHERE (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?)) AND b.status IN ('pending','approved') AND (b.booking_date > ? OR (b.booking_date = ? AND b.end_time > ?))
              ORDER BY b.booking_date, b.start_time LIMIT " . (int) $limit,
-            [$tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]
+            [$tarunaId, $tarunaId, date('Y-m-d'), date('Y-m-d'), date('H:i:s')]
         );
     }
 
@@ -241,6 +242,11 @@ class BookingModel extends AppModel
         return (int) $this->db->insert_id();
     }
 
+    public function setCombined(int $id, int $on, $pid, $sem, $cls, $label): void
+    {
+        $this->exec('UPDATE cb_bookings SET is_combined = ?, combined_program_id = ?, combined_semester = ?, combined_class = ?, combined_label = ? WHERE id = ?', [$on, $pid, $sem, $cls, $label, $id]);
+    }
+
     public function updateBooking(int $id, array $v): void
     {
         $this->exec(
@@ -294,6 +300,78 @@ class BookingModel extends AppModel
         return $this->row(
             'SELECT b.*, r.name AS room_name, t.name AS taruna_name, t.nim FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id WHERE b.id = ?',
             [$id]
+        );
+    }
+
+    /* ---------- Anggota kelas gabungan ---------- */
+
+    /** Akun taruna aktif pada satu kelas (Prodi + Semester + Kelas). */
+    public function accountsForClass(int $programId, int $semester, string $classGroup): array
+    {
+        return $this->rows('SELECT id, name, nim FROM cb_taruna WHERE program_id = ? AND semester = ? AND class_group = ? AND is_active = 1 ORDER BY name', [$programId, $semester, $classGroup]);
+    }
+
+    /**
+     * Simpan anggota booking: pemesan + semua akun taruna dari tiap kelas gabungan (tiket masuk ke akun-akun tersebut).
+     * @param array $items daftar ['program','semester','class'] ; kosong = bukan kelas gabungan.
+     */
+    public function syncMembers(int $bookingId, int $bookerId, array $items): void
+    {
+        $this->exec('DELETE FROM cb_booking_members WHERE booking_id = ?', [$bookingId]);
+        if (! $items) {
+            return;
+        }
+        $pm = new ProgramModel();
+        $booker = $this->row('SELECT program_id, semester, class_group FROM cb_taruna WHERE id = ?', [$bookerId]);
+        $seen = array();
+        foreach ($items as $it) {
+            $label = $pm->programName((int) $it['program']) . ' · Semester ' . (int) $it['semester'] . ' · Kelas ' . $it['class'];
+            foreach ($this->accountsForClass((int) $it['program'], (int) $it['semester'], (string) $it['class']) as $a) {
+                if (isset($seen[$a['id']])) {
+                    continue;
+                }
+                $seen[$a['id']] = 1;
+                $this->exec('INSERT INTO cb_booking_members (booking_id, taruna_id, role, class_label) VALUES (?, ?, ?, ?)', [$bookingId, (int) $a['id'], (int) $a['id'] === $bookerId ? 'pemesan' : 'anggota', $label]);
+            }
+        }
+        if (! isset($seen[$bookerId])) {
+            $this->exec('INSERT INTO cb_booking_members (booking_id, taruna_id, role, class_label) VALUES (?, ?, ?, NULL)', [$bookingId, $bookerId, 'pemesan']);
+        }
+    }
+
+    /** Lampirkan daftar anggota ('members') pada baris booking kelas gabungan (satu query). */
+    public function attachMembers(array $rows): array
+    {
+        $ids = array();
+        foreach ($rows as $r) {
+            if (! empty($r['is_combined'])) {
+                $ids[] = (int) $r['id'];
+            }
+        }
+        if (! $ids) {
+            return $rows;
+        }
+        $m = array();
+        foreach ($this->rows('SELECT m.booking_id, m.role, m.class_label, t.name, t.nim FROM cb_booking_members m JOIN cb_taruna t ON t.id = m.taruna_id WHERE m.booking_id IN (' . implode(',', $ids) . ') ORDER BY t.name') as $x) {
+            $m[(int) $x['booking_id']][] = $x;
+        }
+        foreach ($rows as &$r) {
+            if (! empty($r['is_combined'])) {
+                $r['members'] = $m[(int) $r['id']] ?? array();
+            }
+        }
+        unset($r);
+        return $rows;
+    }
+
+    /** Booking aktif taruna (sebagai pemesan atau anggota gabungan) yang bentrok jam, di ruang mana pun. */
+    public function tarunaBusy(int $tarunaId, string $date, string $start, string $end, ?int $excludeId = null): ?array
+    {
+        return $this->row(
+            "SELECT b.code, b.start_time, b.end_time, b.course_name, r.name AS room_name FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id
+             WHERE (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?)) AND b.booking_date = ? AND b.status IN ('pending','approved')
+               AND b.start_time < ? AND b.end_time > ?" . ($excludeId ? ' AND b.id <> ' . (int) $excludeId : '') . ' LIMIT 1',
+            [$tarunaId, $tarunaId, $date, $end . ':00', $start . ':00']
         );
     }
 }

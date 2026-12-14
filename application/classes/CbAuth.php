@@ -83,6 +83,23 @@ class CbAuth
         self::$taruna = false;
     }
 
+    /** Admin penuh masuk sebagai taruna (sesi admin tetap hidup); booking dianggap dibuat taruna tersebut. */
+    public static function impersonate(array $t, int $adminId): void
+    {
+        get_instance()->session->sess_regenerate(TRUE);
+        get_instance()->session->set_userdata('taruna_id', (int) $t['id']);
+        get_instance()->session->set_userdata('impersonator_id', $adminId);
+        self::$taruna = false;
+        log_message('error', 'IMPERSONATE admin#' . $adminId . ' -> taruna#' . (int) $t['id'] . ' (' . $t['nim'] . ') ip ' . self::ip());
+    }
+
+    public static function impersonating(): bool
+    {
+        $i = (int) get_instance()->session->userdata('impersonator_id');
+        $a = self::admin();
+        return $i > 0 && $a && (int) $a['id'] === $i && Roles::of($a) === Roles::ADMIN;
+    }
+
     public static function loginAdmin(array $a): void
     {
         get_instance()->session->sess_regenerate(TRUE);
@@ -93,7 +110,7 @@ class CbAuth
 
     public static function logoutTaruna(): void
     {
-        get_instance()->session->unset_userdata('taruna_id');
+        get_instance()->session->unset_userdata(array('taruna_id', 'impersonator_id'));
         get_instance()->session->sess_regenerate(TRUE);
         self::$taruna = false;
     }

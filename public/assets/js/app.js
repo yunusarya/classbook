@@ -172,6 +172,43 @@
     if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value && !keep) { input.value = ''; chosen = ''; } }
     validate();
   });
+  // Saran nama saat mengetik (filter laporan): pilih dari daftar atau ketik bebas
+  Array.prototype.forEach.call(document.querySelectorAll('[data-suggest]'), function (box) {
+    var input = box.querySelector('input'), list = box.querySelector('.picker-list'), url = box.getAttribute('data-url');
+    var timer = null, seq = 0, idx = -1;
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); idx = -1; }
+    function render(items) {
+      list.innerHTML = '';
+      if (!items.length) { close(); return; }
+      items.forEach(function (it) { var li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = it.name; list.appendChild(li); });
+      list.hidden = false; input.setAttribute('aria-expanded', 'true'); idx = -1;
+    }
+    function load() {
+      var my = ++seq, v = input.value.trim();
+      if (v.length < 1) { close(); return; }
+      fetch(url + '?q=' + encodeURIComponent(v), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+        .then(function (d) { if (my === seq) { render(d.items || []); } })
+        .catch(function () {});
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(load, 200); });
+    input.addEventListener('keydown', function (e) {
+      var items = list.querySelectorAll('li');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (list.hidden) { return; }
+        e.preventDefault();
+        idx = e.key === 'ArrowDown' ? Math.min(idx + 1, items.length - 1) : Math.max(idx - 1, 0);
+        items.forEach(function (li, i) { li.classList.toggle('active', i === idx); });
+      } else if (e.key === 'Enter' && !list.hidden && idx >= 0 && items[idx]) {
+        e.preventDefault(); input.value = items[idx].textContent; close();
+      } else if (e.key === 'Escape') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) {
+      var li = e.target.closest ? e.target.closest('li') : null;
+      if (li) { e.preventDefault(); input.value = li.textContent; close(); }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
+  });
   // Kelas gabungan: 2-4 baris (Program Studi, Semester, Kelas); baris kosong tidak ikut terkirim
   (function () {
     var cb = document.querySelector('[data-combined-toggle]');

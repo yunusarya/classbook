@@ -116,15 +116,32 @@ class BookingService
             if (! in_array((string) ($d['campus'] ?? ''), campus_options(), true)) {
                 return ['ok' => false, 'error' => 'Pilih kampus (' . implode(' / ', campus_options()) . ').'];
             }
-            if (! empty($d['combined'])) {
-                $ce = self::combinedError((array) ($d['combined_items'] ?? []));
-                if ($ce !== null) {
-                    return ['ok' => false, 'error' => $ce];
-                }
-            }
             $max = (int) setting('max_active_bookings', 3);
             if ($max > 0 && $this->bookings->activeFutureCount((int) $d['taruna_id']) >= $max) {
                 return ['ok' => false, 'error' => 'Anda sudah memiliki ' . $max . ' booking aktif. Batalkan atau tunggu salah satu selesai sebelum memesan lagi.'];
+            }
+        }
+        if (! empty($d['combined'])) {
+            $ce = self::combinedError((array) ($d['combined_items'] ?? []));
+            if ($ce !== null) {
+                return ['ok' => false, 'error' => $ce];
+            }
+        }
+        if (! $admin) {
+            $ids = array((int) $d['taruna_id']);
+            if (! empty($d['combined'])) {
+                foreach ((array) $d['combined_items'] as $it) {
+                    foreach ($this->bookings->accountsForClass((int) $it['program'], (int) $it['semester'], (string) $it['class']) as $acc) {
+                        $ids[] = (int) $acc['id'];
+                    }
+                }
+            }
+            foreach (array_unique($ids) as $tid) {
+                $busy = $this->bookings->tarunaBusy($tid, $d['date'], $d['start'], $d['end']);
+                if ($busy) {
+                    $who = $tid === (int) $d['taruna_id'] ? 'Anda' : 'Salah satu kelas gabungan';
+                    return ['ok' => false, 'error' => $who . ' sudah memiliki booking pada jam yang bersamaan (' . substr($busy['start_time'], 0, 5) . '–' . substr($busy['end_time'], 0, 5) . ', ' . $busy['room_name'] . ($busy['course_name'] ? ', ' . $busy['course_name'] : '') . '). Satu kelas tidak dapat mengikuti dua mata kuliah di jam yang sama.'];
+                }
             }
         }
         $db = get_instance()->db;
@@ -159,18 +176,10 @@ class BookingService
             $lect = trim((string) ($d['lecturer'] ?? ''));
             $course = trim((string) ($d['course'] ?? ''));
             $campus = trim((string) ($d['campus'] ?? ''));
-            $comb = ! $admin && ! empty($d['combined']);
+            $comb = ! empty($d['combined']);
             $cpid = $csem = $cclass = $clabel = null;
             if ($comb) {
-                $items = array_values((array) $d['combined_items']);
-                $cpid = (int) $items[0]['program'];
-                $csem = (int) $items[0]['semester'];
-                $cclass = (string) $items[0]['class'];
-                $parts = array();
-                foreach ($items as $it) {
-                    $parts[] = (new ProgramModel())->programName((int) $it['program']) . ' · Semester ' . (int) $it['semester'] . ' · Kelas ' . $it['class'];
-                }
-                $clabel = str_cut(implode(' + ', $parts), 255);
+                [$cpid, $csem, $cclass, $clabel] = self::combinedColumns((array) $d['combined_items']);
             }
             $id = $this->bookings->insertBooking([
                 $code, (int) $d['taruna_id'], (int) $d['room_id'], $d['date'], $d['start'] . ':00', $d['end'] . ':00',
@@ -179,6 +188,7 @@ class BookingService
                 ($d['admin_note'] ?? '') !== '' ? str_cut((string) $d['admin_note'], 250) : null, $admin ? 1 : 0, $now, $now,
                 $comb ? 1 : 0, $cpid, $csem, $clabel, $cclass,
             ]);
+            $this->bookings->syncMembers((int) $id, (int) $d['taruna_id'], $comb ? (array) $d['combined_items'] : array());
             $db->trans_commit();
             if (! $isPast) {
                 WaCloud::notifyBooking((int) $id);
@@ -198,6 +208,12 @@ class BookingService
         }
         if (trim((string) $d['purpose']) === '') {
             return ['ok' => false, 'error' => 'Keperluan wajib diisi.'];
+        }
+        if (! empty($d['combined'])) {
+            $ce = self::combinedError((array) ($d['combined_items'] ?? []));
+            if ($ce !== null) {
+                return ['ok' => false, 'error' => $ce];
+            }
         }
         $db = get_instance()->db;
         try {
@@ -220,6 +236,18 @@ class BookingService
                 $campus !== '' ? str_cut($campus, 40) : null, $part > 0 ? $part : null, $d['status'],
                 ($d['admin_note'] ?? '') !== '' ? str_cut((string) $d['admin_note'], 250) : null, now_dt(),
             ]);
+            if (array_key_exists('combined', $d)) {
+                if (! empty($d['combined'])) {
+                    [$cp, $cs, $cc, $cl] = self::combinedColumns((array) $d['combined_items']);
+                    $this->bookings->setCombined($id, 1, $cp, $cs, $cc, $cl);
+                } else {
+                    $this->bookings->setCombined($id, 0, null, null, null, null);
+                }
+            }
+            $bk = $this->bookings->byId($id);
+            if ($bk && array_key_exists('combined', $d)) {
+                $this->bookings->syncMembers($id, (int) $bk['taruna_id'], ! empty($d['combined']) ? (array) $d['combined_items'] : array());
+            }
             $db->trans_commit();
             return ['ok' => true];
         } catch (\Throwable $e) {
@@ -305,5 +333,37 @@ class BookingService
             $seen[$k] = 1;
         }
         return null;
+    }
+
+    /** Kolom tabel dari daftar kelas gabungan: [program_id, semester, kelas (pertama), label semua kelas]. */
+    public static function combinedColumns(array $items): array
+    {
+        $items = array_values($items);
+        $pm = new ProgramModel();
+        $parts = array();
+        foreach ($items as $it) {
+            $parts[] = $pm->programName((int) $it['program']) . ' · Semester ' . (int) $it['semester'] . ' · Kelas ' . $it['class'];
+        }
+        return array((int) $items[0]['program'], (int) $items[0]['semester'], (string) $items[0]['class'], str_cut(implode(' + ', $parts), 255));
+    }
+
+    /** Baca kembali label gabungan tersimpan menjadi isian form (untuk edit). */
+    public static function itemsFromLabel(string $label): array
+    {
+        $byName = array();
+        foreach ((new ProgramModel())->active() as $p) {
+            $byName[mb_strtolower($p['name'])] = (int) $p['id'];
+        }
+        $out = array();
+        foreach (explode(' + ', $label) as $part) {
+            $f = array_map('trim', explode('·', $part));
+            $prog = $byName[mb_strtolower($f[0] ?? '')] ?? 0;
+            $sem = isset($f[1]) ? (int) preg_replace('/\D/', '', $f[1]) : 0;
+            $cls = isset($f[2]) ? strtoupper(trim(preg_replace('/^Kelas\s*/i', '', $f[2]))) : '';
+            if ($prog || $sem || $cls !== '') {
+                $out[] = array('program' => $prog, 'semester' => $sem, 'class' => class_group_valid($cls) ? $cls : '');
+            }
+        }
+        return $out;
     }
 }

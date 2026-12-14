@@ -12,6 +12,10 @@
   </nav>
 </div></header>
 <main class="container content">
+<?php if ($t && CbAuth::impersonating()): ?>
+<div class="alert alert-warning no-print"><strong>Mode admin:</strong> Anda masuk sebagai <?= e($t['name']) ?> (<?= e($t['nim']) ?>). Booking yang dibuat tercatat atas nama mahasiswa ini.
+  <form method="post" action="<?= e(url('exit-admin')) ?>" style="display:inline"><?= csrf_field() ?><button class="btn btn-outline btn-sm" type="submit">Kembali ke Admin</button></form></div>
+<?php endif; ?>
 <?= flash_render() ?>
 <?php if ($t && ($pendRep = (new AttendanceModel())->tarunaCountPending((int) $t['id'])) > 0 && ($active ?? '') !== 'attendance'): ?>
 <div class="alert alert-warning"><strong>Laporan kehadiran dosen:</strong> <?= (int) $pendRep ?> kelas menunggu laporan Anda (dosen masuk / tidak masuk / diganti hari lain). <a href="<?= e(url('taruna/attendance')) ?>">Isi sekarang &raquo;</a></div>

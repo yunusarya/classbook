@@ -821,6 +821,28 @@ if (!function_exists('room_assets_html')) {
     }
 }
 
+/** Rincian akun taruna per kelas pada booking kelas gabungan (pemesan ditandai). */
+function combined_accounts(array $b): string
+{
+    if (! isset($b['members'])) {
+        $b['members'] = (new BookingModel())->attachMembers(array($b))[0]['members'] ?? array();
+    }
+    $by = array();
+    foreach ($b['members'] as $m) {
+        $by[(string) ($m['class_label'] ?? '')][] = $m;
+    }
+    $h = '';
+    foreach (explode(' + ', (string) $b['combined_label']) as $lab) {
+        $names = array();
+        foreach (array_slice($by[$lab] ?? array(), 0, 3) as $m) {
+            $names[] = e($m['name']) . ($m['role'] === 'pemesan' ? ' <em>(pemesan)</em>' : '');
+        }
+        $more = count($by[$lab] ?? array()) - 3;
+        $h .= '<br><small class="hint">' . e($lab) . ': ' . ($names ? implode(', ', $names) . ($more > 0 ? ' +' . $more . ' lainnya' : '') : '(belum ada akun)') . '</small>';
+    }
+    return $h;
+}
+
 function combined_badge(array $b, bool $block = true): string
 {
     if (empty($b['is_combined']) || (string) ($b['combined_label'] ?? '') === '') {
@@ -829,6 +851,7 @@ function combined_badge(array $b, bool $block = true): string
     $parts = array_map('e', explode(' + ', (string) $b['combined_label']));
     $t = '<span class="chip chip-gold">Kelas gabungan' . (count($parts) > 1 ? ' (' . count($parts) . ')' : '') . '</span> <small>' . implode('<br>+ ', array_merge(array('') , $parts)) . '</small>';
     $t = str_replace('<small><br>', '<small>', $t);
+    $t .= combined_accounts($b);
     return $block ? '<br>' . $t : $t;
 }
 

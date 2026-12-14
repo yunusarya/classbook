@@ -63,6 +63,7 @@ $route['admin/staf']['get']    = 'admin/auth/staf';
 $route['admin/staf']['post']   = 'admin/auth/staf';
 $route['admin/logout']['post'] = 'admin/auth/logout';
 $route['sso']['get'] = 'sso/admin';
+$route['exit-admin']['post'] = 'auth/exit_impersonation';
 $route['admin']['get'] = 'admin/dashboard/index';
 foreach (array(
 	'bookings'     => 'bookings/index',

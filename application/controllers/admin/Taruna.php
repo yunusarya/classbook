@@ -24,6 +24,15 @@ class Taruna extends Admin_Controller
             $t = $tm->byId($id);
             if (! $t) {
                 flash('error', 'Taruna tidak ditemukan.');
+            } elseif ($action === 'impersonate') {
+                if (Roles::current() !== Roles::ADMIN) {
+                    flash('error', 'Hanya admin penuh yang dapat masuk sebagai mahasiswa.');
+                } elseif (! $t['is_active']) {
+                    flash('error', 'Akun ' . $t['nim'] . ' nonaktif. Aktifkan dahulu.');
+                } else {
+                    CbAuth::impersonate($t, (int) CbAuth::admin()['id']);
+                    return go('taruna');
+                }
             } elseif ($action === 'toggle') {
                 $tm->toggle($id);
                 flash('success', 'Akun ' . $t['nim'] . ($t['is_active'] ? ' dinonaktifkan.' : ' diaktifkan.'));

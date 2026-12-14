@@ -30,7 +30,7 @@
         $msg = 'Halo ' . $b['taruna_name'] . ', terkait booking ' . $b['code'] . ' (' . $b['room_name'] . ', ' . tgl_id($b['booking_date']) . ' ' . hm($b['start_time']) . '–' . hm($b['end_time']) . ') di ' . setting('app_name', 'AMNI ClassBook') . '. Status: ' . status_label($b['status']) . '.';
         $hidden = csrf_field() . '<input type="hidden" name="id" value="' . (int) $b['id'] . '"><input type="hidden" name="qs" value="' . e($curQs) . '">'; ?>
       <tr>
-        <td><strong><?= e($b['code']) ?></strong><?= $b['created_by_admin'] ? '<br><small>input admin</small>' : '' ?></td>
+        <td><strong><?= e($b['code']) ?></strong></td>
         <td class="nowrap"><?= e(tgl_pendek($b['booking_date'])) ?><br><small><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></small></td>
         <td><?= e($b['room_name']) ?></td>
         <td><?= e($b['taruna_name']) ?><br><small><?= e($b['nim']) ?> · <?= e($b['program_name'] ?: '-') ?> · Smt <?= (int) $b['semester'] ?></small></td>
