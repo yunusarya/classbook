@@ -230,11 +230,11 @@
         }
       }
       if (add) { add.disabled = n >= rows.length; }
-      if (del) { del.disabled = n <= 2; }
+      if (del) { del.disabled = n <= 1; }
     }
     cb.addEventListener('change', sync);
     if (add) { add.addEventListener('click', function () { var n = visible(); if (n < rows.length) { rows[n].hidden = false; sync(); } }); }
-    if (del) { del.addEventListener('click', function () { var n = visible(); if (n > 2) { rows[n - 1].hidden = true; var f = rows[n - 1].querySelectorAll('[data-cb-field]'); for (var j = 0; j < f.length; j++) { f[j].value = ''; } sync(); } }); }
+    if (del) { del.addEventListener('click', function () { var n = visible(); if (n > 1) { rows[n - 1].hidden = true; var f = rows[n - 1].querySelectorAll('[data-cb-field]'); for (var j = 0; j < f.length; j++) { f[j].value = ''; } sync(); } }); }
     sync();
   })();
   // Tanggal hh/bb/tttt: ketik manual atau pilih dari kalender; nilai kirim tetap ISO

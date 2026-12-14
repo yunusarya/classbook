@@ -42,10 +42,10 @@
       <div class="hint">Centang bila kelas ini digabung dengan program studi/semester lain.</div>
     </div>
     <div data-combined-box <?= $combined ? '' : 'hidden' ?>>
-      <div class="hint" style="margin-bottom:6px">Isi <strong>2 sampai 4 kelas</strong> yang digabung. Tiap baris: Program Studi, Semester, dan Kelas (A–G).</div>
-      <?php for ($i = 0; $i < 4; $i++): $it = $combItems[$i] ?? ['program' => 0, 'semester' => 0, 'class' => '']; $shown = $i < 2 || ($combined && isset($combItems[$i])); ?>
+      <div class="hint" style="margin-bottom:6px">Isi <strong>1 sampai 4 kelas</strong> yang digabung. Tiap baris: Program Studi, Semester, dan Kelas (A–G).</div>
+      <?php for ($i = 0; $i < 4; $i++): $it = $combItems[$i] ?? ['program' => 0, 'semester' => 0, 'class' => '']; $shown = $i < 1 || ($combined && isset($combItems[$i])); ?>
       <div class="form-grid combined-row" data-combined-row <?= $shown ? '' : 'hidden' ?>>
-        <div class="form-group"><label>Kelas gabungan <?= $i + 1 ?> – Program Studi <?= $i < 2 ? '<span class="req">*</span>' : '' ?></label>
+        <div class="form-group"><label>Kelas gabungan <?= $i + 1 ?> – Program Studi <?= $i < 1 ? '<span class="req">*</span>' : '' ?></label>
           <select name="combined_program[]" data-cb-field>
             <option value="">— Pilih program studi —</option>
             <?php foreach ($programs as $pg): ?><option value="<?= (int) $pg['id'] ?>" <?= (int) $it['program'] === (int) $pg['id'] ? 'selected' : '' ?>><?= e($pg['name']) ?></option><?php endforeach; ?>

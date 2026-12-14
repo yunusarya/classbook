@@ -323,12 +323,12 @@ class BookingService
         return $out;
     }
 
-    /** Validasi kelas gabungan: 2–4 kelas, tiap baris lengkap, tidak boleh kembar. */
+    /** Validasi kelas gabungan: 1–4 kelas, tiap baris lengkap, tidak boleh kembar. */
     public static function combinedError(array $items): ?string
     {
         $n = count($items);
-        if ($n < 2 || $n > self::MAX_COMBINED) {
-            return 'Kelas gabungan: isi minimal 2 dan maksimal ' . self::MAX_COMBINED . ' kelas.';
+        if ($n < 1 || $n > self::MAX_COMBINED) {
+            return 'Kelas gabungan: isi minimal 1 dan maksimal ' . self::MAX_COMBINED . ' kelas.';
         }
         $pm = new ProgramModel();
         $seen = array();

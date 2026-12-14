@@ -118,3 +118,6 @@ v2.35.4
 v2.35.5 (skema v20)
 - Perbaikan error "Terjadi kesalahan saat menyimpan booking" pada kelas gabungan 3-4 kelas (kolom combined_label diperlebar menjadi TEXT). Kegagalan sinkron anggota tidak lagi membatalkan booking.
 - Upgrade: timpa file, hapus writable/install.lock, buka /install sekali (atau jalankan classbook-upgrade-v2.35.5.sql di phpMyAdmin).
+
+v2.35.6
+- Kelas gabungan: isian kelas dimulai dari 1 baris, dapat ditambah (+ Tambah kelas) atau dikurangi (- Kurangi) secara fleksibel hingga maksimal 4 kelas; berlaku di form taruna dan form booking admin.
