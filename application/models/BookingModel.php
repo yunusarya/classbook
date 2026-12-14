@@ -61,7 +61,11 @@ class BookingModel extends AppModel
 
     public function remove(int $id): void
     {
-        $this->exec('DELETE FROM cb_booking_members WHERE booking_id = ?', [$id]);
+        try {
+            $this->exec('DELETE FROM cb_booking_members WHERE booking_id = ?', [$id]);
+        } catch (\Throwable $e) {
+            log_message('error', 'remove members: ' . $e->getMessage());
+        }
         $this->exec('DELETE FROM cb_bookings WHERE id = ?', [$id]);
     }
 

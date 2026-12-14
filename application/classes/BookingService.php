@@ -97,6 +97,16 @@ class BookingService
     }
 
     /** @return array{ok:bool,error?:string,id?:int,code?:string,status?:string} */
+    /** Sinkron anggota kelas gabungan; kegagalan tidak boleh membatalkan booking yang sudah tersimpan. */
+    private function safeSync(int $id, int $bookerId, array $items): void
+    {
+        try {
+            $this->bookings->syncMembers($id, $bookerId, $items);
+        } catch (\Throwable $e) {
+            log_message('error', 'sync_members booking#' . $id . ': ' . $e->getMessage());
+        }
+    }
+
     public function create(array $d, bool $admin = false): array
     {
         $errors = $this->windowErrors($d['date'], $d['start'], $d['end'], $admin);
@@ -188,8 +198,8 @@ class BookingService
                 ($d['admin_note'] ?? '') !== '' ? str_cut((string) $d['admin_note'], 250) : null, $admin ? 1 : 0, $now, $now,
                 $comb ? 1 : 0, $cpid, $csem, $clabel, $cclass,
             ]);
-            $this->bookings->syncMembers((int) $id, (int) $d['taruna_id'], $comb ? (array) $d['combined_items'] : array());
             $db->trans_commit();
+            $this->safeSync((int) $id, (int) $d['taruna_id'], $comb ? (array) $d['combined_items'] : array());
             if (! $isPast) {
                 WaCloud::notifyBooking((int) $id);
             }
@@ -244,11 +254,11 @@ class BookingService
                     $this->bookings->setCombined($id, 0, null, null, null, null);
                 }
             }
+            $db->trans_commit();
             $bk = $this->bookings->byId($id);
             if ($bk && array_key_exists('combined', $d)) {
-                $this->bookings->syncMembers($id, (int) $bk['taruna_id'], ! empty($d['combined']) ? (array) $d['combined_items'] : array());
+                $this->safeSync($id, (int) $bk['taruna_id'], ! empty($d['combined']) ? (array) $d['combined_items'] : array());
             }
-            $db->trans_commit();
             return ['ok' => true];
         } catch (\Throwable $e) {
             $db->trans_rollback();
@@ -344,7 +354,7 @@ class BookingService
         foreach ($items as $it) {
             $parts[] = $pm->programName((int) $it['program']) . ' · Semester ' . (int) $it['semester'] . ' · Kelas ' . $it['class'];
         }
-        return array((int) $items[0]['program'], (int) $items[0]['semester'], (string) $items[0]['class'], str_cut(implode(' + ', $parts), 255));
+        return array((int) $items[0]['program'], (int) $items[0]['semester'], (string) $items[0]['class'], str_cut(implode(' + ', $parts), 700));
     }
 
     /** Baca kembali label gabungan tersimpan menjadi isian form (untuk edit). */

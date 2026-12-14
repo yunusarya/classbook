@@ -105,3 +105,16 @@ v2.35.0 (skema v19)
 
 v2.35.1
 - Laporan (admin dan akademik): kolom filter Dosen menampilkan saran nama dosen otomatis saat diketik.
+
+v2.35.2
+- Warna aksen (kuning) diganti menjadi #D1FF05 Fluorescent Yellow.
+
+v2.35.3
+- Warna utama (sebelumnya maroon) diganti menjadi #D1FF05 Fluorescent Yellow pada sidebar, menu atas, halaman login, tombol, dan tiket. Teks pada area ini memakai warna maroon gelap agar terbaca; tombol aksen/menu aktif memakai maroon.
+
+v2.35.4
+- Warna dikembalikan ke maroon #472f34 dengan aksen kuning (seperti v2.34).
+
+v2.35.5 (skema v20)
+- Perbaikan error "Terjadi kesalahan saat menyimpan booking" pada kelas gabungan 3-4 kelas (kolom combined_label diperlebar menjadi TEXT). Kegagalan sinkron anggota tidak lagi membatalkan booking.
+- Upgrade: timpa file, hapus writable/install.lock, buka /install sekali (atau jalankan classbook-upgrade-v2.35.5.sql di phpMyAdmin).

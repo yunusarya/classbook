@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 19) {
+        if ($ver >= 20) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -184,7 +184,11 @@ class Install extends MY_Controller
         if ($ver < 19) {
             $db->simple_query("CREATE TABLE IF NOT EXISTS cb_booking_members (booking_id INT UNSIGNED NOT NULL, taruna_id INT UNSIGNED NOT NULL, role VARCHAR(10) NOT NULL DEFAULT 'anggota', class_label VARCHAR(160) NULL, PRIMARY KEY (booking_id, taruna_id), KEY idx_bm_taruna (taruna_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
-        $sm->put('schema_version', '19');
+        if ($ver < 20) {
+            $db->simple_query('ALTER TABLE cb_bookings MODIFY combined_label TEXT NULL');
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_booking_members (booking_id INT UNSIGNED NOT NULL, taruna_id INT UNSIGNED NOT NULL, role VARCHAR(10) NOT NULL DEFAULT 'anggota', class_label VARCHAR(160) NULL, PRIMARY KEY (booking_id, taruna_id), KEY idx_bm_taruna (taruna_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
+        $sm->put('schema_version', '20');
         (new LecturerModel())->seedIfEmpty();
     }
 
