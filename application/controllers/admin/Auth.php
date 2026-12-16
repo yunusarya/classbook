@@ -44,7 +44,7 @@ class Auth extends MY_Controller
                 if ($a && $ok) {
                     CbAuth::cleared($ident);
                     CbAuth::loginAdmin($a);
-                    return go(Roles::landing(Roles::of($a)));
+                    return go(Roles::landing(Roles::of($a), $a));
                 }
                 CbAuth::failed($ident);
                 $error = 'Username atau password salah.';

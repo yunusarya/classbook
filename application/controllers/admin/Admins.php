@@ -38,6 +38,15 @@ class Admins extends Admin_Controller
                 }
                 return go('admin/admins');
             }
+            if ($action === 'perms') {
+                if (! $target || Roles::of($target) === Roles::ADMIN) {
+                    flash('error', 'Hak akses hanya dapat diatur untuk akun staf.');
+                } else {
+                    $am->setPerms($id, Roles::cleanPerms($this->input->post('perms')));
+                    flash('success', 'Hak akses "' . $target['username'] . '" diperbarui.');
+                }
+                return go('admin/admins');
+            }
             if ($action === 'add') {
                 if (! Roles::valid($role)) {
                     $errors[] = 'Peran tidak valid.';
@@ -56,7 +65,7 @@ class Admins extends Admin_Controller
                     $errors[] = 'Password 8–64 karakter.';
                 }
                 if (! $errors) {
-                    $am->create($username, $name, $pass, $role);
+                    $am->create($username, $name, $pass, $role, $role === Roles::ADMIN ? null : Roles::cleanPerms($this->input->post('perms')));
                     flash('success', 'Akun "' . $username . '" (' . Roles::label($role) . ') ditambahkan.');
                     return go('admin/admins');
                 }

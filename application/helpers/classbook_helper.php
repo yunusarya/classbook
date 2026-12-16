@@ -592,6 +592,24 @@ function can_edit(): bool
     return Roles::canEdit();
 }
 
+/** Apakah akun panel yang sedang login memiliki hak akses tertentu (mis. 'booking_edit'). */
+function can_do(string $key): bool
+{
+    return Roles::has($key);
+}
+
+/** Tabel kotak centang hak akses: baris = fitur, kolom = Lihat / Edit. */
+function perm_grid(array $sel, string $idp = 'p'): string
+{
+    $h = '<table class="table perm-grid"><thead><tr><th>Fitur</th><th>Lihat</th><th>Edit</th></tr></thead><tbody>';
+    foreach (Roles::features() as $f => $def) {
+        $h .= '<tr><td>' . e($def[0]) . '</td>';
+        $h .= '<td><label class="check"><input type="checkbox" name="perms[]" value="' . $f . '_view" data-perm-view="' . e($idp . $f) . '"' . (in_array($f . '_view', $sel, true) ? ' checked' : '') . '> lihat</label></td>';
+        $h .= '<td>' . ($def[1] ? '<label class="check"><input type="checkbox" name="perms[]" value="' . $f . '_edit" data-perm-edit="' . e($idp . $f) . '"' . (in_array($f . '_edit', $sel, true) ? ' checked' : '') . '> edit</label>' : '<span class="hint">&ndash;</span>') . '</td></tr>';
+    }
+    return $h . '</tbody></table>';
+}
+
 function nav_items(string $area): array
 {
     if ($area === 'admin') {

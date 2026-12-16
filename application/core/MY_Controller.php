@@ -93,11 +93,11 @@ class Admin_Controller extends MY_Controller
 		if ($role !== Roles::ADMIN) { // akun lihat-saja: hanya GET pada halaman yang diizinkan
 			$class = $this->router->class;
 			$method = $this->router->method;
-			if ($this->input->method(TRUE) !== 'GET' || ! Roles::allows($role, $class, $method)) {
-				if (strtolower($class) === 'dashboard') {
+			if (! Roles::permit(CbAuth::admin(), $class, $method, $this->input->method(TRUE) === 'GET')) {
+				if (strtolower($class) === 'dashboard' && Roles::landing($role) !== 'admin') {
 					go(Roles::landing($role));
 				}
-				show_error('Akses ditolak. Akun Anda hanya dapat melihat data pada menu yang tersedia.', 403);
+				show_error('Akses ditolak. Akun Anda tidak memiliki hak akses untuk halaman atau tindakan ini.', 403);
 			}
 		}
 	}

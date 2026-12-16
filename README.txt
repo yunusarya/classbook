@@ -121,3 +121,7 @@ v2.35.5 (skema v20)
 
 v2.35.6
 - Kelas gabungan: isian kelas dimulai dari 1 baris, dapat ditambah (+ Tambah kelas) atau dikurangi (- Kurangi) secara fleksibel hingga maksimal 4 kelas; berlaku di form taruna dan form booking admin.
+
+v2.36.0 (skema v21)
+- Menu Akun Admin: kotak centang hak akses per akun staf (lihat/edit Data Booking, Jadwal Ruang, Laporan Kerusakan, Data Taruna; lihat Laporan Dosen dan Laporan). Peran baru "Staf (hak akses kustom)"; akun Akademik/Rumah Tangga lama memakai hak bawaan sampai hak aksesnya disimpan.
+- Kolom baru cb_admins.permissions. Upgrade: timpa file, hapus writable/install.lock, buka /install sekali (atau jalankan classbook-upgrade-v2.36.sql).

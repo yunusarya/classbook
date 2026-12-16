@@ -265,3 +265,4 @@ label.check{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
 .dmy-btn{border:1px solid #d9c9cb;background:#fff;border-radius:6px;padding:5px 8px;cursor:pointer;font-size:14px;line-height:1}
 
 .check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.check-card{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9c9cb;border-radius:8px;padding:9px 11px;cursor:pointer;margin:0}.check-card:has(input:checked){border-color:#f2b705;background:#fff8e1}
+.perm-grid{margin:6px 0;max-width:420px}.perm-grid th,.perm-grid td{padding:6px 10px}.perm-box summary{cursor:pointer;color:var(--navy);font-weight:600}.perm-box[open]{min-width:300px}

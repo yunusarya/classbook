@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS cb_admins (
   created_at DATETIME NOT NULL,
   last_login DATETIME NULL,
   role VARCHAR(20) NOT NULL DEFAULT 'admin',
+  permissions TEXT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_admin_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -261,7 +262,7 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '20');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '21');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

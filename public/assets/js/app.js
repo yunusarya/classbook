@@ -209,6 +209,18 @@
     });
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
   });
+  // Hak akses: mencentang Edit otomatis mencentang Lihat; menghapus Lihat menghapus Edit
+  document.addEventListener('change', function (e) {
+    var t = e.target, g, box;
+    if (!t || !t.hasAttribute) { return; }
+    if (t.hasAttribute('data-perm-edit') && t.checked) {
+      g = t.getAttribute('data-perm-edit'); box = document.querySelector('[data-perm-view="' + g + '"]');
+      if (box) { box.checked = true; }
+    } else if (t.hasAttribute('data-perm-view') && !t.checked) {
+      g = t.getAttribute('data-perm-view'); box = document.querySelector('[data-perm-edit="' + g + '"]');
+      if (box) { box.checked = false; }
+    }
+  });
   // Kelas gabungan: 2-4 baris (Program Studi, Semester, Kelas); baris kosong tidak ikut terkirim
   (function () {
     var cb = document.querySelector('[data-combined-toggle]');
