@@ -21,7 +21,7 @@
 
 <div class="card">
   <div class="card-head"><h2><?= number_format($total, 0, ',', '.') ?> booking</h2>
-    <a class="btn btn-gold btn-sm" href="<?= e(url('admin/booking_form.php')) ?>">+ Buat Booking Manual</a></div>
+    <?php if (can_do('booking_edit')): ?><a class="btn btn-gold btn-sm" href="<?= e(url('admin/booking_form.php')) ?>">+ Buat Booking Manual</a><?php endif; ?></div>
   <?php if (!$rows): ?><div class="empty">Tidak ada booking yang sesuai filter.</div><?php else: ?>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>Kode</th><th>Tanggal &amp; Jam</th><th>Ruang</th><th>Peminjam</th><th>Kampus · Mata Kuliah / Dosen</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -38,16 +38,18 @@
         <td><?= e(str_cut($b['purpose'], 50)) ?><?= $b['participants'] ? '<br><small>' . (int) $b['participants'] . ' peserta</small>' : '' ?></td>
         <td><?= status_badge($b['status']) ?></td>
         <td><div class="actions">
+          <?php if (can_do('booking_edit')): ?>
           <?php if ($b['status'] === 'pending'): ?>
             <form method="post"><?= $hidden ?><input type="hidden" name="action" value="approve"><button class="btn btn-ok btn-sm">Setujui</button></form>
             <form method="post" data-confirm="Tolak booking <?= e($b['code']) ?>?"><?= $hidden ?><input type="hidden" name="action" value="reject"><button class="btn btn-danger btn-sm">Tolak</button></form>
           <?php elseif ($b['status'] === 'approved'): ?>
             <form method="post" data-confirm="Batalkan booking <?= e($b['code']) ?>?"><?= $hidden ?><input type="hidden" name="action" value="cancel"><button class="btn btn-danger btn-sm">Batalkan</button></form>
           <?php endif; ?>
+          <?php endif; ?>
           <?php if (in_array($b['status'], ['pending', 'approved'], true) && can_do('booking_edit')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_room.php?id=' . (int) $b['id'])) ?>">Ganti Ruang</a><?php endif; ?>
-          <a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_form.php?id=' . (int) $b['id'])) ?>">Edit</a>
+          <?php if (can_do('booking_edit')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_form.php?id=' . (int) $b['id'])) ?>">Edit</a><?php endif; ?>
           <?= wa_icon_button($b['whatsapp'], $msg, 'Kirim WhatsApp ke ' . $b['taruna_name']) ?>
-          <form method="post" data-confirm="Hapus permanen booking <?= e($b['code']) ?>? Tindakan ini tidak dapat dibatalkan."><?= $hidden ?><input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm">Hapus</button></form>
+          <?php if (can_do('booking_edit')): ?><form method="post" data-confirm="Hapus permanen booking <?= e($b['code']) ?>? Tindakan ini tidak dapat dibatalkan."><?= $hidden ?><input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm">Hapus</button></form><?php endif; ?>
         </div></td>
       </tr>
     <?php endforeach; ?>

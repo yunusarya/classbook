@@ -41,10 +41,10 @@ class Roles
     public static function preset(string $role): array
     {
         if ($role === self::AKADEMIK) {
-            return array('schedule_view', 'attrecap_view', 'report_view', 'taruna_view');
+            return array('booking_view', 'schedule_view', 'attrecap_view', 'report_view', 'taruna_view');
         }
         if ($role === self::RT) {
-            return array('dashboard_view', 'schedule_view', 'damage_view', 'taruna_view');
+            return array('dashboard_view', 'booking_view', 'schedule_view', 'damage_view', 'taruna_view');
         }
         return array();
     }

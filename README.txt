@@ -143,3 +143,9 @@ v2.38.0 - Klik nama peminjam membuka detail peminjam
   kini berupa tautan ke halaman detail: identitas peminjam (NIM, prodi, kelas, semester, WA) dan detail booking.
 - Tersedia untuk admin/staf (admin/booking_detail), taruna (taruna/detail), dan dosen (dosen/detail); hanya baca.
 - Tidak ada perubahan database.
+
+v2.38.1 - Data Booking lihat-saja untuk BAAK dan Rumah Tangga
+- Menu Data Booking dapat dilihat akun dengan hak "Lihat data booking" tanpa tombol Setujui/Tolak/Batalkan/Ganti Ruang/Edit/Hapus dan
+  tanpa "+ Buat Booking Manual" (tombol disembunyikan; permintaan ubah data ditolak server). Ikon WhatsApp tetap ada.
+- Akun Akademik dan Rumah Tangga bawaan (belum diatur manual) otomatis mendapat "Lihat data booking".
+  Akun yang sudah diatur manual: centang "Lihat data booking" di menu Akun Admin. Tidak ada perubahan database.
