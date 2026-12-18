@@ -711,7 +711,7 @@ function cf_posted(array $f, array $fallback = []): string
 }
 
 /** Tabel jadwal ruang. $rooms & $bookings disiapkan Controller/Model. */
-function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false, bool $isAdmin = false): string
+function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false, bool $isAdmin = false, string $area = ''): string
 {
     if (! $rooms) {
         return '<div class="empty">Belum ada ruang kelas aktif.</div>';
@@ -761,7 +761,7 @@ function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false
             }
             $label = $showWho ? $hit['taruna_name'] . ($isAdmin ? ' (' . $hit['nim'] . ')' : '') : 'Terpakai';
             $tip = hm($hit['start_time']) . '–' . hm($hit['end_time']) . ($showWho ? ' · ' . $hit['taruna_name'] . ' · ' . trim(($hit['course_name'] ? $hit['course_name'] . ' - ' . $hit['lecturer_name'] . ' | ' : '') . $hit['purpose']) : '');
-            $h .= '<td class="' . ($hit['status'] === 'pending' ? 'busy pending' : 'busy') . '" colspan="' . $span . '" title="' . e($tip) . '"><span>' . e($label) . '</span></td>';
+            $h .= '<td class="' . ($hit['status'] === 'pending' ? 'busy pending' : 'busy') . '" colspan="' . $span . '" title="' . e($tip) . '"><span>' . ($showWho && $area !== '' ? borrower_link($hit, $area, $label) : e($label)) . '</span></td>';
             $c += $span;
         }
         $h .= '</tr>';
@@ -894,3 +894,52 @@ function room_change_form(array $b, array $free, string $back): string
         . '<div class="flex"><button class="btn" type="submit">Simpan Perubahan Ruang</button><a class="btn btn-outline" href="' . e(url($back)) . '">Batal</a></div></form></div>';
 }
 
+/** Tautan ke halaman detail peminjam. $area: admin | taruna | dosen. */
+function borrower_link(array $b, string $area, ?string $label = null): string
+{
+    $paths = array('admin' => 'admin/booking_detail?id=', 'taruna' => 'taruna/detail?id=', 'dosen' => 'dosen/detail?id=');
+    $name = $label ?? (string) ($b['taruna_name'] ?? '');
+    if (! isset($paths[$area]) || empty($b['id'])) {
+        return e($name);
+    }
+    return '<a class="borrower-link" href="' . e(url($paths[$area] . (int) $b['id'])) . '" title="Lihat detail peminjam">' . e($name) . '</a>';
+}
+
+/** Halaman detail peminjam + booking (hanya baca). */
+function booking_detail_html(array $b, string $area, ?array $me = null): string
+{
+    if ($area === 'admin') {
+        $wa = wa_booking_admin_button($b);
+    } elseif ($area === 'dosen') {
+        $wa = wa_dosen_taruna_button($b);
+    } else {
+        $wa = $me ? wa_peer_button($me, $b) : '';
+    }
+    $row = static function ($k, $v) {
+        return '<dt>' . e($k) . '</dt><dd>' . $v . '</dd>';
+    };
+    $o = '<div class="card"><div class="card-head"><h2>Detail Peminjam</h2>' . status_badge($b['status']) . '</div><dl class="kv">';
+    $o .= $row('Nama', '<strong>' . e($b['taruna_name']) . '</strong> ' . $wa);
+    $o .= $row('NIM', e($b['nim']));
+    $o .= $row('Program Studi / Kelas / Semester', e($b['program_name'] ?: '-') . ' / ' . e($b['class_group'] ?: '-') . ' / ' . (int) $b['semester']);
+    $o .= '</dl></div><div class="card"><h3>Detail Booking</h3><dl class="kv">';
+    $o .= $row('Kode', e($b['code']));
+    $o .= $row('Ruang', e($b['room_name']) . ($b['floor'] !== null ? ' · Lantai ' . (int) $b['floor'] : ''));
+    $o .= $row('Tanggal', e(tgl_id($b['booking_date'])));
+    $o .= $row('Jam', e(hm($b['start_time'])) . ' – ' . e(hm($b['end_time'])));
+    $o .= $row('Kampus', e($b['campus'] ?: '-'));
+    $o .= $row('Mata Kuliah', e($b['course_name'] ?: '-') . (! empty($b['is_combined']) ? combined_badge($b) : ''));
+    $o .= $row('Dosen', e($b['lecturer_name'] ?: '-') . ($b['lecturer_name'] ? ' ' . wa_lecturer_button($b, 'admin') : ''));
+    if (! empty($b['is_combined'])) {
+        $o .= $row('Kelas Gabungan', e($b['combined_label']) . combined_accounts($b));
+    }
+    $o .= $row('Keperluan', e($b['purpose']));
+    if ($b['participants']) {
+        $o .= $row('Peserta', (int) $b['participants'] . ' orang');
+    }
+    if ($area === 'admin' && $b['admin_note']) {
+        $o .= $row('Catatan admin', e($b['admin_note']));
+    }
+    $back = array('admin' => 'admin/schedule', 'taruna' => 'taruna/schedule', 'dosen' => 'dosen/schedule')[$area] ?? '';
+    return $o . '</dl></div><p><a class="btn btn-outline" href="' . e(url($back . '?date=' . $b['booking_date'])) . '">&laquo; Kembali ke jadwal</a></p>';
+}

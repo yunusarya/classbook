@@ -27,6 +27,13 @@ class BookingModel extends AppModel
         return $this->row('SELECT b.*, r.name AS room_name, r.floor, t.nim, t.name AS taruna_name, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE b.code = ? AND (b.taruna_id = ? OR b.id IN (SELECT m.booking_id FROM cb_booking_members m WHERE m.taruna_id = ?))', [$code, $tarunaId, $tarunaId]);
     }
 
+    /** Detail satu booking beserta data peminjam (untuk halaman detail peminjam). */
+    public function detail(int $id): ?array
+    {
+        $b = $this->row('SELECT b.*, r.name AS room_name, r.floor, t.nim, t.name AS taruna_name, t.whatsapp, t.semester, t.class_group, p.name AS program_name, (SELECT l.whatsapp FROM cb_lecturers l WHERE l.name = b.lecturer_name LIMIT 1) AS lecturer_wa FROM cb_bookings b JOIN cb_rooms r ON r.id = b.room_id JOIN cb_taruna t ON t.id = b.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE b.id = ?', [$id]);
+        return $b ?: null;
+    }
+
     public function codeExists(string $code): bool
     {
         return (bool) $this->val('SELECT id FROM cb_bookings WHERE code = ?', [$code]);

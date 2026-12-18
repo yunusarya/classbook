@@ -137,3 +137,9 @@ v2.37.1 - Hak akses "Dashboard Analitik"
   ke akun Rumah Tangga, BAAK/Akademik, atau staf lain tanpa membuka halaman Laporan.
 - Akun yang sudah memiliki "Laporan" tetap dapat melihat dashboard. Akun Rumah Tangga bawaan (belum diatur manual) otomatis dapat melihat dashboard.
 - Tautan di dashboard yang menuju halaman tanpa hak akses disembunyikan. Tidak ada perubahan database.
+
+v2.38.0 - Klik nama peminjam membuka detail peminjam
+- Di jadwal ruang (grid dan daftar), dashboard, Data Booking (admin), dan jadwal/dashboard/mengajar dosen, nama peminjam
+  kini berupa tautan ke halaman detail: identitas peminjam (NIM, prodi, kelas, semester, WA) dan detail booking.
+- Tersedia untuk admin/staf (admin/booking_detail), taruna (taruna/detail), dan dosen (dosen/detail); hanya baca.
+- Tidak ada perubahan database.

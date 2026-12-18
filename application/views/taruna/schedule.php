@@ -25,7 +25,7 @@
   <div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Mata Kuliah</th><th>Dosen</th><th>Keperluan</th><th>Status</th></tr></thead><tbody>
   <?php foreach ($found as $b): $mine = (int) $b['taruna_id'] === (int) $me['id']; ?>
     <tr><td class="nowrap"><a href="<?= e(url('taruna/schedule.php?date=' . $b['booking_date'])) ?>"><?= e(tgl_pendek($b['booking_date'])) ?></a></td><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= (!$mine ? wa_peer_button($me, $b) : '') ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b) ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td></tr>
+      <td><?= borrower_link($b, 'taruna') ?> <small>(<?= e($b['nim']) ?>)</small> <?= (!$mine ? wa_peer_button($me, $b) : '') ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b) ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td></tr>
   <?php endforeach; ?></tbody></table></div>
   <?php endif; ?>
 </div>
@@ -42,7 +42,7 @@
         <tr>
           <td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td>
           <td><?= e($b['room_name']) ?></td>
-          <td><?= e($b['taruna_name']) ?><?= $mine ? ' <span class="badge badge-info">Anda</span>' : '' ?><br>
+          <td><?= borrower_link($b, 'taruna') ?><?= $mine ? ' <span class="badge badge-info">Anda</span>' : '' ?><br>
             <small><?= e($b['program_name'] ?: '-') ?> · Semester <?= (int) $b['semester'] ?></small></td>
           <td><?= $mine ? '<small>-</small>' : (wa_peer_button($me, $b) ?: '<small>-</small>') ?></td>
           <td><?= e($b['campus'] ?: '-') ?></td>

@@ -25,7 +25,7 @@
   <div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Mata Kuliah</th><th>Dosen</th><th>Keperluan</th><th>Status</th></tr></thead><tbody>
   <?php foreach ($found as $b): ?>
     <tr><td class="nowrap"><a href="<?= e(url('admin/schedule.php?date=' . $b['booking_date'])) ?>"><?= e(tgl_pendek($b['booking_date'])) ?></a></td><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_booking_admin_button($b) ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b, 'admin') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td></tr>
+      <td><?= borrower_link($b, 'admin') ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_booking_admin_button($b) ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b, 'admin') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td></tr>
   <?php endforeach; ?></tbody></table></div>
   <?php endif; ?>
 </div>
@@ -36,7 +36,7 @@
   <div class="table-wrap"><table class="table"><thead><tr><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Kampus</th><th>Mata Kuliah</th><th>Dosen</th><th>Keperluan</th><th>Status</th><?php if (can_do('schedule_edit')): ?><th></th><?php endif; ?></tr></thead><tbody>
   <?php foreach ($list as $b): ?>
     <tr><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_booking_admin_button($b) ?></td><td><?= e($b['campus'] ?: '-') ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b, 'admin') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td>
+      <td><?= borrower_link($b, 'admin') ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_booking_admin_button($b) ?></td><td><?= e($b['campus'] ?: '-') ?></td><td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td><td><?= e($b['lecturer_name'] ?: '-') ?> <?= wa_lecturer_button($b, 'admin') ?></td><td><?= e(str_cut($b['purpose'], 60)) ?></td><td><?= status_badge($b['status']) ?></td>
       <?php if (can_do('schedule_edit')): ?><td><a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_form.php?id=' . (int) $b['id'])) ?>">Edit</a></td><?php endif; ?></tr>
   <?php endforeach; ?></tbody></table></div>
   <?php endif; ?>

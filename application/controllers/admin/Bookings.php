@@ -54,6 +54,16 @@ class Bookings extends Admin_Controller
         ]);
     }
 
+    public function detail()
+    {
+        $b = (new BookingModel())->detail((int) get_str('id'));
+        if (! $b) {
+            flash('error', 'Data booking tidak ditemukan.');
+            return go('admin/schedule');
+        }
+        return $this->page('admin/booking_detail', ['title' => 'Detail Peminjam', 'active' => 'schedule', 'b' => $b]);
+    }
+
     public function room()
     {
         $bm = new BookingModel();

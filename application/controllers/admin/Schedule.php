@@ -15,7 +15,7 @@ class Schedule extends Admin_Controller
         return $this->page('admin/schedule', [
             'title' => 'Jadwal Ruang', 'active' => 'schedule', 'date' => $date,
             'prev' => date('Y-m-d', strtotime($date . ' -1 day')), 'next' => date('Y-m-d', strtotime($date . ' +1 day')),
-            'q' => $q, 'found' => $found, 'list' => $list, 'grid' => schedule_grid_html((new RoomModel())->activeList(), $list, true, true),
+            'q' => $q, 'found' => $found, 'list' => $list, 'grid' => schedule_grid_html((new RoomModel())->activeList(), $list, true, true, 'admin'),
         ]);
     }
 }

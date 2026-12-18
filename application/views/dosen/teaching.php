@@ -16,7 +16,7 @@
       <td><?= e($b['room_name']) ?><?= $b['campus'] ? '<br><small>' . e($b['campus']) . '</small>' : '' ?></td>
       <td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td>
       <td><small><?= e($b['program_name'] ?: '-') ?> · Sem. <?= (int) $b['semester'] ?><?= $b['class_group'] ? ' · ' . e($b['class_group']) : '' ?></small></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_dosen_taruna_button($b) ?></td>
+      <td><?= borrower_link($b, 'dosen') ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_dosen_taruna_button($b) ?></td>
       <td><?php if ($hist): ?><?= $b['attendance'] ? '<span class="badge badge-' . ($b['attendance'] === 'hadir' ? 'ok' : ($b['attendance'] === 'tidak_hadir' ? 'danger' : 'warn')) . '">' . e(AttendanceModel::label($b['attendance'])) . '</span>' : '<span class="badge badge-muted">Belum dicek</span>' ?><?= $b['attendance_note'] ? '<br><small>' . e($b['attendance_note']) . '</small>' : '' ?><?php else: ?><?= status_badge($b['status']) ?><?php endif; ?></td></tr>
   <?php endforeach; ?></tbody></table></div>
   <?= pager_html($pg) ?>

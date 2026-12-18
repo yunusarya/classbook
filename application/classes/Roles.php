@@ -91,6 +91,7 @@ class Roles
     private static $pages = array(
         'dashboard/index'        => array('dashboard_view|report_view', null),
         'bookings/index'         => array('booking_view', 'booking_edit'),
+        'bookings/detail'        => array('booking_view|schedule_view|dashboard_view|report_view', null),
         'bookings/room'          => array('booking_edit', 'booking_edit'),
         'bookings/form'          => array('booking_edit|schedule_edit', 'booking_edit|schedule_edit'),
         'schedule/index'         => array('schedule_view', 'schedule_edit'),

@@ -15,7 +15,7 @@
   <?php foreach ($next as $b): ?>
     <tr><td class="nowrap"><?= e(tgl_id($b['booking_date'])) ?></td><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?><?= $b['campus'] ? '<br><small>' . e($b['campus']) . '</small>' : '' ?></td>
       <td><?= e($b['course_name'] ?: '-') ?><?= combined_badge($b) ?></td>
-      <td><?= e($b['taruna_name']) ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_dosen_taruna_button($b) ?></td></tr>
+      <td><?= borrower_link($b, 'dosen') ?> <small>(<?= e($b['nim']) ?>)</small> <?= wa_dosen_taruna_button($b) ?></td></tr>
   <?php endforeach; ?></tbody></table></div>
   <p><a class="btn btn-outline btn-sm" href="<?= e(url('dosen/teaching')) ?>">Lihat semua jadwal &raquo;</a></p>
   <?php endif; ?>

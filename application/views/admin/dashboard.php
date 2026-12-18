@@ -62,7 +62,7 @@
       <div class="table-wrap"><table class="table"><thead><tr><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Status</th></tr></thead><tbody>
       <?php foreach ($todayList as $b): ?>
         <tr><td class="nowrap"><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></td><td><?= e($b['room_name']) ?></td>
-            <td><?= e($b['taruna_name']) ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td><td><?= status_badge($b['status']) ?></td></tr>
+            <td><?= borrower_link($b, 'admin') ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td><td><?= status_badge($b['status']) ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
   </div>
@@ -72,7 +72,7 @@
       <div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Ruang</th><th>Peminjam</th><th></th></tr></thead><tbody>
       <?php foreach ($pendingList as $b): ?>
         <tr><td class="nowrap"><?= e(tgl_pendek($b['booking_date'])) ?><br><small><?= e(hm($b['start_time'])) ?>–<?= e(hm($b['end_time'])) ?></small></td>
-            <td><?= e($b['room_name']) ?></td><td><?= e($b['taruna_name']) ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td>
+            <td><?= e($b['room_name']) ?></td><td><?= borrower_link($b, 'admin') ?> <?= wa_booking_admin_button($b) ?><br><small><?= e($b['nim']) ?></small></td>
             <td class="actions">
               <form method="post" action="<?= e(url('admin/bookings.php')) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>"><input type="hidden" name="back" value="admin/index.php"><button class="btn btn-ok btn-sm">Setujui</button></form>
               <form method="post" action="<?= e(url('admin/bookings.php')) ?>" data-confirm="Tolak booking ini?"><?= csrf_field() ?><input type="hidden" name="action" value="reject"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>"><input type="hidden" name="back" value="admin/index.php"><button class="btn btn-danger btn-sm">Tolak</button></form>
