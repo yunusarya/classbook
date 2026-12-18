@@ -54,6 +54,27 @@ class Bookings extends Admin_Controller
         ]);
     }
 
+    public function room()
+    {
+        $bm = new BookingModel();
+        $svc = new BookingService();
+        $id = (int) (is_post() ? post('id') : get_str('id'));
+        $b = $bm->byId($id);
+        if (! $b || ! in_array($b['status'], ['pending', 'approved'], true)) {
+            flash('error', 'Booking tidak ditemukan atau tidak dapat diubah.');
+            return go('admin/bookings');
+        }
+        if (is_post()) {
+            $r = $svc->changeRoom($id, (int) post('room_id'));
+            flash($r['ok'] ? 'success' : 'error', $r['ok'] ? 'Ruang booking ' . $b['code'] . ' diganti ke ' . $r['room'] . '.' : $r['error']);
+            return go('admin/bookings');
+        }
+        $b = $bm->byIdWithTaruna($id) ?: $b;
+        $rm = (new RoomModel())->byId((int) $b['room_id']);
+        $b['room_name'] = $rm ? (string) $rm['name'] : '-';
+        return $this->page('admin/booking_room', ['title' => 'Ganti Ruang', 'active' => 'bookings', 'b' => $b, 'free' => $svc->freeRoomsFor($b)]);
+    }
+
     public function form()
     {
         $bm = new BookingModel();

@@ -873,3 +873,24 @@ function combined_badge(array $b, bool $block = true): string
     return $block ? '<br>' . $t : $t;
 }
 
+/** Formulir Ganti Ruang (dipakai halaman taruna dan admin). */
+function room_change_form(array $b, array $free, string $back): string
+{
+    $o = '<div class="card"><dl class="kv">'
+        . '<dt>Kode</dt><dd>' . e($b['code']) . '</dd>'
+        . '<dt>Tanggal</dt><dd>' . e(tgl_id($b['booking_date'])) . '</dd>'
+        . '<dt>Jam</dt><dd>' . e(hm($b['start_time'])) . '–' . e(hm($b['end_time'])) . '</dd>'
+        . '<dt>Ruang saat ini</dt><dd><strong>' . e($b['room_name']) . '</strong></dd></dl>';
+    if (! $free) {
+        return $o . '<p class="hint">Tidak ada ruang lain yang kosong pada tanggal dan jam tersebut.</p><a class="btn btn-outline" href="' . e(url($back)) . '">Kembali</a></div>';
+    }
+    $o .= '<form method="post">' . csrf_field() . '<input type="hidden" name="id" value="' . (int) $b['id'] . '">'
+        . '<div class="form-group"><label>Pindah ke ruang (hanya ruang yang kosong pada jam ini)</label><select name="room_id" required>'
+        . '<option value="">-- Pilih ruang --</option>';
+    foreach ($free as $r) {
+        $o .= '<option value="' . (int) $r['id'] . '">' . e($r['name']) . ((int) $r['capacity'] > 0 ? ' (kapasitas ' . (int) $r['capacity'] . ')' : '') . '</option>';
+    }
+    return $o . '</select></div><p class="hint">Hanya ruangan yang diganti; tanggal, jam, dan data lain tidak berubah.</p>'
+        . '<div class="flex"><button class="btn" type="submit">Simpan Perubahan Ruang</button><a class="btn btn-outline" href="' . e(url($back)) . '">Batal</a></div></form></div>';
+}
+

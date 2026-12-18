@@ -44,6 +44,7 @@
           <?php elseif ($b['status'] === 'approved'): ?>
             <form method="post" data-confirm="Batalkan booking <?= e($b['code']) ?>?"><?= $hidden ?><input type="hidden" name="action" value="cancel"><button class="btn btn-danger btn-sm">Batalkan</button></form>
           <?php endif; ?>
+          <?php if (in_array($b['status'], ['pending', 'approved'], true) && can_do('booking_edit')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_room.php?id=' . (int) $b['id'])) ?>">Ganti Ruang</a><?php endif; ?>
           <a class="btn btn-outline btn-sm" href="<?= e(url('admin/booking_form.php?id=' . (int) $b['id'])) ?>">Edit</a>
           <?= wa_icon_button($b['whatsapp'], $msg, 'Kirim WhatsApp ke ' . $b['taruna_name']) ?>
           <form method="post" data-confirm="Hapus permanen booking <?= e($b['code']) ?>? Tindakan ini tidak dapat dibatalkan."><?= $hidden ?><input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm">Hapus</button></form>

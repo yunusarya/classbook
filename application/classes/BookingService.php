@@ -267,6 +267,63 @@ class BookingService
         }
     }
 
+    /** Ruang kosong pada tanggal & jam booking (selain ruang sekarang), untuk fitur Ganti Ruang. */
+    public function freeRoomsFor(array $b): array
+    {
+        $rooms = $this->roomsWithAvailability($b['booking_date'], hm($b['start_time']), hm($b['end_time']), (int) $b['participants'], (string) ($b['campus'] ?? ''));
+        $out = [];
+        foreach ($rooms as $r) {
+            if ((int) $r['id'] === (int) $b['room_id'] || $r['conflict'] || $r['too_small']) {
+                continue;
+            }
+            $out[] = $r;
+        }
+        return $out;
+    }
+
+    /** Ganti ruang saja; tanggal/jam/data lain tidak berubah. Ruang tujuan harus kosong pada jam tersebut. */
+    public function changeRoom(int $id, int $roomId): array
+    {
+        $db = get_instance()->db;
+        try {
+            $db->trans_begin();
+            $room = $this->bookings->lockRoom($roomId);
+            $b = $this->bookings->byId($id);
+            if (! $b || ! in_array($b['status'], ['pending', 'approved'], true)) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Booking tidak dapat diubah.'];
+            }
+            if (! $room || ! (int) $room['is_active']) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Ruang tujuan tidak tersedia.'];
+            }
+            if ((int) $room['id'] === (int) $b['room_id']) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Ruang tujuan sama dengan ruang saat ini.'];
+            }
+            if ($b['campus'] && $room['campus'] && $room['campus'] !== $b['campus']) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Ruang tujuan berada di kampus yang berbeda.'];
+            }
+            if ((int) $b['participants'] > 0 && (int) $room['capacity'] > 0 && (int) $b['participants'] > (int) $room['capacity']) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Kapasitas ruang tujuan tidak mencukupi.'];
+            }
+            if ($this->bookings->conflicts($roomId, $b['booking_date'], hm($b['start_time']), hm($b['end_time']), $id)) {
+                $db->trans_rollback();
+                return ['ok' => false, 'error' => 'Ruang tujuan sudah dipakai booking lain pada jam tersebut.'];
+            }
+            $this->bookings->setRoom($id, $roomId);
+            $db->trans_commit();
+            log_message('info', 'change_room booking=' . $id . ' dari=' . $b['room_id'] . ' ke=' . $roomId);
+            return ['ok' => true, 'room' => $room['name'], 'booking' => $b];
+        } catch (\Throwable $e) {
+            $db->trans_rollback();
+            log_message('error', 'change_room: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Terjadi kesalahan saat mengganti ruang.'];
+        }
+    }
+
     public static function tarunaCanCancel(array $b): bool
     {
         return in_array($b['status'], ['pending', 'approved'], true) && strtotime($b['booking_date'] . ' ' . $b['start_time']) > time();

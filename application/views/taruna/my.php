@@ -23,6 +23,7 @@
             <a class="btn btn-outline btn-sm" href="<?= e(url('taruna/ticket/' . $b['code'])) ?>">Tiket</a>
             <?php if ($b['status'] === 'approved' && $b['booking_date'] <= date('Y-m-d') && $b['booking_date'] >= date('Y-m-d', strtotime('-14 days'))): ?><a class="btn btn-outline btn-sm" href="<?= e(url('taruna/report?code=' . $b['code'])) ?>">Lapor Kerusakan</a><?php endif; ?>
             <?php if ((int) $b['taruna_id'] !== (int) $me['id']): ?><small class="hint">Anggota kelas gabungan</small><?php elseif (BookingService::tarunaCanCancel($b)): ?>
+              <a class="btn btn-outline btn-sm" href="<?= e(url('taruna/room?id=' . (int) $b['id'])) ?>">Ganti Ruang</a>
               <form method="post" data-confirm="Batalkan booking <?= e($b['code']) ?>?">
                 <?= csrf_field() ?><input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
                 <button class="btn btn-danger btn-sm" type="submit">Batalkan</button>

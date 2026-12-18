@@ -251,6 +251,11 @@ class BookingModel extends AppModel
         $this->exec('UPDATE cb_bookings SET is_combined = ?, combined_program_id = ?, combined_semester = ?, combined_class = ?, combined_label = ? WHERE id = ?', [$on, $pid, $sem, $cls, $label, $id]);
     }
 
+    public function setRoom(int $id, int $roomId): void
+    {
+        $this->exec('UPDATE cb_bookings SET room_id = ?, updated_at = ? WHERE id = ?', [$roomId, now_dt(), $id]);
+    }
+
     public function updateBooking(int $id, array $v): void
     {
         $this->exec(

@@ -15,8 +15,8 @@
 
 <div class="grid grid-4 mb">
   <div class="stat"><div class="label">Booking hari ini</div><div class="value"><?= $todayCount ?></div><div class="sub"><?= $upcomingCount ?> booking mendatang</div></div>
-  <div class="stat"><div class="label">Laporan kerusakan baru</div><div class="value"><?= (int) $damageNew ?></div><div class="sub"><a href="<?= e(url('admin/damage_reports')) ?>">Lihat laporan</a></div></div>
-  <div class="stat"><div class="label">Menunggu persetujuan</div><div class="value"><?= $pendingCount ?></div><div class="sub"><a href="<?= e(url('admin/bookings.php?status=pending')) ?>">Lihat daftar</a></div></div>
+  <div class="stat"><div class="label">Laporan kerusakan baru</div><div class="value"><?= (int) $damageNew ?></div><div class="sub"><?php if (can_do('damage_view')): ?><a href="<?= e(url('admin/damage_reports')) ?>">Lihat laporan</a><?php endif; ?></div></div>
+  <div class="stat"><div class="label">Menunggu persetujuan</div><div class="value"><?= $pendingCount ?></div><div class="sub"><?php if (can_do('booking_view')): ?><a href="<?= e(url('admin/bookings.php?status=pending')) ?>">Lihat daftar</a><?php endif; ?></div></div>
   <div class="stat"><div class="label">Utilisasi ruang (<?= $range ?> hari)</div><div class="value"><?= e(fmt_hours($util)) ?>%</div><div class="sub"><?= e(fmt_hours($sum['hours'])) ?> dari <?= e(fmt_hours($avail)) ?> jam tersedia</div></div>
   <div class="stat"><div class="label">Taruna aktif · Ruang aktif</div><div class="value"><?= $tarunaCount ?> · <?= $roomCount ?></div><div class="sub"><?= $sum['approved'] ?> booking disetujui (<?= $range ?> hari)</div></div>
 </div>
@@ -57,7 +57,7 @@
 
 <div class="grid grid-2">
   <div class="card">
-    <div class="card-head"><h3>Jadwal hari ini · <?= e(tgl_id($today, false)) ?></h3><a class="btn btn-outline btn-sm" href="<?= e(url('admin/schedule.php')) ?>">Grid jadwal</a></div>
+    <div class="card-head"><h3>Jadwal hari ini · <?= e(tgl_id($today, false)) ?></h3><?php if (can_do('schedule_view')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/schedule.php')) ?>">Grid jadwal</a><?php endif; ?></div>
     <?php if (!$todayList): ?><div class="empty">Tidak ada booking hari ini.</div><?php else: ?>
       <div class="table-wrap"><table class="table"><thead><tr><th>Jam</th><th>Ruang</th><th>Peminjam</th><th>Status</th></tr></thead><tbody>
       <?php foreach ($todayList as $b): ?>
@@ -67,7 +67,7 @@
     <?php endif; ?>
   </div>
   <div class="card">
-    <div class="card-head"><h3>Menunggu persetujuan</h3><a class="btn btn-outline btn-sm" href="<?= e(url('admin/bookings.php?status=pending')) ?>">Semua</a></div>
+    <div class="card-head"><h3>Menunggu persetujuan</h3><?php if (can_do('booking_view')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/bookings.php?status=pending')) ?>">Semua</a><?php endif; ?></div>
     <?php if (!$pendingList): ?><div class="empty">Tidak ada booking yang menunggu persetujuan.</div><?php else: ?>
       <div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Ruang</th><th>Peminjam</th><th></th></tr></thead><tbody>
       <?php foreach ($pendingList as $b): ?>
@@ -87,7 +87,7 @@
   <div class="flex"><span class="muted">Urutkan:</span>
     <a class="btn btn-sm <?= $sort === 'count' ? '' : 'btn-outline' ?>" href="<?= e(url('admin/dashboard?range=' . $range . '&sort=count')) ?>">Jumlah booking</a>
     <a class="btn btn-sm <?= $sort === 'hours' ? '' : 'btn-outline' ?>" href="<?= e(url('admin/dashboard?range=' . $range . '&sort=hours')) ?>">Jam pemakaian</a>
-    <a class="btn btn-outline btn-sm" href="<?= e(url('admin/reports?preset=month')) ?>">Laporan lengkap</a></div>
+    <?php if (can_do('report_view')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/reports?preset=month')) ?>">Laporan lengkap</a><?php endif; ?></div>
 </div>
 <div class="grid grid-2">
   <div class="card"><h3>Kelas (ruang) paling banyak terpakai</h3>

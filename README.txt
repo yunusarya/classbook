@@ -125,3 +125,15 @@ v2.35.6
 v2.36.0 (skema v21)
 - Menu Akun Admin: kotak centang hak akses per akun staf (lihat/edit Data Booking, Jadwal Ruang, Laporan Kerusakan, Data Taruna; lihat Laporan Dosen dan Laporan). Peran baru "Staf (hak akses kustom)"; akun Akademik/Rumah Tangga lama memakai hak bawaan sampai hak aksesnya disimpan.
 - Kolom baru cb_admins.permissions. Upgrade: timpa file, hapus writable/install.lock, buka /install sekali (atau jalankan classbook-upgrade-v2.36.sql).
+
+v2.37.0 - Fitur "Ganti Ruang"
+- Taruna (Booking Saya > Ganti Ruang) dan Admin (Data Booking > Ganti Ruang) dapat memindahkan booking ke ruang lain
+  tanpa mengubah tanggal/jam/data lain. Ruang tujuan harus kosong pada jam tersebut, aktif, sama kampus, dan kapasitas cukup.
+- Taruna: hanya pemesan, hanya booking yang belum dimulai. Admin/staf: butuh hak "edit data booking".
+- Tidak ada perubahan database (tidak perlu SQL).
+
+v2.37.1 - Hak akses "Dashboard Analitik"
+- Kotak centang baru "Dashboard Analitik" (lihat) di menu Akun Admin, terpisah dari "Laporan". Admin dapat memberikannya
+  ke akun Rumah Tangga, BAAK/Akademik, atau staf lain tanpa membuka halaman Laporan.
+- Akun yang sudah memiliki "Laporan" tetap dapat melihat dashboard. Akun Rumah Tangga bawaan (belum diatur manual) otomatis dapat melihat dashboard.
+- Tautan di dashboard yang menuju halaman tanpa hak akses disembunyikan. Tidak ada perubahan database.
