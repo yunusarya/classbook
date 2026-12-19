@@ -4,6 +4,10 @@
   <div class="alert alert-info"><strong>Pengumuman:</strong> <?= e($announcement) ?></div>
 <?php endif; ?>
 
+<?php $__run = (new LoanModel())->forTaruna((int) CbAuth::taruna()['id'], true); if ($__run): ?>
+  <div class="alert alert-info"><strong>Peminjaman barang berjalan:</strong> <?= count($__run) ?> pinjaman (<?= e(implode(', ', array_map(static function ($r) { return $r['item_name'] . ' - ' . LoanModel::STATUSES[$r['status']]; }, array_slice($__run, 0, 3)))) ?>). <a href="<?= e(url('taruna/loan')) ?>">Lihat riwayat &raquo;</a></div>
+<?php endif; ?>
+
 <form class="searchbar" method="get" action="<?= e(url('taruna/index.php')) ?>">
   <h2>Cari ruang kelas yang tersedia</h2>
   <input type="hidden" name="search" value="1">

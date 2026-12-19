@@ -149,3 +149,14 @@ v2.38.1 - Data Booking lihat-saja untuk BAAK dan Rumah Tangga
   tanpa "+ Buat Booking Manual" (tombol disembunyikan; permintaan ubah data ditolak server). Ikon WhatsApp tetap ada.
 - Akun Akademik dan Rumah Tangga bawaan (belum diatur manual) otomatis mendapat "Lihat data booking".
   Akun yang sudah diatur manual: centang "Lihat data booking" di menu Akun Admin. Tidak ada perubahan database.
+
+v2.39.0 - Peminjaman Barang (PUSTIK dan Rumah Tangga) - skema v22
+- Taruna: menu "Pinjam Barang" -> pilih PUSTIK atau Rumah Tangga -> pilih barang (stok tersedia ditampilkan) -> ajukan.
+  Riwayat dan pinjaman berjalan ada di halaman yang sama; ringkasan pinjaman berjalan tampil di beranda taruna. Maks 3 pinjaman aktif.
+- Admin: menu "Barang Pinjaman" (NIM, nama, prodi, kelas, barang, waktu pinjam, No WA + ikon WA, jam kembali, status Dipinjam/Clear).
+  Alur status: Menunggu persetujuan -> Dipinjam (disetujui) -> Clear (dikembalikan). Admin dapat menyetujui/menolak/clear/hapus semua.
+- Aset pinjaman: admin mengelola daftar PUSTIK dan Rumah Tangga (tambah, tambah banyak, ubah stok, nonaktif/hapus). Daftar PUSTIK
+  sudah terisi 20 barang dari gambar yang dikirim (stok awal 1; Proyektor Pi 3).
+- Hak akses baru "Pinjaman Barang Rumah Tangga" (lihat/edit) pada Akun Admin: akun staf Rumah Tangga yang dicentang dapat menyetujui,
+  clear, dan menambah aset khusus Rumah Tangga saja (tidak melihat PUSTIK).
+- WAJIB menjalankan classbook-upgrade-v2.39.sql (atau buka /install untuk upgrade otomatis) pada database portal.

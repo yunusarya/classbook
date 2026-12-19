@@ -257,12 +257,40 @@ CREATE TABLE IF NOT EXISTS cb_booking_members (
   KEY idx_bm_taruna (taruna_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cb_loan_items (id INT UNSIGNED NOT NULL AUTO_INCREMENT, owner VARCHAR(20) NOT NULL, name VARCHAR(160) NOT NULL, stock INT NOT NULL DEFAULT 1, is_active TINYINT(1) NOT NULL DEFAULT 1, created_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_li_owner (owner, is_active)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS cb_loans (id INT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(20) NOT NULL, taruna_id INT UNSIGNED NOT NULL, owner VARCHAR(20) NOT NULL, item_id INT UNSIGNED NOT NULL, item_name VARCHAR(160) NOT NULL, qty INT NOT NULL DEFAULT 1, note VARCHAR(200) NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', requested_at DATETIME NOT NULL, approved_at DATETIME NULL, approved_by VARCHAR(60) NULL, returned_at DATETIME NULL, admin_note VARCHAR(200) NULL, PRIMARY KEY (id), UNIQUE KEY uq_loan_code (code), KEY idx_loan_taruna (taruna_id, status), KEY idx_loan_item (item_id, status), KEY idx_loan_owner (owner, status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO cb_loan_items (owner, name, stock, is_active, created_at)
+SELECT s.owner, s.name, s.stock, s.is_active, s.created_at FROM (
+SELECT 'pustik' AS owner, 'Satu Set Inventaris MPLM 1 (Webcam, Tripod, Sound, Konverter HDMI)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Konverter HDMI 1' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Konverter HDMI 2' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Konverter HDMI 3' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Konverter HDMI 4' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Webcam 1' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Webcam 2' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Kabel VGA Pendek' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Kabel VGA Panjang' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Kabel HDMI Pendek' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Kabel HDMI Panjang' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Proyektor Pi (Kabel VGA, Kabel Power, Roll Listrik, Tas)' AS name, 3 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Laptop Inventaris 1 (Blue)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Laptop Inventaris 2 (Gold 1)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Laptop Inventaris 3 (Gold 2)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Speaker Logitech' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Tripod 1' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Tripod 2' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Roll Listrik' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+UNION ALL SELECT 'pustik' AS owner, 'Satu Set Inventaris MPLM 2 (Webcam, Tripod, Sound, Konverter HDMI)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
+) s WHERE NOT EXISTS (SELECT 1 FROM cb_loan_items);
+
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('app_name', 'AMNI ClassBook');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universitas Maritim AMNI');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '21');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '22');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

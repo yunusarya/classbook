@@ -34,6 +34,8 @@ $route['taruna/my']['get']     = 'taruna/my/index';
 $route['taruna/my']['post']    = 'taruna/my/index';
 $route['taruna/detail']['get'] = 'taruna/detail/index';
 $route['dosen/detail']['get']  = 'dosen/detail/index';
+$route['taruna/loan']['get']  = 'taruna/loan/index';
+$route['taruna/loan']['post'] = 'taruna/loan/index';
 $route['taruna/room']['get']  = 'taruna/room/index';
 $route['taruna/room']['post'] = 'taruna/room/index';
 $route['taruna/attendance']['get']  = 'taruna/attendance/index';
@@ -77,6 +79,8 @@ foreach (array(
 	'rooms'        => 'rooms/index',
 	'room_assets'  => 'room_assets/index',
 	'damage_reports' => 'damage/index',
+	'loans'        => 'loans/index',
+	'loan_items'   => 'loans/items',
 	'asset_sync'   => 'asset_sync/index',
 	'buildings'    => 'buildings/index',
 	'lecturers'    => 'lecturers/index',

@@ -615,7 +615,7 @@ function nav_items(string $area): array
     if ($area === 'admin') {
         $all = [
             ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
-            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['loans', 'admin/loans', 'Barang Pinjaman'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
             ['_sep', '', 'Master Data'],
             ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['lecturers', 'admin/lecturers', 'Dosen'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
             ['programs', 'admin/programs', 'Program Studi'], ['fields', 'admin/fields', 'Field Identitas'],
@@ -638,7 +638,7 @@ function nav_items(string $area): array
     }
     return [
         ['search', 'taruna', 'Cari & Pesan'], ['schedule', 'taruna/schedule', 'Jadwal'],
-        ['my', 'taruna/my', 'Booking Saya'], ['attendance', 'taruna/attendance', 'Kehadiran Dosen'], ['report', 'taruna/report', 'Lapor Kerusakan'], ['profile', 'taruna/profile', 'Profil'],
+        ['my', 'taruna/my', 'Booking Saya'], ['attendance', 'taruna/attendance', 'Kehadiran Dosen'], ['loan', 'taruna/loan', 'Pinjam Barang'], ['report', 'taruna/report', 'Lapor Kerusakan'], ['profile', 'taruna/profile', 'Profil'],
     ];
 }
 
@@ -942,4 +942,10 @@ function booking_detail_html(array $b, string $area, ?array $me = null): string
     }
     $back = array('admin' => 'admin/schedule', 'taruna' => 'taruna/schedule', 'dosen' => 'dosen/schedule')[$area] ?? '';
     return $o . '</dl></div><p><a class="btn btn-outline" href="' . e(url($back . '?date=' . $b['booking_date'])) . '">&laquo; Kembali ke jadwal</a></p>';
+}
+
+function loan_status_badge(string $s): string
+{
+    $cls = array('pending' => 'warn', 'approved' => 'info', 'returned' => 'ok', 'rejected' => 'bad', 'cancelled' => 'muted');
+    return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(LoanModel::STATUSES[$s] ?? $s) . '</span>';
 }

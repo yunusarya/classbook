@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 21) {
+        if ($ver >= 22) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -194,7 +194,14 @@ class Install extends MY_Controller
                 $db->simple_query('ALTER TABLE cb_admins ADD COLUMN permissions TEXT NULL');
             }
         }
-        $sm->put('schema_version', '21');
+        if ($ver < 22) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_loan_items (id INT UNSIGNED NOT NULL AUTO_INCREMENT, owner VARCHAR(20) NOT NULL, name VARCHAR(160) NOT NULL, stock INT NOT NULL DEFAULT 1, is_active TINYINT(1) NOT NULL DEFAULT 1, created_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_li_owner (owner, is_active)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_loans (id INT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(20) NOT NULL, taruna_id INT UNSIGNED NOT NULL, owner VARCHAR(20) NOT NULL, item_id INT UNSIGNED NOT NULL, item_name VARCHAR(160) NOT NULL, qty INT NOT NULL DEFAULT 1, note VARCHAR(200) NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', requested_at DATETIME NOT NULL, approved_at DATETIME NULL, approved_by VARCHAR(60) NULL, returned_at DATETIME NULL, admin_note VARCHAR(200) NULL, PRIMARY KEY (id), UNIQUE KEY uq_loan_code (code), KEY idx_loan_taruna (taruna_id, status), KEY idx_loan_item (item_id, status), KEY idx_loan_owner (owner, status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            if ((int) $db->query("SELECT COUNT(*) AS n FROM cb_loan_items")->row()->n === 0) {
+                (new LoanModel())->seedPustik();
+            }
+        }
+        $sm->put('schema_version', '22');
         (new LecturerModel())->seedIfEmpty();
     }
 

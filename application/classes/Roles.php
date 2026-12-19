@@ -18,6 +18,7 @@ class Roles
             'booking'  => array('Data Booking', true),
             'schedule' => array('Jadwal Ruang', true),
             'damage'   => array('Laporan Kerusakan', true),
+            'loan'     => array('Pinjaman Barang Rumah Tangga', true),
             'attrecap' => array('Laporan Dosen', false),
             'report'   => array('Laporan', false),
             'taruna'   => array('Data Taruna', true),
@@ -47,6 +48,12 @@ class Roles
             return array('dashboard_view', 'booking_view', 'schedule_view', 'damage_view', 'taruna_view');
         }
         return array();
+    }
+
+    /** Tempat pinjaman yang boleh dikelola akun: admin penuh = PUSTIK + Rumah Tangga; staf = Rumah Tangga saja. */
+    public static function loanOwners(?array $admin): array
+    {
+        return self::of($admin) === self::ADMIN ? array('pustik', 'rumah_tangga') : array('rumah_tangga');
     }
 
     /** Hak akses efektif sebuah akun (admin penuh = semua). Edit otomatis mencakup lihat. */
@@ -96,6 +103,8 @@ class Roles
         'bookings/form'          => array('booking_edit|schedule_edit', 'booking_edit|schedule_edit'),
         'schedule/index'         => array('schedule_view', 'schedule_edit'),
         'damage/index'           => array('damage_view', 'damage_edit'),
+        'loans/index'            => array('loan_view', 'loan_edit'),
+        'loans/items'            => array('loan_view', 'loan_edit'),
         'attendance/index'       => array('attrecap_view', null),
         'attendance/recap'       => array('attrecap_view', null),
         'attendance/recap_print' => array('attrecap_view', null),
@@ -175,7 +184,7 @@ class Roles
             return 'admin';
         }
         $have = self::perms($admin ?? CbAuth::admin());
-        foreach (array('dashboard_view' => 'admin', 'report_view' => 'admin', 'schedule_view' => 'admin/schedule', 'booking_view' => 'admin/bookings', 'damage_view' => 'admin/damage_reports', 'attrecap_view' => 'admin/attendance_recap', 'taruna_view' => 'admin/taruna') as $k => $u) {
+        foreach (array('dashboard_view' => 'admin', 'report_view' => 'admin', 'schedule_view' => 'admin/schedule', 'booking_view' => 'admin/bookings', 'damage_view' => 'admin/damage_reports', 'loan_view' => 'admin/loans', 'attrecap_view' => 'admin/attendance_recap', 'taruna_view' => 'admin/taruna') as $k => $u) {
             if (in_array($k, $have, true)) {
                 return $u;
             }
@@ -191,7 +200,7 @@ class Roles
         }
         $have = self::perms(CbAuth::admin());
         $m = array();
-        foreach (array('dashboard' => 'dashboard_view', 'bookings' => 'booking_view', 'schedule' => 'schedule_view', 'damage' => 'damage_view', 'attendance' => 'attrecap_view', 'attrecap' => 'attrecap_view', 'reports' => 'report_view', 'taruna' => 'taruna_view') as $id => $k) {
+        foreach (array('dashboard' => 'dashboard_view', 'bookings' => 'booking_view', 'schedule' => 'schedule_view', 'damage' => 'damage_view', 'loans' => 'loan_view', 'attendance' => 'attrecap_view', 'attrecap' => 'attrecap_view', 'reports' => 'report_view', 'taruna' => 'taruna_view') as $id => $k) {
             if (in_array($k, $have, true) || ($id === 'dashboard' && in_array('report_view', $have, true))) {
                 $m[] = $id;
             }
