@@ -615,7 +615,7 @@ function nav_items(string $area): array
     if ($area === 'admin') {
         $all = [
             ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
-            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['loans', 'admin/loans', 'Barang Pinjaman'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['loans', 'admin/loans', 'Barang Pinjaman'], ['exams', 'admin/exams', 'Jadwal Ujian'], ['examdash', 'admin/exam_dashboard', 'Dashboard Ujian'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
             ['_sep', '', 'Master Data'],
             ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['lecturers', 'admin/lecturers', 'Dosen'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
             ['programs', 'admin/programs', 'Program Studi'], ['fields', 'admin/fields', 'Field Identitas'],
@@ -948,4 +948,54 @@ function loan_status_badge(string $s): string
 {
     $cls = array('pending' => 'warn', 'approved' => 'info', 'returned' => 'ok', 'rejected' => 'bad', 'cancelled' => 'muted');
     return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(LoanModel::STATUSES[$s] ?? $s) . '</span>';
+}
+
+/** Pilihan jam kelipatan 15 menit untuk ujian (06:00-22:00). */
+function exam_time_select(string $name, string $selected): string
+{
+    $h = '<select name="' . e($name) . '" required>';
+    for ($m = 6 * 60; $m <= 22 * 60; $m += 15) {
+        $t = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+        $h .= '<option value="' . $t . '"' . ($t === $selected ? ' selected' : '') . '>' . $t . '</option>';
+    }
+    return $h . '</select>';
+}
+
+/** Pesan WA pemberitahuan sidang. $to: 'taruna' atau nomor penguji 1-3. */
+function exam_wa_message(array $x, $to): string
+{
+    $who = $to === 'taruna' ? 'Yth. ' . $x['student_name'] . ',' : 'Yth. Bapak/Ibu ' . ($x['ex' . (int) $to . '_name'] ?? '') . ',';
+    $intro = $to === 'taruna'
+        ? 'Diberitahukan bahwa Anda dijadwalkan mengikuti ujian/sidang dengan rincian:'
+        : 'Diberitahukan bahwa Anda dijadwalkan sebagai Dosen Penguji ' . (int) $to . ' pada ujian/sidang dengan rincian:';
+    $lines = array($who, $intro, '',
+        'Nama: ' . $x['student_name'], 'NIM: ' . $x['nim'], 'Prodi: ' . ($x['program_name'] ?: '-'), 'Judul: ' . $x['title'],
+        'Ruang: ' . (ExamModel::ROOMS[(int) $x['room']] ?? '-'), 'Tanggal: ' . tgl_id($x['exam_date']), 'Jam: ' . hm($x['start_time']) . ' - ' . hm($x['end_time']) . ' WIB');
+    foreach (array(1, 2, 3) as $n) {
+        if (! empty($x['ex' . $n . '_name'])) {
+            $lines[] = 'Dosen Penguji ' . $n . ': ' . $x['ex' . $n . '_name'];
+        }
+    }
+    $lines[] = '';
+    $lines[] = 'Mohon hadir tepat waktu. Terima kasih.';
+    $lines[] = '(Pesan dari PPK UNIMAR AMNI melalui AMNI ClassBook)';
+    return implode("\n", $lines);
+}
+
+/** Ikon WA ke taruna dan para penguji. */
+function exam_wa_buttons(array $x): string
+{
+    $o = '<span class="wa-row"><small>Mhs</small> ' . wa_icon_button($x['student_wa'], exam_wa_message($x, 'taruna'), 'WA ke ' . $x['student_name']);
+    foreach (array(1, 2, 3) as $n) {
+        if (! empty($x['ex' . $n . '_name'])) {
+            $o .= ' <small>P' . $n . '</small> ' . wa_icon_button($x['ex' . $n . '_wa'] ?? '', exam_wa_message($x, $n), 'WA ke ' . $x['ex' . $n . '_name']);
+        }
+    }
+    return $o . '</span>';
+}
+
+function exam_status_badge(string $s): string
+{
+    $cls = array('terjadwal' => 'info', 'selesai' => 'ok', 'batal' => 'bad');
+    return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(ExamModel::STATUSES[$s] ?? $s) . '</span>';
 }

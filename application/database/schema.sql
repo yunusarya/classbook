@@ -261,6 +261,8 @@ CREATE TABLE IF NOT EXISTS cb_loan_items (id INT UNSIGNED NOT NULL AUTO_INCREMEN
 
 CREATE TABLE IF NOT EXISTS cb_loans (id INT UNSIGNED NOT NULL AUTO_INCREMENT, code VARCHAR(20) NOT NULL, taruna_id INT UNSIGNED NOT NULL, owner VARCHAR(20) NOT NULL, item_id INT UNSIGNED NOT NULL, item_name VARCHAR(160) NOT NULL, qty INT NOT NULL DEFAULT 1, note VARCHAR(200) NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', requested_at DATETIME NOT NULL, approved_at DATETIME NULL, approved_by VARCHAR(60) NULL, returned_at DATETIME NULL, admin_note VARCHAR(200) NULL, PRIMARY KEY (id), UNIQUE KEY uq_loan_code (code), KEY idx_loan_taruna (taruna_id, status), KEY idx_loan_item (item_id, status), KEY idx_loan_owner (owner, status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cb_exams (id INT UNSIGNED NOT NULL AUTO_INCREMENT, student_name VARCHAR(120) NOT NULL, nim VARCHAR(30) NOT NULL, student_wa VARCHAR(30) NULL, program_id INT UNSIGNED NULL, program_name VARCHAR(100) NULL, title VARCHAR(400) NOT NULL, room TINYINT UNSIGNED NOT NULL, exam_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, ex1_id INT UNSIGNED NULL, ex1_name VARCHAR(120) NULL, ex2_id INT UNSIGNED NULL, ex2_name VARCHAR(120) NULL, ex3_id INT UNSIGNED NULL, ex3_name VARCHAR(120) NULL, status VARCHAR(12) NOT NULL DEFAULT 'terjadwal', created_by VARCHAR(60) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_ex_date (exam_date, room), KEY idx_ex_nim (nim)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO cb_loan_items (owner, name, stock, is_active, created_at)
 SELECT s.owner, s.name, s.stock, s.is_active, s.created_at FROM (
 SELECT 'pustik' AS owner, 'Satu Set Inventaris MPLM 1 (Webcam, Tripod, Sound, Konverter HDMI)' AS name, 1 AS stock, 1 AS is_active, NOW() AS created_at
@@ -290,7 +292,7 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '22');
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '23');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

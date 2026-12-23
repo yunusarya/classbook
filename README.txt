@@ -160,3 +160,15 @@ v2.39.0 - Peminjaman Barang (PUSTIK dan Rumah Tangga) - skema v22
 - Hak akses baru "Pinjaman Barang Rumah Tangga" (lihat/edit) pada Akun Admin: akun staf Rumah Tangga yang dicentang dapat menyetujui,
   clear, dan menambah aset khusus Rumah Tangga saja (tidak melihat PUSTIK).
 - WAJIB menjalankan classbook-upgrade-v2.39.sql (atau buka /install untuk upgrade otomatis) pada database portal.
+
+v2.40.0 - Jadwal Ujian / Sidang untuk PPK - skema v23
+- Hak akses baru "Jadwal Ujian / Sidang (PPK)" (lihat/edit) di Akun Admin. Buat akun staf (mis. username "ppk") lalu centang
+  hak tersebut; akun itu masuk lewat halaman login staf (/admin/staf) dan langsung ke Jadwal Ujian. Admin utama otomatis punya semua hak.
+- Input: Nama, NIM, No WA (opsional; otomatis dari data taruna bila NIM terdaftar), Prodi (tombol), Judul, Ruang Ujian 1/2/3,
+  Tanggal (hh/bb/tttt), Jam mulai/selesai per 15 menit (tanpa batas durasi), Dosen Penguji 1, 2 (wajib) dan 3 (opsional) lewat pencarian.
+- Sistem menolak ruang atau dosen penguji yang bentrok pada jam beririsan. Jadwal dapat diedit penuh (termasuk status Selesai/Dibatalkan) dan dihapus.
+- Ikon WA ke mahasiswa dan tiap penguji dengan pesan pemberitahuan sidang (nama, NIM, prodi, judul, ruang, tanggal, jam, para penguji).
+- Dashboard Ujian: total, hari ini, 7 hari ke depan, jam ruang, grafik per bulan/ruang/prodi/dosen penguji/jam mulai, dan ujian terdekat.
+- WAJIB menjalankan classbook-upgrade-v2.40.sql (setelah v2.39 bila belum) atau buka /install untuk upgrade otomatis.
+
+v2.40.1 - Dosen Penguji 1, 2, dan 3 kini wajib diisi pada jadwal ujian. Tidak ada perubahan database.
