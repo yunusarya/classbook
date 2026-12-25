@@ -135,6 +135,30 @@ class LoanModel extends AppModel
         $this->exec('DELETE FROM cb_loans WHERE id = ?', array($id));
     }
 
+    /** Statistik dashboard peminjaman pada tempat yang boleh dilihat; pinjaman ditolak/dibatalkan tidak dihitung. */
+    public function stats(array $owners, string $from): array
+    {
+        $in = implode(',', array_fill(0, count($owners), '?'));
+        $w = "l.owner IN ($in) AND l.status NOT IN ('rejected','cancelled')" . ($from !== '' ? ' AND l.requested_at >= ?' : '');
+        $b = array_values($owners);
+        if ($from !== '') {
+            $b[] = $from . ' 00:00:00';
+        }
+        $o = array();
+        $o['total'] = (int) $this->val("SELECT COUNT(*) FROM cb_loans l WHERE $w", $b);
+        $o['qty'] = (int) $this->val("SELECT COALESCE(SUM(l.qty),0) FROM cb_loans l WHERE $w", $b);
+        $o['borrowed'] = (int) $this->val("SELECT COUNT(*) FROM cb_loans l WHERE l.owner IN ($in) AND l.status = 'approved'", array_values($owners));
+        $o['pending'] = (int) $this->val("SELECT COUNT(*) FROM cb_loans l WHERE l.owner IN ($in) AND l.status = 'pending'", array_values($owners));
+        $o['avgHours'] = round((float) $this->val("SELECT COALESCE(AVG(TIMESTAMPDIFF(MINUTE, l.approved_at, l.returned_at)),0)/60 FROM cb_loans l WHERE $w AND l.status = 'returned' AND l.approved_at IS NOT NULL AND l.returned_at IS NOT NULL", $b), 1);
+        $o['byItem'] = $this->rows("SELECT l.item_name AS label, COUNT(*) AS n, SUM(l.qty) AS q FROM cb_loans l WHERE $w GROUP BY l.item_name ORDER BY n DESC, label LIMIT 12", $b);
+        $o['byOwner'] = $this->rows("SELECT l.owner AS label, COUNT(*) AS n FROM cb_loans l WHERE $w GROUP BY l.owner", $b);
+        $o['byMonth'] = $this->rows("SELECT DATE_FORMAT(l.requested_at,'%Y-%m') AS label, COUNT(*) AS n FROM cb_loans l WHERE $w GROUP BY label ORDER BY label", $b);
+        $o['byProgram'] = $this->rows("SELECT COALESCE(p.name,'-') AS label, COUNT(*) AS n FROM cb_loans l JOIN cb_taruna t ON t.id = l.taruna_id LEFT JOIN cb_programs p ON p.id = t.program_id WHERE $w GROUP BY label ORDER BY n DESC", $b);
+        $o['borrowers'] = $this->rows("SELECT t.name AS label, COUNT(*) AS n FROM cb_loans l JOIN cb_taruna t ON t.id = l.taruna_id WHERE $w GROUP BY t.id, t.name ORDER BY n DESC, label LIMIT 8", $b);
+        $o['lateNow'] = $this->rows("SELECT l.item_name, l.approved_at, t.name AS taruna_name, t.nim FROM cb_loans l JOIN cb_taruna t ON t.id = l.taruna_id WHERE l.owner IN ($in) AND l.status = 'approved' ORDER BY l.approved_at LIMIT 6", array_values($owners));
+        return $o;
+    }
+
     private function where(array $owners, string $status, string $q, array &$b): string
     {
         $b = array_values($owners);

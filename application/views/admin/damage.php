@@ -7,7 +7,7 @@
     <?php foreach (DamageReportModel::STATUSES as $k => $l): ?><option value="<?= e($k) ?>" <?= $status === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
   <div class="form-group flex"><button class="btn" type="submit">Terapkan</button><a class="btn btn-outline" href="<?= e(url('admin/damage_reports')) ?>">Reset</a></div>
 </div></form>
-<div class="card"><div class="card-head"><h2><?= number_format($total, 0, ',', '.') ?> laporan</h2></div>
+<div class="card"><div class="card-head"><h2><?= number_format($total, 0, ',', '.') ?> laporan</h2><?php if (can_do('damagedash_view')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/damage_dashboard')) ?>">Dashboard Kerusakan</a><?php endif; ?></div>
 <?php if (!$rows): ?><div class="empty">Tidak ada laporan.</div><?php else: ?>
 <div class="table-wrap"><table class="table"><thead><tr><th>Waktu</th><th>Ruang &amp; Barang</th><th>Catatan pelapor</th><th>Pelapor</th><th>Status &amp; tanggapan</th></tr></thead><tbody>
 <?php foreach ($rows as $r):

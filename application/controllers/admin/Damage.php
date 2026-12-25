@@ -3,6 +3,16 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Damage extends Admin_Controller
 {
+    public function dash()
+    {
+        $range = (int) get_str('range', '90');
+        $range = in_array($range, array(30, 90, 365, 0), true) ? $range : 90;
+        return $this->page('admin/damage_dashboard', [
+            'title' => 'Dashboard Laporan Kerusakan', 'active' => 'damagedash', 'range' => $range,
+            's' => (new DamageReportModel())->stats($range > 0 ? date('Y-m-d', strtotime('-' . $range . ' days')) : ''),
+        ]);
+    }
+
     public function index()
     {
         $dm = new DamageReportModel();

@@ -111,7 +111,7 @@
     });
   }
   // Pemilih (dosen / taruna): ketik untuk mencari, lalu pilih dari daftar (nama tidak diketik bebas)
-  Array.prototype.forEach.call(document.querySelectorAll('[data-lecturer-picker], [data-picker]'), function (box) {
+  function initPicker(box) {
     var input = box.querySelector('input[type="text"]');
     var hid = box.querySelector('input[type="hidden"]');
     var list = box.querySelector('.picker-list');
@@ -127,7 +127,8 @@
     }
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); idx = -1; }
     function pick(li) {
-      hid.value = li.getAttribute('data-id'); input.value = li.textContent; chosen = input.value;
+      if (!li.getAttribute('data-id')) { return; }
+      hid.value = li.getAttribute('data-id'); input.value = li.getAttribute('data-name') || li.textContent; chosen = input.value;
       validate(); close();
     }
     function render(items) {
@@ -136,13 +137,20 @@
         var n = document.createElement('li'); n.className = 'picker-empty'; n.textContent = emptyMsg; list.appendChild(n);
       }
       items.forEach(function (it) {
-        var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-id', it.id); li.textContent = it.label || it.name; list.appendChild(li);
+        var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-id', it.id); li.textContent = it.label || it.name;
+        if (it.busy) { li.className = 'busy'; li.setAttribute('aria-disabled', 'true'); li.removeAttribute('data-id'); } else { li.setAttribute('data-name', it.name || it.label); }
+        list.appendChild(li);
       });
       list.hidden = false; input.setAttribute('aria-expanded', 'true'); idx = -1;
     }
     function load() {
       var my = ++seq;
-      fetch(url + '?q=' + encodeURIComponent(input.value), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      var extra = '', ctx = box.getAttribute('data-ctx'), cf = ctx ? document.getElementById(ctx) : null;
+      if (cf) {
+        var g = function (n) { var el = cf.querySelector('[name="' + n + '"]'); return el ? el.value : ''; };
+        extra = '&date=' + encodeURIComponent(g('meet_date')) + '&start=' + encodeURIComponent(g('start_time')) + '&end=' + encodeURIComponent(g('end_time')) + '&except=' + encodeURIComponent(g('id'));
+      }
+      fetch(url + '?q=' + encodeURIComponent(input.value) + extra, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : { items: [] }; })
         .then(function (d) { if (my === seq) { render(d.items || []); } })
         .catch(function () {});
@@ -171,7 +179,28 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
     if (!hid.value || hid.value === '0') { hid.value = ''; if (input.value && !keep) { input.value = ''; chosen = ''; } }
     validate();
-  });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lecturer-picker], [data-picker]'), initPicker);
+  // Undangan rapat: tambah / hapus baris dosen
+  (function () {
+    var rows = document.getElementById('inv-rows'), tpl = document.getElementById('inv-tpl');
+    if (!rows || !tpl) { return; }
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest && t.closest('[data-add-invitee]')) {
+        var d = document.createElement('div'); d.innerHTML = tpl.innerHTML;
+        var row = d.firstElementChild; rows.appendChild(row);
+        initPicker(row.querySelector('[data-picker]')); row.querySelector('input[type="text"]').focus();
+      } else if (t.closest && t.closest('[data-remove-row]')) {
+        var r = t.closest('.inv-row');
+        if (rows.children.length > 1) { rows.removeChild(r); } else { r.querySelector('input[type="text"]').value = ''; r.querySelector('input[type="hidden"]').value = ''; }
+      }
+    });
+    var iso = document.querySelector('#meetform [data-dmy-iso]'), day = document.getElementById('meet_day');
+    var H = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    function showDay() { if (iso && day && iso.value) { var p = iso.value.split('-'); day.textContent = H[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; } }
+    if (iso) { iso.addEventListener('change', showDay); iso.addEventListener('input', showDay); }
+  })();
   // Saran nama saat mengetik (filter laporan): pilih dari daftar atau ketik bebas
   Array.prototype.forEach.call(document.querySelectorAll('[data-suggest]'), function (box) {
     var input = box.querySelector('input'), list = box.querySelector('.picker-list'), url = box.getAttribute('data-url');

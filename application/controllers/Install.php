@@ -92,7 +92,7 @@ class Install extends MY_Controller
     {
         $db = $this->db;
         $ver = (int) SettingModel::value('schema_version', '1');
-        if ($ver >= 23) {
+        if ($ver >= 25) {
             return;
         }
         $add = static function (string $table, string $col, string $ddl) use ($db): void {
@@ -204,7 +204,16 @@ class Install extends MY_Controller
         if ($ver < 23) {
             $db->simple_query("CREATE TABLE IF NOT EXISTS cb_exams (id INT UNSIGNED NOT NULL AUTO_INCREMENT, student_name VARCHAR(120) NOT NULL, nim VARCHAR(30) NOT NULL, student_wa VARCHAR(30) NULL, program_id INT UNSIGNED NULL, program_name VARCHAR(100) NULL, title VARCHAR(400) NOT NULL, room TINYINT UNSIGNED NOT NULL, exam_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, ex1_id INT UNSIGNED NULL, ex1_name VARCHAR(120) NULL, ex2_id INT UNSIGNED NULL, ex2_name VARCHAR(120) NULL, ex3_id INT UNSIGNED NULL, ex3_name VARCHAR(120) NULL, status VARCHAR(12) NOT NULL DEFAULT 'terjadwal', created_by VARCHAR(60) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_ex_date (exam_date, room), KEY idx_ex_nim (nim)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
-        $sm->put('schema_version', '23');
+        if ($ver < 24) {
+            $db->simple_query('ALTER TABLE cb_damage_reports MODIFY room_id INT UNSIGNED NULL');
+            $add('cb_damage_reports', 'exam_room', 'exam_room TINYINT UNSIGNED NULL AFTER room_id');
+            $add('cb_damage_reports', 'exam_id', 'exam_id INT UNSIGNED NULL AFTER exam_room');
+        }
+        if ($ver < 25) {
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_meetings (id INT UNSIGNED NOT NULL AUTO_INCREMENT, subject VARCHAR(300) NOT NULL, place VARCHAR(200) NOT NULL, meet_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, note VARCHAR(300) NULL, status VARCHAR(12) NOT NULL DEFAULT 'terjadwal', created_by VARCHAR(60) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_meet_date (meet_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $db->simple_query("CREATE TABLE IF NOT EXISTS cb_meeting_invitees (id INT UNSIGNED NOT NULL AUTO_INCREMENT, meeting_id INT UNSIGNED NOT NULL, lecturer_id INT UNSIGNED NOT NULL, lecturer_name VARCHAR(120) NOT NULL, PRIMARY KEY (id), KEY idx_mi_meeting (meeting_id), KEY idx_mi_lecturer (lecturer_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        }
+        $sm->put('schema_version', '25');
         (new LecturerModel())->seedIfEmpty();
     }
 

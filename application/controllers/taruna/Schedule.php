@@ -16,7 +16,7 @@ class Schedule extends Taruna_Controller
         return $this->page('taruna/schedule', [
             'title' => 'Jadwal Ruang', 'active' => 'schedule', 'me' => $me, 'date' => $date,
             'prev' => date('Y-m-d', strtotime($date . ' -1 day')), 'next' => date('Y-m-d', strtotime($date . ' +1 day')),
-            'q' => $q, 'found' => $found, 'list' => $list, 'grid' => schedule_grid_html((new RoomModel())->activeList(), $list, true, false, 'taruna'),
+            'q' => $q, 'found' => $found, 'list' => $list, 'grid' => schedule_grid_html(array_merge((new RoomModel())->activeList(), exam_grid_rooms()), array_merge($list, exam_grid_items($date)), true, false, 'taruna'),
         ]);
     }
 }

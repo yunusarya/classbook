@@ -133,6 +133,52 @@ class Exams extends Admin_Controller
         return $this->page('admin/exam_form', ['title' => $id > 0 ? 'Edit Jadwal Ujian' : 'Tambah Jadwal Ujian', 'active' => 'exams', 'val' => $val, 'id' => $id, 'errors' => $errors, 'programs' => $programs]);
     }
 
+    /** PPK melaporkan kerusakan ruang ujian ke Rumah Tangga (masuk daftar Laporan Kerusakan). */
+    public function report()
+    {
+        $dm = new DamageReportModel();
+        $room = (int) (is_post() ? post('room') : get_str('room'));
+        $examId = (int) (is_post() ? post('exam_id') : get_str('exam'));
+        if ($room === 0 && $examId > 0 && ($x = (new ExamModel())->byId($examId))) {
+            $room = (int) $x['room'];
+        }
+        $picked = array();
+        $errors = array();
+        if (is_post()) {
+            foreach ((array) $this->input->post('issue') as $k) {
+                if (isset(DamageReportModel::CHOICES[(int) $k])) {
+                    $picked[(int) $k] = DamageReportModel::CHOICES[(int) $k];
+                }
+            }
+            $extra = str_cut(trim(post('extra')), 200);
+            if (! isset(ExamModel::ROOMS[$room])) {
+                $errors[] = 'Pilih ruang ujian.';
+            }
+            if (! $picked && $extra === '') {
+                $errors[] = 'Centang minimal satu masalah atau isi keterangan lain.';
+            }
+            if (! $errors) {
+                $admin = CbAuth::admin();
+                $who = 'PPK' . (! empty($admin['name']) ? ' (' . $admin['name'] . ')' : '');
+                $labels = $picked;
+                if ($extra !== '') {
+                    $labels[] = $extra;
+                }
+                $sent = 0;
+                foreach ($labels as $label) {
+                    if ($dm->openExamDuplicate($room, $label)) {
+                        continue;
+                    }
+                    $dm->createExam($room, $examId > 0 ? $examId : null, $who, str_cut($label, 100), 'Dilaporkan PPK setelah ujian');
+                    $sent++;
+                }
+                flash($sent ? 'success' : 'error', $sent ? $sent . ' laporan kerusakan ' . ExamModel::ROOMS[$room] . ' terkirim ke Rumah Tangga.' : 'Semua masalah itu sudah dilaporkan dan masih diproses.');
+                return go('admin/exam_report');
+            }
+        }
+        return $this->page('admin/exam_report', ['title' => 'Lapor Kerusakan Ruang Ujian', 'active' => 'exams', 'room' => $room, 'examId' => $examId, 'choices' => DamageReportModel::CHOICES, 'picked' => array_keys($picked), 'errors' => $errors, 'mine' => $dm->examReports()]);
+    }
+
     public function dash()
     {
         $range = (int) get_str('range', '90');

@@ -251,6 +251,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 .picker-list li:hover,.picker-list li.active{background:#f6eeee}
 .picker-list li.picker-empty{cursor:default;color:#666;font-size:.9em}
 .picker-list[hidden]{display:none}
+.picker-list li.busy{color:#999;background:#f3f3f3;cursor:not-allowed;text-decoration:line-through}
+.inv-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.inv-row .picker{flex:1}
 
 .wa-fab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #cdb5b8;border-radius:999px;padding:5px 14px 5px 6px;box-shadow:0 6px 20px rgba(71,47,52,.22);color:#472f34;font-weight:bold;text-decoration:none}
 .wa-fab:hover{box-shadow:0 8px 24px rgba(37,211,102,.45)}

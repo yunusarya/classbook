@@ -10,7 +10,8 @@
   <div class="form-group flex"><button class="btn" type="submit">Terapkan</button><a class="btn btn-outline" href="<?= e(url('admin/loans')) ?>">Reset</a></div>
 </div></form>
 <div class="card"><div class="card-head"><h2><?= number_format($total, 0, ',', '.') ?> pinjaman</h2>
-  <a class="btn btn-gold btn-sm" href="<?= e(url('admin/loan_items')) ?>">Aset Pinjaman</a></div>
+  <div class="flex"><?php if (can_do('loandash_view')): ?><a class="btn btn-outline btn-sm" href="<?= e(url('admin/loan_dashboard')) ?>">Dashboard Peminjaman</a><?php endif; ?>
+  <a class="btn btn-gold btn-sm" href="<?= e(url('admin/loan_items')) ?>">Aset Pinjaman</a></div></div>
 <?php if (!$rows): ?><div class="empty">Tidak ada data pinjaman.</div><?php else: ?>
 <div class="table-wrap"><table class="table"><thead><tr><th>No</th><th>NIM</th><th>Nama</th><th>Prodi</th><th>Kelas</th><th>Barang</th><th>Tempat</th><th>Waktu Peminjaman</th><th>No WA</th><th>Jam Kembali</th><th>Status</th><?php if (can_do('loan_edit')): ?><th>Aksi</th><?php endif; ?></tr></thead><tbody>
 <?php foreach ($rows as $i => $l):

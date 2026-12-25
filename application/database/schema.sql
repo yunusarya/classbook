@@ -170,7 +170,9 @@ CREATE TABLE IF NOT EXISTS cb_bookings (
 
 CREATE TABLE IF NOT EXISTS cb_damage_reports (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  room_id INT UNSIGNED NOT NULL,
+  room_id INT UNSIGNED NULL,
+  exam_room TINYINT UNSIGNED NULL,
+  exam_id INT UNSIGNED NULL,
   booking_id INT UNSIGNED NULL,
   taruna_id INT UNSIGNED NULL,
   reporter_name VARCHAR(100) NOT NULL,
@@ -292,7 +294,9 @@ INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('institution', 'Universita
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('open_time', '07:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('close_time', '21:00');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('slot_minutes', '30');
-INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '23');
+CREATE TABLE IF NOT EXISTS cb_meetings (id INT UNSIGNED NOT NULL AUTO_INCREMENT, subject VARCHAR(300) NOT NULL, place VARCHAR(200) NOT NULL, meet_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, note VARCHAR(300) NULL, status VARCHAR(12) NOT NULL DEFAULT 'terjadwal', created_by VARCHAR(60) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, PRIMARY KEY (id), KEY idx_meet_date (meet_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS cb_meeting_invitees (id INT UNSIGNED NOT NULL AUTO_INCREMENT, meeting_id INT UNSIGNED NOT NULL, lecturer_id INT UNSIGNED NOT NULL, lecturer_name VARCHAR(120) NOT NULL, PRIMARY KEY (id), KEY idx_mi_meeting (meeting_id), KEY idx_mi_lecturer (lecturer_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('schema_version', '25');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('taruna_wa_visible', '1');
 INSERT IGNORE INTO cb_settings (skey, svalue) VALUES ('campus_options', 'Kampus 1
 Kampus 2');

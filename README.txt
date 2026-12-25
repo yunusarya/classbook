@@ -172,3 +172,23 @@ v2.40.0 - Jadwal Ujian / Sidang untuk PPK - skema v23
 - WAJIB menjalankan classbook-upgrade-v2.40.sql (setelah v2.39 bila belum) atau buka /install untuk upgrade otomatis.
 
 v2.40.1 - Dosen Penguji 1, 2, dan 3 kini wajib diisi pada jadwal ujian. Tidak ada perubahan database.
+
+v2.41.0 - Ruang Ujian di Jadwal Ruang + Lapor Kerusakan Ruang Ujian - skema v24
+- Ruang Ujian 1, 2, 3 tampil sebagai baris tambahan pada grid Jadwal Ruang (admin, taruna, dosen) dengan blok "Ujian: nama mahasiswa".
+  Admin/PPK dapat mengklik blok untuk membuka jadwal ujian.
+- PPK (hak "Jadwal Ujian / Sidang") dapat melapor kerusakan Ruang Ujian 1/2/3 lewat tombol "Lapor Kerusakan" / "Lapor Kerusakan Ruang"
+  (ceklist yang sama dengan laporan taruna + keterangan lain). Laporan masuk ke menu Laporan Kerusakan (Rumah Tangga/Admin) dan
+  status serta tanggapan Rumah Tangga terlihat di halaman PPK.
+- WAJIB menjalankan classbook-upgrade-v2.41.sql (satu kali) atau buka /install untuk upgrade otomatis.
+
+v2.42.0 - Dashboard Laporan Kerusakan & Dashboard Peminjaman Barang
+- Dashboard Kerusakan: grafik item kerusakan tertinggi (berdasarkan centang laporan), ruang, tren bulanan, status, sumber.
+- Dashboard Peminjaman: barang paling sering dipinjam, pemilik, tren, prodi, peminjam teraktif, keterlambatan.
+- Hak akses baru (Akun Admin): "Dashboard Laporan Kerusakan" dan "Dashboard Peminjaman Barang". Admin utama mencentang per akun.
+- Staf Rumah Tangga hanya melihat data peminjaman Rumah Tangga. Tanpa perubahan database.
+
+v2.43.0 - Undangan Rapat (Sekretariat) - skema v25
+- Menu "Undangan Rapat": perihal, tempat, tanggal (hari otomatis), jam, dosen diundang (tombol + Tambah Dosen).
+- Dosen yang sedang mengajar / menguji / sudah diundang rapat lain pada jam itu tidak dapat dipilih (abu-abu) dan ditolak saat simpan.
+- Halaman detail memuat tombol WA per dosen (pesan undangan siap kirim).
+- Hak akses baru "Undangan Rapat (Sekretariat)" (lihat/ubah) di Akun Admin. Jalankan classbook-upgrade-v2.43.sql.

@@ -55,6 +55,47 @@ class DamageReportModel extends AppModel
         return (int) $this->db->insert_id();
     }
 
+    /** Laporan kerusakan ruang ujian oleh PPK. */
+    public function createExam(int $examRoom, ?int $examId, string $reporter, string $label, string $note): int
+    {
+        $this->exec(
+            "INSERT INTO cb_damage_reports (room_id, exam_room, exam_id, booking_id, taruna_id, reporter_name, reporter_nim, asset_id, item_label, note, status, created_at)
+             VALUES (NULL, ?, ?, NULL, NULL, ?, 'PPK', NULL, ?, ?, 'baru', ?)",
+            [$examRoom, $examId, $reporter, $label, $note, now_dt()]
+        );
+        return (int) $this->db->insert_id();
+    }
+
+    public function openExamDuplicate(int $examRoom, string $label): bool
+    {
+        return (bool) $this->val("SELECT id FROM cb_damage_reports WHERE exam_room = ? AND item_label = ? AND status <> 'selesai'", [$examRoom, $label]);
+    }
+
+    public function examReports(int $limit = 30): array
+    {
+        return $this->rows('SELECT * FROM cb_damage_reports WHERE exam_room IS NOT NULL ORDER BY id DESC LIMIT ' . (int) $limit);
+    }
+
+    /** Statistik dashboard laporan kerusakan; $from kosong = seluruh waktu. */
+    public function stats(string $from): array
+    {
+        $w = $from !== '' ? 'd.created_at >= ?' : '1=1';
+        $b = $from !== '' ? array($from . ' 00:00:00') : array();
+        $room = "COALESCE(r.name, CONCAT('Ruang Ujian ', d.exam_room))";
+        $o = array();
+        $o['total'] = (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d WHERE $w", $b);
+        $o['open'] = (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d WHERE $w AND d.status <> 'selesai'", $b);
+        $o['done'] = (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d WHERE $w AND d.status = 'selesai'", $b);
+        $o['avgHours'] = round((float) $this->val("SELECT COALESCE(AVG(TIMESTAMPDIFF(MINUTE, d.created_at, d.updated_at)),0)/60 FROM cb_damage_reports d WHERE $w AND d.status = 'selesai' AND d.updated_at IS NOT NULL", $b), 1);
+        $o['byItem'] = $this->rows("SELECT d.item_label AS label, COUNT(*) AS n FROM cb_damage_reports d WHERE $w GROUP BY d.item_label ORDER BY n DESC, label LIMIT 12", $b);
+        $o['byRoom'] = $this->rows("SELECT $room AS label, COUNT(*) AS n FROM cb_damage_reports d LEFT JOIN cb_rooms r ON r.id = d.room_id WHERE $w GROUP BY label ORDER BY n DESC, label LIMIT 10", $b);
+        $o['byMonth'] = $this->rows("SELECT DATE_FORMAT(d.created_at,'%Y-%m') AS label, COUNT(*) AS n FROM cb_damage_reports d WHERE $w GROUP BY label ORDER BY label", $b);
+        $o['byStatus'] = $this->rows("SELECT d.status AS label, COUNT(*) AS n FROM cb_damage_reports d WHERE $w GROUP BY d.status", $b);
+        $o['bySource'] = $this->rows("SELECT IF(d.exam_room IS NULL, 'Taruna', 'PPK (ruang ujian)') AS label, COUNT(*) AS n FROM cb_damage_reports d WHERE $w GROUP BY label", $b);
+        $o['roomItem'] = $this->rows("SELECT $room AS room, d.item_label AS item, COUNT(*) AS n FROM cb_damage_reports d LEFT JOIN cb_rooms r ON r.id = d.room_id WHERE $w GROUP BY room, d.item_label ORDER BY n DESC LIMIT 8", $b);
+        return $o;
+    }
+
     public function forTaruna(int $tarunaId, int $limit = 20): array
     {
         return $this->rows(
@@ -80,7 +121,7 @@ class DamageReportModel extends AppModel
         }
         if ($q !== '') {
             $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
-            $w[] = '(r.name LIKE ? OR d.item_label LIKE ? OR d.reporter_name LIKE ? OR d.reporter_nim LIKE ? OR d.note LIKE ?)';
+            $w[] = "(COALESCE(r.name, CONCAT('Ruang Ujian ', d.exam_room)) LIKE ? OR d.item_label LIKE ? OR d.reporter_name LIKE ? OR d.reporter_nim LIKE ? OR d.note LIKE ?)";
             array_push($p, $like, $like, $like, $like, $like);
         }
         return [implode(' AND ', $w), $p];
@@ -89,15 +130,15 @@ class DamageReportModel extends AppModel
     public function countAdmin(string $status, string $q): int
     {
         [$w, $p] = $this->where($status, $q);
-        return (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d JOIN cb_rooms r ON r.id = d.room_id WHERE $w", $p);
+        return (int) $this->val("SELECT COUNT(*) FROM cb_damage_reports d LEFT JOIN cb_rooms r ON r.id = d.room_id WHERE $w", $p);
     }
 
     public function listAdmin(string $status, string $q, int $limit, int $offset): array
     {
         [$w, $p] = $this->where($status, $q);
         return $this->rows(
-            "SELECT d.*, r.name AS room_name, t.whatsapp, a.condition_status AS asset_condition
-             FROM cb_damage_reports d JOIN cb_rooms r ON r.id = d.room_id LEFT JOIN cb_taruna t ON t.id = d.taruna_id LEFT JOIN cb_room_assets a ON a.id = d.asset_id
+            "SELECT d.*, COALESCE(r.name, CONCAT('Ruang Ujian ', d.exam_room)) AS room_name, t.whatsapp, a.condition_status AS asset_condition
+             FROM cb_damage_reports d LEFT JOIN cb_rooms r ON r.id = d.room_id LEFT JOIN cb_taruna t ON t.id = d.taruna_id LEFT JOIN cb_room_assets a ON a.id = d.asset_id
              WHERE $w ORDER BY (d.status = 'selesai'), d.id DESC LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset,
             $p
         );

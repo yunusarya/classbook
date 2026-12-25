@@ -615,7 +615,7 @@ function nav_items(string $area): array
     if ($area === 'admin') {
         $all = [
             ['dashboard', 'admin', 'Dashboard'], ['bookings', 'admin/bookings', 'Data Booking'],
-            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['loans', 'admin/loans', 'Barang Pinjaman'], ['exams', 'admin/exams', 'Jadwal Ujian'], ['examdash', 'admin/exam_dashboard', 'Dashboard Ujian'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
+            ['schedule', 'admin/schedule', 'Jadwal Ruang'], ['damage', 'admin/damage_reports', 'Laporan Kerusakan'], ['loans', 'admin/loans', 'Barang Pinjaman'], ['damagedash', 'admin/damage_dashboard', 'Dashboard Kerusakan'], ['loandash', 'admin/loan_dashboard', 'Dashboard Peminjaman'], ['exams', 'admin/exams', 'Jadwal Ujian'], ['examdash', 'admin/exam_dashboard', 'Dashboard Ujian'], ['meetings', 'admin/meetings', 'Undangan Rapat'], ['attendance', 'admin/attendance', 'Kehadiran Dosen'], ['attrecap', 'admin/attendance_recap', 'Laporan Dosen'], ['reports', 'admin/reports', 'Laporan'],
             ['_sep', '', 'Master Data'],
             ['rooms', 'admin/rooms', 'Ruang Kelas'], ['buildings', 'admin/buildings', 'Gedung'], ['lecturers', 'admin/lecturers', 'Dosen'], ['assetsync', 'admin/asset_sync', 'Sinkron Aset'], ['taruna', 'admin/taruna', 'Data Taruna'],
             ['programs', 'admin/programs', 'Program Studi'], ['fields', 'admin/fields', 'Field Identitas'],
@@ -711,6 +711,30 @@ function cf_posted(array $f, array $fallback = []): string
 }
 
 /** Tabel jadwal ruang. $rooms & $bookings disiapkan Controller/Model. */
+/** Ruang ujian 1-3 sebagai baris tambahan pada grid jadwal ruang (id semu >= 900001). */
+function exam_grid_rooms(): array
+{
+    $o = array();
+    foreach (ExamModel::ROOMS as $k => $l) {
+        $o[] = array('id' => 900000 + $k, 'name' => $l);
+    }
+    return $o;
+}
+
+/** Ujian pada tanggal tertentu dalam bentuk mirip booking agar tampil di grid. */
+function exam_grid_items(string $date): array
+{
+    $o = array();
+    foreach ((new ExamModel())->onDate($date) as $x) {
+        $o[] = array(
+            'id' => (int) $x['id'], 'is_exam' => true, 'room_id' => 900000 + (int) $x['room'], 'start_time' => $x['start_time'], 'end_time' => $x['end_time'],
+            'status' => 'approved', 'taruna_name' => 'Ujian: ' . $x['student_name'], 'nim' => $x['nim'], 'course_name' => $x['title'],
+            'lecturer_name' => implode(', ', array_filter(array($x['ex1_name'], $x['ex2_name'], $x['ex3_name']))), 'purpose' => '',
+        );
+    }
+    return $o;
+}
+
 function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false, bool $isAdmin = false, string $area = ''): string
 {
     if (! $rooms) {
@@ -761,7 +785,7 @@ function schedule_grid_html(array $rooms, array $bookings, bool $showWho = false
             }
             $label = $showWho ? $hit['taruna_name'] . ($isAdmin ? ' (' . $hit['nim'] . ')' : '') : 'Terpakai';
             $tip = hm($hit['start_time']) . '–' . hm($hit['end_time']) . ($showWho ? ' · ' . $hit['taruna_name'] . ' · ' . trim(($hit['course_name'] ? $hit['course_name'] . ' - ' . $hit['lecturer_name'] . ' | ' : '') . $hit['purpose']) : '');
-            $h .= '<td class="' . ($hit['status'] === 'pending' ? 'busy pending' : 'busy') . '" colspan="' . $span . '" title="' . e($tip) . '"><span>' . ($showWho && $area !== '' ? borrower_link($hit, $area, $label) : e($label)) . '</span></td>';
+            $h .= '<td class="' . ($hit['status'] === 'pending' ? 'busy pending' : 'busy') . '" colspan="' . $span . '" title="' . e($tip) . '"><span>' . ($showWho && $area !== '' && empty($hit['is_exam']) ? borrower_link($hit, $area, $label) : (! empty($hit['is_exam']) && $area === 'admin' && can_do('exam_edit') ? '<a class="borrower-link" href="' . e(url('admin/exam_form?id=' . (int) $hit['id'])) . '">' . e($label) . '</a>' : e($label))) . '</span></td>';
             $c += $span;
         }
         $h .= '</tr>';
@@ -998,4 +1022,26 @@ function exam_status_badge(string $s): string
 {
     $cls = array('terjadwal' => 'info', 'selesai' => 'ok', 'batal' => 'bad');
     return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(ExamModel::STATUSES[$s] ?? $s) . '</span>';
+}
+
+
+/** Pesan WA undangan rapat untuk satu dosen. */
+function meeting_wa_message(array $m, string $name): string
+{
+    $lines = array('Yth. Bapak/Ibu ' . $name . ',', 'Dengan hormat, mengundang Bapak/Ibu untuk menghadiri rapat:', '',
+        'Perihal: ' . $m['subject'], 'Hari/Tanggal: ' . tgl_id($m['meet_date']),
+        'Pukul: ' . hm($m['start_time']) . ' - ' . hm($m['end_time']) . ' WIB', 'Tempat: ' . $m['place']);
+    if (! empty($m['note'])) {
+        $lines[] = 'Keterangan: ' . $m['note'];
+    }
+    $lines[] = '';
+    $lines[] = 'Mohon kehadiran tepat waktu. Terima kasih.';
+    $lines[] = '(Pesan dari Sekretariat UNIMAR AMNI melalui AMNI ClassBook)';
+    return implode("\n", $lines);
+}
+
+function meeting_status_badge(string $s): string
+{
+    $cls = array('terjadwal' => 'info', 'selesai' => 'ok', 'batal' => 'bad');
+    return '<span class="badge badge-' . ($cls[$s] ?? 'muted') . '">' . e(MeetingModel::STATUSES[$s] ?? $s) . '</span>';
 }

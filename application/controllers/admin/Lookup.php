@@ -30,9 +30,18 @@ class Lookup extends Admin_Controller
     public function lecturers()
     {
         $this->throttle(240);
+        $found = (new LecturerModel())->search($this->q(), 10);
+        $date = (string) $this->input->get('date', true);
+        $start = substr((string) $this->input->get('start', true), 0, 5);
+        $end = substr((string) $this->input->get('end', true), 0, 5);
+        $busy = array();
+        if (valid_date($date) && preg_match('/^\d{2}:\d{2}$/', $start) && preg_match('/^\d{2}:\d{2}$/', $end)) {
+            $busy = (new MeetingModel())->busy($found, $date, $start, $end, (int) $this->input->get('except'));
+        }
         $items = array();
-        foreach ((new LecturerModel())->search($this->q(), 10) as $l) {
-            $items[] = array('id' => (int) $l['id'], 'name' => $l['name'], 'label' => $l['name']);
+        foreach ($found as $l) {
+            $why = $busy[(int) $l['id']] ?? '';
+            $items[] = array('id' => (int) $l['id'], 'name' => $l['name'], 'label' => $l['name'] . ($why !== '' ? ' — ' . $why : ''), 'busy' => $why !== '');
         }
         $this->json($items);
     }

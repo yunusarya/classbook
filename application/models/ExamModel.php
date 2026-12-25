@@ -75,6 +75,11 @@ class ExamModel extends AppModel
         return $this->rows($this->select() . " WHERE $w ORDER BY e.exam_date DESC, e.start_time DESC, e.room LIMIT ? OFFSET ?", $b);
     }
 
+    public function onDate(string $date): array
+    {
+        return $this->rows("SELECT * FROM cb_exams WHERE exam_date = ? AND status <> 'batal' ORDER BY start_time", array($date));
+    }
+
     /** Ruang bentrok pada jam yang beririsan (selain yang dibatalkan). */
     public function roomBusy(int $room, string $date, string $start, string $end, int $exceptId): ?array
     {

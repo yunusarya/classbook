@@ -50,6 +50,16 @@ class Loans extends Admin_Controller
         ]);
     }
 
+    public function dash()
+    {
+        $range = (int) get_str('range', '90');
+        $range = in_array($range, array(30, 90, 365, 0), true) ? $range : 90;
+        return $this->page('admin/loan_dashboard', [
+            'title' => 'Dashboard Peminjaman Barang', 'active' => 'loandash', 'range' => $range, 'owners' => $this->owners(),
+            's' => (new LoanModel())->stats($this->owners(), $range > 0 ? date('Y-m-d', strtotime('-' . $range . ' days')) : ''),
+        ]);
+    }
+
     public function items()
     {
         $lm = new LoanModel();
